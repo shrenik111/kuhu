@@ -1,0 +1,107 @@
+@import 'tailwindcss';
+@import '@fontsource-variable/anek-latin/wdth.css';
+@import '@fontsource-variable/anek-devanagari/index.css';
+@import '@fontsource-variable/anek-telugu/index.css';
+
+/*
+  Kuhu's look: violet stamp ink on ripe-mango yellow, the way Indian offices stamp
+  coloured notice paper. Use these names in class names, like bg-mango or text-ink.
+  Tailwind's own colours are switched off, so bg-blue-500 will not work. That is on purpose.
+*/
+@theme {
+  --color-*: initial;
+  --color-mango: #ffc21a; /* the page */
+  --color-mango-light: #ffd766; /* boxes on the page */
+  --color-paper: #ffffff; /* notices and forms */
+  --color-koel: #16131f; /* words and main buttons */
+  --color-ash: #5c576b; /* quieter words, only on paper */
+  --color-line: #dcd8e4; /* thin lines between things on paper */
+  --color-ink: #3f22a3; /* stamp ink: seals and real notices */
+  --color-ink-wash: #efebfb; /* a light wash of the ink */
+  --color-eye: #b80f2e; /* the koel's red eye: withdrawn notices and mistakes */
+  --color-eye-wash: #fdeaec;
+
+  --font-sans: 'Anek Latin Variable', 'Anek Devanagari Variable', 'Anek Telugu Variable', system-ui, sans-serif;
+
+  --radius-*: initial;
+  --radius-sheet: 3px; /* paper has sharp corners */
+  --radius-key: 12px; /* buttons and fields */
+  --radius-full: 999px;
+
+  --shadow-*: initial;
+  --shadow-sheet: 0 1px 1px rgb(60 40 0 / 0.12), 0 14px 34px -14px rgb(90 55 0 / 0.45);
+
+  --ease-stamp: cubic-bezier(0.2, 1.5, 0.4, 1);
+  --animate-stamp: stamp 0.45s var(--ease-stamp) both;
+  --animate-rise: rise 0.4s cubic-bezier(0.2, 0.8, 0.2, 1) both;
+
+  @keyframes stamp {
+    from {
+      opacity: 0;
+      transform: scale(1.7) rotate(6deg);
+    }
+  }
+  @keyframes rise {
+    from {
+      opacity: 0;
+      transform: translateY(18px);
+    }
+  }
+}
+
+@layer base {
+  html {
+    background: var(--color-mango);
+    color: var(--color-koel);
+    font-family: var(--font-sans);
+    font-size: 17px;
+    line-height: 1.5;
+    -webkit-tap-highlight-color: transparent;
+  }
+  body {
+    min-height: 100dvh;
+    overflow-x: clip;
+  }
+  h1,
+  h2,
+  h3 {
+    text-wrap: balance;
+  }
+  /* Hindi and Telugu letters are taller, so they need more room between lines. */
+  :lang(hi),
+  :lang(te) {
+    line-height: 1.7;
+  }
+  button,
+  a,
+  summary {
+    cursor: pointer;
+    touch-action: manipulation;
+  }
+  :focus-visible {
+    outline: 3px solid var(--color-ink);
+    outline-offset: 3px;
+  }
+  @media (prefers-reduced-motion: reduce) {
+    *,
+    *::before,
+    *::after {
+      animation-duration: 0.01ms !important;
+      transition-duration: 0.01ms !important;
+    }
+  }
+}
+
+/* The big, narrow letters used for headings, like painted signs. */
+@utility poster {
+  font-weight: 800;
+  font-stretch: 78%;
+  line-height: 0.98;
+  letter-spacing: -0.015em;
+}
+
+/* Keeps content off the edges of the screen, also around phone notches. */
+@utility gutter {
+  padding-left: max(20px, env(safe-area-inset-left));
+  padding-right: max(20px, env(safe-area-inset-right));
+}
