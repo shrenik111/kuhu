@@ -38,7 +38,7 @@ Read [the questions judges may ask](QUESTIONS.md) before the video and before th
 3. **Three languages**: English, Hindi and Telugu.
 4. **Changes reach people**: the front page says when a notice you checked has changed. When nobody posted a message, students can ask the office.
 5. **Who was in the room**: attendance by live sound. It works on a computer, and still has to be tried with real phones.
-6. **Airplane-mode quiz**: questions that a chirp unlocks, and that stay open only while the phone is offline.
+6. **Quiz in airplane mode**: questions that a chirp unlocks, and that stay open only while the phone is offline. It works in a browser, and still has to be tried with real phones.
 
 ## Who pushes when
 
@@ -66,9 +66,10 @@ Pushes rotate, so it is never the same person. If your piece is not finished, pu
 | Aim for | Who | What |
 |---|---|---|
 | 11:00 AM | Person 4 | Hindi and Telugu checked by people who read them |
-| 12:00 PM | Everyone | Try to break Kuhu again, on real phones. Fix what we find |
+| 12:00 PM | Everyone | Try to break Kuhu again, on real phones, and film it: these are shots for the video. Fix what we find |
 | 1:00 PM | Everyone | No new features from here on. Only fixes, tests and the README |
-| 2:00 PM | Everyone, led by Person 4 | Record the video, 3 to 5 minutes |
+| 2:00 PM | Everyone, led by Person 4 | Make the video, 3 to 5 minutes, with [the guide](VIDEO.md) |
+| 5:00 PM | Person 4 | Upload it. YouTube needs time until the sharp version is ready |
 | 6:00 PM | Person 1 | Make the repository public and submit |
 | 10:00 PM | | Round 1 closes |
 
