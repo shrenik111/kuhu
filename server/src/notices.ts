@@ -10,12 +10,13 @@ import { findNotice } from '../../shared/src/find.ts'
 import { tonesOf } from '../../shared/src/tones.ts'
 import {
   LANGS,
-  type FindAnswer,
+  type FoundNotice,
   type Lang,
   type LogLine,
   type NoticeCard,
   type NoticeState,
   type NoticeTexts,
+  type NothingFound,
   type OfficeNotice,
   type PublicNotice,
   type VersionState,
@@ -72,20 +73,25 @@ export async function publicNotice(db: Db, code: string): Promise<PublicNotice |
 }
 
 /** The newest approved notices, for the front page. */
-export async function latestNotices(db: Db, count = 20): Promise<NoticeCard[]> {
+export const latestNotices = (db: Db, count = 20) => readCards(db, 'order by v.decided_at desc limit $1', count)
+
+/** Some approved notices, short enough for a list. Codes that nobody has posted are left out. */
+export const noticeCards = (db: Db, codes: string[]) => readCards(db, 'where n.code = any($1)', codes)
+
+async function readCards(db: Db, which: string, value: unknown): Promise<NoticeCard[]> {
   const rows = await db.query<PublicRow & { changed: boolean }>(
-    `select n.code, n.tones, o.name as office, n.withdrawn_at, v.text, v.decided_at,
+    `select n.code, n.tones, o.name as office, n.withdrawn_at, v.number, v.text, v.decided_at,
             exists (select 1 from versions e
                     where e.notice_id = n.id and e.state = 'approved' and e.number < n.live_version) as changed
      from notices n
      join offices o on o.id = n.office_id
      join versions v on v.notice_id = n.id and v.number = n.live_version
-     order by v.decided_at desc
-     limit $1`,
-    [count],
+     ${which}`,
+    [value],
   )
   return rows.map((row) => ({
     code: row.code,
+    number: row.number,
     tones: row.tones,
     office: row.office,
     state: stateOf(row.withdrawn_at, row.changed),
@@ -101,7 +107,7 @@ export async function latestNotices(db: Db, count = 20): Promise<NoticeCard[]> {
  * This reads the newest 500 notices each time. That is fast for one college. With
  * many more, Postgres would have to do the searching.
  */
-export async function findByMessage(db: Db, message: string): Promise<FindAnswer> {
+export async function findByMessage(db: Db, message: string): Promise<FoundNotice | Omit<NothingFound, 'asked'>> {
   const rows = await db.query<{ code: string; text: NoticeTexts }>(
     `select n.code, v.text
      from (select id, code from notices where live_version is not null order by id desc limit 500) n
@@ -120,8 +126,8 @@ export async function findByMessage(db: Db, message: string): Promise<FindAnswer
     return { notice: (await publicNotice(db, code))!, lang }
   }
 
-  const cards = await latestNotices(db, 500)
   const codes = [...new Set(close.map((found) => found.item.code))].slice(0, 3)
+  const cards = await noticeCards(db, codes)
   return { notice: null, close: codes.map((each) => cards.find((card) => card.code === each)!) }
 }
 

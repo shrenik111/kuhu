@@ -5,10 +5,19 @@ import { DEMO_CLASS, DEMO_PASSWORD, DEMO_PEOPLE, rollNumber } from '../../shared
 import { tonesOf } from '../../shared/src/tones.ts'
 import type { Db } from './db.ts'
 import { hashPassword } from './people.ts'
+import { fingerprintOf } from './questions.ts'
 import { SAMPLE_NOTICES } from './sample/notices.ts'
+import { SAMPLE_QUESTIONS } from './sample/questions.ts'
 
-/** Adds the sample people that are missing, and in an empty database also the notices. Returns true if it added anything. */
+/** Adds the samples that are missing. An older database keeps everything it has. Returns true if something was added. */
 export async function addSamples(db: Db): Promise<boolean> {
+  const people = await addPeople(db)
+  const questions = await addQuestions(db)
+  return people || questions
+}
+
+/** The people that are missing, their class, and in an empty database also the notices. */
+async function addPeople(db: Db): Promise<boolean> {
   const known = new Set((await db.query<{ login: string }>('select login from people')).map((person) => person.login))
   const missing = DEMO_PEOPLE.filter((person) => !known.has(person.login))
   if (missing.length === 0) return false
@@ -29,6 +38,29 @@ export async function addSamples(db: Db): Promise<boolean> {
     let hoursAgo = SAMPLE_NOTICES.length * 5
     for (const sample of SAMPLE_NOTICES) {
       await addNotice(step, sample, (hoursAgo -= 5))
+    }
+  })
+  return true
+}
+
+/** Only while nobody has ever asked anything. */
+async function addQuestions(db: Db): Promise<boolean> {
+  if ((await db.query('select 1 from questions limit 1')).length > 0) return false
+  await db.together(async (step) => {
+    for (const { office, message, people, hoursAgo, deniedBy } of SAMPLE_QUESTIONS) {
+      await step.query(
+        `insert into questions (office_id, message, fingerprint, created_at, decision, decided_by, decided_at)
+         select o.id, $2, $3, now() - make_interval(hours => $4::int), case when p.id is null then null else 'denied' end,
+                p.id, case when p.id is null then null else now() - make_interval(hours => $4::int - 1) end
+         from offices o left join people p on p.login = $5
+         where o.name = $1`,
+        [office, message, fingerprintOf(message), hoursAgo, deniedBy ?? null],
+      )
+      await step.query(
+        `insert into question_phones (question_id, phone, asked_at)
+         select q.id, 'sample ' || n, q.created_at from questions q, generate_series(1, $2::int) n where q.message = $1`,
+        [message, people],
+      )
     }
   })
   return true

@@ -66,6 +66,34 @@ create table if not exists versions (
 -- Only one version can wait at a time, even if two people press Send together.
 create unique index if not exists one_waiting_version on versions (notice_id) where state = 'waiting';
 
+-- Messages that no office has posted, and that students asked about.
+create table if not exists questions (
+  id           serial primary key,
+  office_id    int not null references offices (id),
+  message      text not null,
+  -- Made from the words without greetings. The same message from many people is one question.
+  fingerprint  text not null unique,
+  -- An office can say no by itself (denied), or close a joke (dismissed). There is no "yes" here on
+  -- purpose: for that it has to post a notice, and a notice needs two people.
+  decision     text check (decision in ('denied', 'dismissed')),
+  decided_by   int references people (id),
+  decided_at   timestamptz,
+  passed_by    int references people (id),
+  notice_id    int references notices (id),
+  created_at   timestamptz not null default now(),
+  check ((decision is null) = (decided_by is null)),
+  check ((decision is null) = (decided_at is null))
+);
+
+-- Who asked. We know phones only by a scrambled random number, never by name.
+create table if not exists question_phones (
+  question_id  int not null references questions (id) on delete cascade,
+  phone        text not null,
+  asked_at     timestamptz not null default now(),
+  primary key (question_id, phone)
+);
+create index if not exists questions_of_a_phone on question_phones (phone, asked_at);
+
 -- The live version has to be a version that exists.
 do $$ begin
   alter table notices add constraint live_version_exists

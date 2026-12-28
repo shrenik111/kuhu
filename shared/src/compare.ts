@@ -127,6 +127,21 @@ function says(text: string): string {
   return text.replace(/^[\s\p{P}\p{S}]+|[\s*_~]+$/gu, '')
 }
 
+/** A message without the greetings before and after it. */
+export function withoutGreetings(text: string): string {
+  const words = wordsOf(text)
+  const first = words.findIndex((word) => !GREETINGS.has(word.key))
+  if (first === -1) return text.trim()
+  const last = words.findLastIndex((word) => !GREETINGS.has(word.key))
+  return text.slice(words[first].start, words[last].end)
+}
+
+/** Do two forwarded messages say the same? Greetings do not matter, every other word does. The first may be only a part. */
+export function saysTheSame(message: string, other: string): boolean {
+  const { changed, added, brief, shared } = compare(withoutGreetings(message), withoutGreetings(other))
+  return shared >= CHANCE && !changed && added.length === 0 && !brief
+}
+
 export function compare(message: string, notice: string): Comparison {
   const sent = wordsOf(message)
   const real = wordsOf(notice)

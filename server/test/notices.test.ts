@@ -231,6 +231,25 @@ test('the front page shows live and withdrawn notices, never waiting ones', asyn
   assert.ok(!titles.includes('Hall tickets are ready from 13 January'))
 })
 
+test('a phone can ask how the notices it has checked are now', async () => {
+  const clerk = await as('exam-clerk')
+  const head = await as('exam-head')
+  const code = await newNotice('Bring your own calculator to the exam')
+  const waiting = await newNotice('Nobody has approved this one')
+  await head.post(`/notices/${code}/approve`, { number: 1 })
+  const ask = async (codes: string) => (await call<NoticeCard[]>('GET', `/api/notices?codes=${codes}`)).body as NoticeCard[]
+
+  // Mistyped, unknown and waiting notices are left out.
+  const before = await ask([code, 'nonsense', withCheck('ZZZZZZ'), waiting].join())
+  assert.deepEqual(before.map((card) => [card.code, card.number, card.state]), [[code, 1, 'real']])
+
+  await clerk.post(`/notices/${code}/change`, { text: text('Calculators are not allowed in the exam') })
+  assert.equal((await ask(code))[0].number, 1)
+  await head.post(`/notices/${code}/approve`, { number: 2 })
+  assert.deepEqual((await ask(code)).map((card) => [card.number, card.state]), [[2, 'changed']])
+  assert.deepEqual(await ask(''), [])
+})
+
 test('a pasted message leads to its notice, in the right language', async () => {
   const find = async (message: string) => (await call<FindAnswer>('POST', '/api/notices/find', { message })).body as FindAnswer
   const real = await see(withCheck('K7QX2M'))
