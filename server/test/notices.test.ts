@@ -7,7 +7,7 @@ import { DEMO_PASSWORD } from '../../shared/src/demo.ts'
 import type { FindAnswer, NoticeCard, OfficeNotice, PublicNotice } from '../../shared/src/types.ts'
 import { makeApp } from '../src/app.ts'
 import { openDb, type Db } from '../src/db.ts'
-import { seedIfEmpty } from '../src/seed.ts'
+import { addSamples } from '../src/seed.ts'
 
 // Uses a throwaway database in memory, or a real Postgres when TEST_DATABASE_URL is set.
 let db: Db
@@ -16,7 +16,7 @@ let stop: () => void
 
 before(async () => {
   db = await openDb(process.env.TEST_DATABASE_URL)
-  await seedIfEmpty(db)
+  await addSamples(db)
   const server = makeApp(db).listen(0)
   await new Promise((ready) => server.once('listening', ready))
   address = `http://127.0.0.1:${(server.address() as AddressInfo).port}`
@@ -150,6 +150,9 @@ test('a change shows only after approval, and the old words are kept', async () 
   await head.post(`/notices/${code}/approve`, { number: 1 })
   await clerk.post(`/notices/${code}/change`, { text: text('Fees due on 9 January') })
   assert.equal((await see(code)).body.text.en.title, 'Fees due on 5 January')
+  // The approver gets both, to see what is about to change.
+  const row = ((await head.get<OfficeNotice[]>('/notices')).body as OfficeNotice[]).find((notice) => notice.code === code)!
+  assert.deepEqual([row.live?.en.title, row.latest.text.en.title], ['Fees due on 5 January', 'Fees due on 9 January'])
 
   await head.post(`/notices/${code}/approve`, { number: 2 })
   const seen = (await see(code)).body
@@ -166,6 +169,13 @@ test('nobody can approve words they have not seen', async () => {
   await clerk.post(`/notices/${code}/change`, { text: text('Second words') })
   assert.equal((await head.post(`/notices/${code}/approve`, { number: 1 })).status, 409)
   assert.equal((await head.post(`/notices/${code}/approve`, { number: 2 })).status, 200)
+})
+
+test('a decision without a real version number is refused', async () => {
+  const head = await as('exam-head')
+  for (const number of [undefined, null, 'x', 1.5, 0, 1e12]) {
+    assert.equal((await head.post('/notices/E5HT6V8N/approve', { number })).status, 400)
+  }
 })
 
 test('a withdrawn notice shows its reason and cannot be changed or approved', async () => {

@@ -23,6 +23,17 @@ export const DEMO_PEOPLE: DemoPerson[] = [
   { login: 'bus-head', name: 'Lata M', role: 'approver', office: 'Transport Office', can: 'Approves bus notices' },
   { login: 'hostel-clerk', name: 'Joseph T', role: 'writer', office: 'Hostel Office', can: 'Writes hostel notices' },
   { login: 'hostel-head', name: 'Nandini K', role: 'approver', office: 'Hostel Office', can: 'Approves hostel notices' },
-  { login: 'student', name: 'Arjun P', role: 'student', office: null, can: 'Checks notices' },
   { login: 'admin', name: 'Leela B', role: 'admin', office: null, can: 'Sees every office and fixes mistakes' },
+  { login: 'teacher', name: 'Meera V', role: 'teacher', office: null, can: 'Takes attendance in class' },
+  ...['Arjun P', 'Diya K', 'Farhan A', 'Ishita B', 'Karthik R', 'Lakshmi N', 'Manoj T', 'Neha S', 'Omkar D', 'Priya J', 'Rahul G', 'Sana M'].map(
+    (name, i): DemoPerson => ({ login: i === 0 ? 'student' : `student-${i + 1}`, name, role: 'student', office: null, can: `Student, ${rollNumber(i)}` }),
+  ),
 ]
+
+/** The one class of our made-up college. All sample students are in it. */
+export const DEMO_CLASS = { name: 'Data Structures, second year', teacher: 'teacher' }
+
+/** 24CS01, 24CS02 and so on. */
+export function rollNumber(place: number): string {
+  return `24CS${String(place + 1).padStart(2, '0')}`
+}

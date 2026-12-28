@@ -10,11 +10,16 @@ create table if not exists people (
   id         serial primary key,
   login      text not null unique,
   name       text not null,
-  role       text not null check (role in ('student', 'writer', 'approver', 'admin')),
+  role       text not null,
   office_id  int references offices (id),
-  password   text not null,
-  check (role in ('student', 'admin') or office_id is not null)
+  password   text not null
 );
+
+-- Written apart from the table, so that a database from before we had teachers learns them too.
+alter table people drop constraint if exists people_role_check;
+alter table people add constraint people_role_check check (role in ('student', 'teacher', 'writer', 'approver', 'admin'));
+alter table people drop constraint if exists people_check;
+alter table people add constraint people_check check (role in ('student', 'teacher', 'admin') or office_id is not null);
 
 -- We keep only a scrambled copy of each sign-in token, never the token itself.
 create table if not exists sessions (
@@ -80,3 +85,80 @@ create table if not exists log (
 
 create index if not exists log_by_notice on log (notice_id, id);
 create index if not exists notices_by_office on notices (office_id, id desc);
+
+-- ---------- Attendance: who was in the room ----------
+
+create table if not exists classes (
+  id          serial primary key,
+  name        text not null unique,
+  teacher_id  int not null references people (id)
+);
+
+create table if not exists class_students (
+  class_id   int not null references classes (id) on delete cascade,
+  person_id  int not null references people (id) on delete cascade,
+  roll       text not null,
+  primary key (class_id, person_id),
+  unique (class_id, roll)
+);
+
+-- One round of attendance: a class, on one day.
+create table if not exists rounds (
+  id          serial primary key,
+  class_id    int not null references classes (id) on delete cascade,
+  started_by  int not null references people (id),
+  started_at  timestamptz not null default now(),
+  -- Chirps can be played until this moment.
+  open_until  timestamptz not null,
+  -- How many people the teacher counted in the room.
+  heads       int check (heads between 0 and 2000)
+);
+create index if not exists rounds_by_class on rounds (class_id, id desc);
+
+-- Every chirp has its own code. Its age decides if it still counts.
+create table if not exists round_chirps (
+  round_id   int not null references rounds (id) on delete cascade,
+  number     int not null,
+  code       text not null unique,
+  played_at  timestamptz not null default now(),
+  primary key (round_id, number)
+);
+
+-- The student that a phone counts for. One phone cannot count for two students in a round.
+-- We keep only a scrambled copy of the phone's own number.
+create table if not exists round_phones (
+  round_id   int not null references rounds (id) on delete cascade,
+  phone      text not null,
+  person_id  int not null references people (id),
+  primary key (round_id, phone)
+);
+create index if not exists round_phones_by_person on round_phones (person_id, round_id);
+
+-- Which student heard which chirp. Hearing the same chirp twice still counts once.
+create table if not exists round_heard (
+  round_id   int not null,
+  number     int not null,
+  person_id  int not null references people (id),
+  heard_at   timestamptz not null default now(),
+  primary key (round_id, number, person_id),
+  foreign key (round_id, number) references round_chirps (round_id, number) on delete cascade
+);
+
+-- Students whose phone is listening. The teacher sees who is trying, also when a phone hears nothing.
+create table if not exists round_listeners (
+  round_id   int not null references rounds (id) on delete cascade,
+  person_id  int not null references people (id),
+  last_seen  timestamptz not null default now(),
+  primary key (round_id, person_id)
+);
+
+-- What the teacher decided by hand. The newest line counts, and the older ones are kept.
+create table if not exists round_fixes (
+  id         serial primary key,
+  round_id   int not null references rounds (id) on delete cascade,
+  person_id  int not null references people (id),
+  present    boolean not null,
+  fixed_by   int not null references people (id),
+  fixed_at   timestamptz not null default now()
+);
+create index if not exists round_fixes_by_round on round_fixes (round_id, person_id, id desc);

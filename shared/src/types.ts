@@ -54,7 +54,7 @@ export type FindAnswer =
   /** No office posted this. These notices are the closest, if any are close. */
   | { notice: null; close: NoticeCard[] }
 
-export type Role = 'student' | 'writer' | 'approver' | 'admin'
+export type Role = 'student' | 'teacher' | 'writer' | 'approver' | 'admin'
 
 export interface Me {
   id: number
@@ -73,6 +73,8 @@ export interface OfficeNotice {
   /** null until the first version is approved. */
   state: NoticeState | null
   withdrawReason: string | null
+  /** The words that students see now. null until the first version is approved. */
+  live: NoticeTexts | null
   latest: {
     number: number
     text: NoticeTexts
@@ -90,4 +92,61 @@ export interface LogLine {
   who: string
   action: string
   detail: string | null
+}
+
+// ---------- Attendance ----------
+
+/** What a student's phone is told after it heard a chirp in class. */
+export interface HereAnswer {
+  className: string
+  /** Different chirps heard lately, up to the number we need. */
+  heard: number
+  present: boolean
+}
+
+/** One round on a student's own page. */
+export interface OwnRound {
+  id: number
+  className: string
+  startedAt: string
+  open: boolean
+  present: boolean
+}
+
+/** One class on the teacher's page. */
+export interface ClassCard {
+  id: number
+  name: string
+  students: number
+  /** The latest rounds of attendance, newest first. */
+  rounds: { id: number; startedAt: string; present: number; open: boolean }[]
+}
+
+export interface RoundStudent {
+  id: number
+  roll: string
+  name: string
+  present: boolean
+  /** How many different chirps the phone has heard. */
+  heard: number
+  /** If the phone is listening now, or was listening before. */
+  listening: 'now' | 'before' | null
+  /** Who decided this by hand, if anybody did. Then it no longer matters what the phone heard. */
+  byHand: string | null
+  /** We have not seen this phone with this student before, but we know another one. */
+  newPhone: boolean
+}
+
+/** One round of attendance: a class, on one day. */
+export interface Round {
+  id: number
+  className: string
+  startedAt: string
+  /** How long chirps can still be played. 0 when the round is closed. */
+  secondsLeft: number
+  /** The number of the newest chirp that any phone heard. */
+  lastHeard: number
+  /** How many people the teacher counted in the room. */
+  heads: number | null
+  students: RoundStudent[]
 }

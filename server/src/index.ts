@@ -5,7 +5,7 @@ import { createServer, type RequestListener } from 'node:http'
 import { fileURLToPath } from 'node:url'
 import { makeApp } from './app.ts'
 import { openDb } from './db.ts'
-import { seedIfEmpty } from './seed.ts'
+import { addSamples } from './seed.ts'
 
 // On our laptops the port is written in package.json. The live host sets PORT.
 const port = Number(process.argv[2] ?? process.env.PORT ?? 3000)
@@ -27,7 +27,7 @@ server.listen(port, async () => {
   const folder = fileURLToPath(new URL('../../.data/', import.meta.url))
   if (!url) mkdirSync(folder, { recursive: true })
   const db = await openDb(url, `${folder}pglite`)
-  if (await seedIfEmpty(db)) console.log('Added the sample college.')
+  if (await addSamples(db)) console.log('Added the sample college.')
   ready(makeApp(db))
   console.log(`Kuhu's server is ready on port ${port}, using ${url ? 'Postgres' : 'the built-in database'}.`)
 
