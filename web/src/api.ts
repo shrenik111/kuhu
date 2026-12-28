@@ -1,9 +1,11 @@
 // Every question the website asks the server goes through here.
 
+import type { Locked } from '../../shared/src/quiz.ts'
 import type {
   AskedMessage,
   ClassCard,
   FindAnswer,
+  HandIn,
   HereAnswer,
   LogLine,
   Me,
@@ -12,8 +14,13 @@ import type {
   Office,
   OfficeNotice,
   OfficeQuestion,
+  OwnQuiz,
   OwnRound,
   PublicNotice,
+  Quiz,
+  QuizDraft,
+  QuizResult,
+  QuizState,
   Round,
 } from '../../shared/src/types.ts'
 
@@ -30,13 +37,15 @@ export class ApiProblem extends Error {
   }
 }
 
-async function ask<Answer>(method: string, path: string, body?: unknown): Promise<Answer> {
+/** With "seconds", we give up when the server takes longer than that. */
+async function ask<Answer>(method: string, path: string, body?: unknown, seconds?: number): Promise<Answer> {
   let response: Response
   try {
     response = await fetch(`/api${path}`, {
       method,
       headers: body === undefined ? undefined : { 'content-type': 'application/json' },
       body: body === undefined ? undefined : JSON.stringify(body),
+      signal: seconds ? AbortSignal.timeout(seconds * 1000) : undefined,
     })
   } catch {
     throw new ApiProblem(0, 'There is no internet right now. Please try again in a moment.')
@@ -100,4 +109,22 @@ export const api = {
   ownRounds: () => ask<OwnRound[]>('GET', '/here'),
   /** Says that this phone is listening now. The answer is the same as from ownRounds. */
   listening: () => ask<OwnRound[]>('POST', '/here/listening', {}),
+
+  /** requestId is made once per form, so saving the same form twice makes one quiz. */
+  makeQuiz: (classId: number, requestId: string, draft: QuizDraft) =>
+    ask<{ id: number }>('POST', `/classes/${classId}/quizzes`, { requestId, ...draft }),
+  quiz: (id: number) => ask<Quiz>('GET', `/quizzes/${id}`),
+  deleteQuiz: (id: number) => ask<object>('DELETE', `/quizzes/${id}`),
+  /** Starts the quiz. The answer has the code for the chirp. */
+  openQuiz: (id: number) => ask<Quiz>('POST', `/quizzes/${id}/open`, {}),
+  closeQuiz: (id: number) => ask<Quiz>('POST', `/quizzes/${id}/close`, {}),
+  startAgain: (id: number, student: number) => ask<Quiz>('POST', `/quizzes/${id}/students/${student}/again`, {}),
+
+  ownQuizzes: () => ask<OwnQuiz[]>('GET', '/quiz'),
+  /** Gets the locked questions for this phone. */
+  getReady: (id: number) => ask<{ ticket: string; locked: Locked }>('POST', `/quiz/${id}/ready`, {}),
+  quizResult: (id: number) => ask<QuizResult>('GET', `/quiz/${id}/result`),
+  /** Says that this phone has internet. "writing" means that its questions are open. */
+  quizCall: (ticket: string, writing: boolean) => ask<{ state: QuizState }>('POST', '/quiz/call', { ticket, writing }, 5),
+  handIn: (answers: HandIn) => ask<object>('POST', '/quiz/hand-in', answers),
 }

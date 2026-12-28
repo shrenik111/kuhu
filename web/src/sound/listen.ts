@@ -3,17 +3,18 @@
 import { readRoomCode } from '../../../shared/src/attendance.ts'
 import { openChirper } from '../../../shared/src/chirp.ts'
 import { readCode } from '../../../shared/src/code.ts'
+import { readQuizCode } from '../../../shared/src/quiz.ts'
 import { watchLevels, type Levels } from './levels.ts'
 
 export interface Listening {
   levels: Levels
-  /** Called with the code of every chirp, from a notice or from a class. */
+  /** Called with the code of every chirp, from a notice, from attendance or from a quiz. */
   onCode: (code: string) => void
   stop(): void
 }
 
-/** Reads the text of a chirp. It can be from a notice or from a class. */
-const codeOf = (text: string | null) => readCode(text ?? '') ?? readRoomCode(text ?? '')
+/** Reads the text of a chirp. The three kinds of codes can never be mixed up. */
+const codeOf = (text: string | null) => readCode(text ?? '') ?? readRoomCode(text ?? '') ?? readQuizCode(text ?? '')
 
 /** The person said no, or the browser has no microphone to give. */
 export class NoMicrophone extends Error {}

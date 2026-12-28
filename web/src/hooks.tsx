@@ -58,7 +58,13 @@ const SessionContext = createContext<Session | null>(null)
 export function SessionProvider({ children }: { children: ReactNode }) {
   const [me, setMe] = useState<Me | null>()
   useEffect(() => {
-    api.me().then(setMe, () => setMe(null))
+    const look = () =>
+      api.me().then(setMe, (problem: ApiProblem) => {
+        setMe(null)
+        // Kuhu was opened without internet, as in a quiz. They may still be signed in, so we ask again.
+        if (problem.status === 0) addEventListener('online', look, { once: true })
+      })
+    void look()
   }, [])
 
   const session: Session = {
@@ -82,7 +88,7 @@ export function useSession(): Session {
 
 /** The page where somebody's work is, and what we call it at the top of the screen. */
 export function homeOf(me: Me): { to: string; name: string } {
-  if (me.role === 'student') return { to: '/here', name: 'Attendance' }
+  if (me.role === 'student') return { to: '/here', name: 'In class' }
   if (me.role === 'teacher') return { to: '/classes', name: 'Your classes' }
   return { to: '/office', name: me.office ?? 'All offices' }
 }

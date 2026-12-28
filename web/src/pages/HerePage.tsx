@@ -1,28 +1,29 @@
-import { useEffect, useRef, useState, type ReactNode } from 'react'
-import { Link, useLocation } from 'react-router'
+import { useEffect, useRef, useState } from 'react'
+import { useLocation } from 'react-router'
 import { LIVES_SECONDS, NEEDED, isRoomCode } from '../../../shared/src/attendance.ts'
 import { loadLibrary } from '../../../shared/src/chirp.ts'
-import { DEMO_PASSWORD, DEMO_PEOPLE } from '../../../shared/src/demo.ts'
 import { tonesOf } from '../../../shared/src/tones.ts'
 import type { OwnRound } from '../../../shared/src/types.ts'
 import { api, type ApiProblem } from '../api.ts'
-import { homeOf, useHere, useSession } from '../hooks.tsx'
+import { useHere, useSession } from '../hooks.tsx'
 import type { Levels } from '../sound/levels.ts'
 import { listen, NoMicrophone, takeOver, type Listening } from '../sound/listen.ts'
-import { ButtonLink } from '../ui/Button.tsx'
-import { DemoPeople } from '../ui/DemoPeople.tsx'
 import { EarIcon, StopIcon } from '../ui/Icons.tsx'
 import { Koel } from '../ui/Koel.tsx'
+import { OnlyStudents } from '../ui/OnlyStudents.tsx'
 import { Screen } from '../ui/Screen.tsx'
 import { OWN_TONES, SealDial } from '../ui/SealDial.tsx'
-import { SignedInAs } from '../ui/SignedInAs.tsx'
+import { WhoAreYou } from '../ui/WhoAreYou.tsx'
+import { useWatch } from '../useWatch.ts'
 import { Counted } from './here/Counted.tsx'
+import { OwnQuizzes, QuizStrip } from './here/OwnQuizzes.tsx'
 import { OwnRounds } from './here/OwnRounds.tsx'
 
 /** Attendance on a student's phone. It only counts chirps that the microphone hears right now. */
 export function HerePage() {
   const { me } = useSession()
   const here = useHere()
+  const cameFromChirp = useLocation().state?.code !== undefined
   // The front page may have left the microphone on for a student. It must not stay on for others, or when they leave.
   const others = me !== undefined && me !== null && me.role !== 'student'
   useEffect(() => {
@@ -30,74 +31,13 @@ export function HerePage() {
     return () => void setTimeout(() => here.current || takeOver()?.stop())
   }, [others])
 
-  if (me === undefined) return <Screen title="Attendance">{null}</Screen>
-  if (me === null) return <WhoAreYou />
-  if (me.role === 'student') return <StudentPage key={me.id} />
-  return (
-    <Screen title="Attendance">
-      <Words title="Only students are counted">
-        <SignedInAs next="/here" />
-        <ButtonLink to={homeOf(me).to} className="mt-4">
-          {homeOf(me).name}
-        </ButtonLink>
-      </Words>
-    </Screen>
-  )
-}
-
-function Words({ title, children }: { title: string; children: ReactNode }) {
-  return (
-    <div className="gutter mx-auto w-full max-w-[860px] py-4 lg:py-10">
-      <h1 className="poster text-[clamp(3rem,13vw,5rem)]">{title}</h1>
-      {children}
-    </div>
-  )
-}
-
-const STUDENTS = DEMO_PEOPLE.filter((person) => person.role === 'student')
-
-function WhoAreYou() {
-  const { signIn } = useSession()
-  const cameFromChirp = useLocation().state?.code !== undefined
-  const [busy, setBusy] = useState(false)
-  const [problem, setProblem] = useState<string>()
-
-  async function pick(login: string) {
-    setBusy(true)
-    setProblem(undefined)
-    try {
-      await signIn(login, DEMO_PASSWORD)
-    } catch (error) {
-      setProblem((error as ApiProblem).message)
-      setBusy(false)
-    }
+  if (me === undefined) return <Screen title="In class">{null}</Screen>
+  if (me === null) {
+    const why = `${cameFromChirp ? 'That chirp is from a class: a teacher is taking attendance. ' : ''}Kuhu has to know whom to count.`
+    return <WhoAreYou name="In class" why={why} />
   }
-
-  return (
-    <Screen title="Attendance">
-      <Words title="Who are you?">
-        <p className="mt-3 max-w-[44ch] text-[1.15rem] leading-snug">
-          {cameFromChirp && 'That chirp is from a class: a teacher is taking attendance. '}
-          Kuhu has to know whom to count. This is a demo, so tap any of these made-up students, a different one on every phone.
-        </p>
-        {problem && (
-          <p role="alert" className="mt-4 font-semibold">
-            {problem}
-          </p>
-        )}
-        <div className="mt-5">
-          <DemoPeople people={STUDENTS} busy={busy} onPick={(person) => pick(person.login)} />
-        </div>
-        <p className="mt-5">
-          Or{' '}
-          <Link to="/sign-in" className="font-semibold underline decoration-2 underline-offset-4 hover:decoration-ink">
-            sign in with a login and a password
-          </Link>
-          . Students stay signed in for the whole semester.
-        </p>
-      </Words>
-    </Screen>
-  )
+  if (me.role === 'student') return <StudentPage key={me.id} />
+  return <OnlyStudents name="In class" title="Only students are counted" next="/here" />
 }
 
 type Status =
@@ -145,6 +85,7 @@ function StudentPage() {
   const firstCode: string | undefined = useLocation().state?.code
   const here = useHere()
   const { signOut } = useSession()
+  const { data: quizzes } = useWatch(api.ownQuizzes, 'own quizzes', { every: 6000 })
 
   const stop = () => {
     listening.current?.stop()
@@ -265,15 +206,18 @@ function StudentPage() {
   if (counted) {
     return (
       <Screen title="You’re counted">
+        <QuizStrip quizzes={quizzes} />
         <Counted {...counted} />
         <OwnRounds rounds={rounds} />
+        <OwnQuizzes quizzes={quizzes} />
       </Screen>
     )
   }
 
   const [title, more] = headline(status, heard, running)
   return (
-    <Screen title="Attendance">
+    <Screen title="In class">
+      <QuizStrip quizzes={quizzes} />
       <div className="mx-auto grid w-full max-w-[1240px] flex-1 content-start lg:grid-cols-[minmax(0,1fr)_minmax(0,1.1fr)] lg:content-center lg:gap-x-6 lg:pb-8">
         <div className="gutter min-h-[13.5rem] pt-1 lg:min-h-0 lg:self-center" role="status">
           <h1 className="poster max-w-[10ch] text-[clamp(3.1rem,14.5vw,6.5rem)]">{title}</h1>
@@ -302,6 +246,7 @@ function StudentPage() {
         </div>
       </div>
       <OwnRounds rounds={rounds} />
+      <OwnQuizzes quizzes={quizzes} />
     </Screen>
   )
 }

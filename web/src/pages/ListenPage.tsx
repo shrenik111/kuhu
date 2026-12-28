@@ -1,8 +1,9 @@
 import { useEffect, useRef, useState, type FormEvent } from 'react'
-import { Link, useNavigate } from 'react-router'
+import { useNavigate } from 'react-router'
 import { isRoomCode } from '../../../shared/src/attendance.ts'
 import { loadLibrary } from '../../../shared/src/chirp.ts'
 import { codesIn, readCode, showCode } from '../../../shared/src/code.ts'
+import { isQuizCode } from '../../../shared/src/quiz.ts'
 import { api, ApiProblem } from '../api.ts'
 import { useHere, useLoad } from '../hooks.tsx'
 import { newsAbout, type CheckedNotice, type News } from '../news.ts'
@@ -11,10 +12,11 @@ import type { Levels } from '../sound/levels.ts'
 import { hearFile, listen, NoMicrophone, passOn, type Listening } from '../sound/listen.ts'
 import { Button } from '../ui/Button.tsx'
 import { Field } from '../ui/Field.tsx'
-import { EarIcon, FileIcon, NextIcon, StopIcon } from '../ui/Icons.tsx'
+import { EarIcon, FileIcon, StopIcon } from '../ui/Icons.tsx'
 import { NoticeList } from '../ui/NoticeList.tsx'
 import { Screen, Sheet } from '../ui/Screen.tsx'
 import { OWN_TONES, SealDial } from '../ui/SealDial.tsx'
+import { Strip } from '../ui/Strip.tsx'
 import { CheckedNotices } from './listen/CheckedNotices.tsx'
 import { OwnQuestions } from './listen/OwnQuestions.tsx'
 
@@ -82,6 +84,8 @@ export function ListenPage() {
           return navigate('/here', { state: { code } })
         }
         stop()
+        // This chirp opens a quiz, and the quiz is on the class page.
+        if (isQuizCode(code)) return navigate('/here')
         navigator.vibrate?.(40)
         void check(code)
       })
@@ -119,6 +123,7 @@ export function ListenPage() {
       const code = await hearFile(file)
       if (!code) setStatus({ step: 'problem', message: 'There is no chirp in that file. Check that you picked the right voice note.' })
       else if (isRoomCode(code)) setStatus({ step: 'problem', message: 'That chirp is from a class. Attendance never counts from a file, only live in the room.' })
+      else if (isQuizCode(code)) setStatus({ step: 'problem', message: 'That chirp opens a quiz in class. It does not belong to a notice.' })
       else await check(code)
     } catch {
       setStatus({ step: 'problem', message: 'We could not open that file. Play it out loud from another phone instead.' })
@@ -202,23 +207,12 @@ const HAPPENED: Record<News, string> = { changed: 'has changed', withdrawn: 'was
 function NewsStrip({ news: all }: { news: CheckedNotice[] }) {
   if (all.length === 0) return null
   const [{ notice, news }] = all
-  const look = 'mb-4 bg-ink font-semibold text-paper hover:underline'
-  const line = (
-    <span className="gutter mx-auto flex min-h-12 max-w-[1240px] items-center gap-3 py-2.5 leading-snug">
-      <span className="flex-1">
-        {all.length === 1 ? `A notice you checked ${HAPPENED[news!]}: ${notice.title}` : `There is news about ${all.length} notices you checked`}
-      </span>
-      <NextIcon className="size-5" />
-    </span>
-  )
   return all.length === 1 ? (
-    <Link to={`/n/${notice.code}`} className={look}>
-      {line}
-    </Link>
+    <Strip to={`/n/${notice.code}`}>
+      A notice you checked {HAPPENED[news!]}: {notice.title}
+    </Strip>
   ) : (
-    <a href="#checked" className={look}>
-      {line}
-    </a>
+    <Strip to="#checked">There is news about {all.length} notices you checked</Strip>
   )
 }
 
