@@ -36,14 +36,15 @@ export function AskReason({ button, question, hint, onSend }: AskReasonProps) {
   }
 
   function cancel() {
+    setReason('')
     setProblem(undefined)
     setOpen(false)
   }
 
   return (
-    <div className="grid gap-3">
+    <div className={open ? 'w-full' : ''}>
       {!open ? (
-        <Button look="stop" onClick={() => setOpen(true)}>
+        <Button look="plain" onClick={() => setOpen(true)}>
           {button}
         </Button>
       ) : (
@@ -52,6 +53,7 @@ export function AskReason({ button, question, hint, onSend }: AskReasonProps) {
             label={question}
             hint={hint}
             long
+            autoFocus
             value={reason}
             onChange={(event: ChangeEvent<HTMLTextAreaElement>) => setReason(event.target.value)}
             problem={problem}
