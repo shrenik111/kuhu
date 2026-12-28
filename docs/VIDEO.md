@@ -143,13 +143,13 @@ Nothing for ten seconds. Only the chirp, three times.
 
 **Press:**
 1. Record. Student: paste [the changed message](#texts-to-paste) and press "Check the message". Wait until the crossed-out date can be read.
-2. Record. Student: go back and paste [the rumour](#texts-to-paste). It says "We can't confirm this yet". Press "Ask too", and leave the page open.
+2. Record. Student: go back and paste [the rumour](#texts-to-paste). It says "We can't confirm this yet", and that 23 people asked. Leave the page open.
 3. Record both windows. Suresh presses "We did not send this". Don't touch the left window: it turns red by itself after a few seconds.
 
 To repeat step 3, Suresh first presses "Take it back".
 
 **Say:**
-> At home, nobody can play the sound. So you paste the message. Here, somebody changed the date, and Kuhu marks it. And this one? No office has posted it, so one tap asks the Exam Branch. Forty students can ask. The office answers once, and everybody sees it.
+> At home, nobody can play the sound. So you paste the message. Here, somebody changed the date, and Kuhu marks it. And this one? No office has posted it, and 23 people have already asked the Exam Branch. The office answers once, and everybody sees it.
 
 **iMovie:** zoom in on the crossed-out date, later on the page that turns red.
 
