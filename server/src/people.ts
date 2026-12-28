@@ -1,6 +1,6 @@
 // Signing in, and knowing who is asking.
 
-import { createHash, randomBytes, scrypt as slowHash, timingSafeEqual } from 'node:crypto'
+import { createHash, createHmac, randomBytes, scrypt as slowHash, timingSafeEqual } from 'node:crypto'
 import { promisify } from 'node:util'
 import type { Me, Role } from '../../shared/src/types.ts'
 import type { Db } from './db.ts'
@@ -47,13 +47,26 @@ const toPerson = (row: PersonRow): Person => ({
 // Used when the login does not exist, so that wrong logins take just as long as wrong passwords.
 const nobody = hashPassword(randomBytes(8).toString('hex'))
 
-/** Returns a new session token, or null when the login or password is wrong. */
-export async function signIn(db: Db, login: string, password: string): Promise<{ token: string; hours: number; person: Person } | null> {
+/** A stamp that a device keeps after somebody signed in on it. Only we can make it, because its key is the stored password. */
+const stampFor = (person: { id: number; password: string }) => createHmac('sha256', person.password).update(String(person.id)).digest('hex')
+
+/** True when one of a device's stamps says that this person has signed in on it before. */
+export async function knowsDevice(db: Db, login: string, stamps: string[]): Promise<boolean> {
+  const [person] = await db.query<{ id: number; password: string }>('select id, password from people where login = $1', [login])
+  return person !== undefined && stamps.map(hashToken).includes(hashToken(stampFor(person)))
+}
+
+/** Returns a new session token and a stamp for the device, or null when the login or password is wrong. */
+export async function signIn(
+  db: Db,
+  login: string,
+  password: string,
+): Promise<{ token: string; stamp: string; hours: number; person: Person } | null> {
   const [row] = await db.query<PersonRow>(
     `select p.id, p.name, p.role, p.office_id, p.password, o.name as office
      from people p left join offices o on o.id = p.office_id
      where p.login = $1`,
-    [login.trim().toLowerCase()],
+    [login],
   )
   const correct = await passwordMatches(password, row?.password ?? (await nobody))
   if (!row || !correct) return null
@@ -66,7 +79,7 @@ export async function signIn(db: Db, login: string, password: string): Promise<{
      values ($1, $2, now() + make_interval(hours => $3::int))`,
     [hashToken(token), row.id, hours],
   )
-  return { token, hours, person: toPerson(row) }
+  return { token, stamp: stampFor(row), hours, person: toPerson(row) }
 }
 
 export async function whoIs(db: Db, token: string): Promise<Person | null> {

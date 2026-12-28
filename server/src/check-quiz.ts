@@ -2,6 +2,7 @@
 
 import { QUIZ_MOST } from '../../shared/src/quiz.ts'
 import type { Answers, HandIn, QuizDraft, QuizQuestion } from '../../shared/src/types.ts'
+import { clean } from './check-text.ts'
 import { Problem } from './problem.ts'
 
 type Unknown<T> = Partial<Record<keyof T, unknown>>
@@ -51,8 +52,6 @@ export function checkTicket(input: unknown): string {
   if (typeof input !== 'string' || !/^[0-9a-f]{32}$/.test(input)) throw new Problem(400, 'Please open the quiz again.')
   return input
 }
-
-const clean = (input: unknown) => (typeof input === 'string' ? input.replace(/\r\n/g, '\n').trim() : '')
 
 const isNumber = (value: unknown, least: number, most: number): value is number =>
   Number.isInteger(value) && (value as number) >= least && (value as number) <= most

@@ -191,6 +191,37 @@ test('one phone cannot flood an office', async () => {
   const answers = []
   for (const subject of subjects) answers.push(await phone.ask(`The ${subject} class test moves to next week, bring two pens and a ruler.`))
   assert.deepEqual(answers.map((answer) => answer.status), [201, 201, 201, 201, 201, 429])
+
+  // A script can send all of them at the same moment. That must not help.
+  const script = newPhone()
+  const together = await Promise.all(subjects.map((subject) => script.ask(`There is no ${subject} class tomorrow because the teacher is ill.`)))
+  assert.deepEqual(together.map((answer) => answer.status).sort(), [201, 201, 201, 201, 201, 429])
+})
+
+test('one network cannot pretend to be a crowd', async () => {
+  const message = 'The college gives a free laptop to everybody who comes to the main gate tonight.'
+  const network = { 'cf-connecting-ip': '10.9.9.9' }
+  // Without the number that we give to a phone, every request looks like a new phone.
+  const asks = []
+  for (let times = 0; times < 21; times++) {
+    asks.push(...(await Promise.all(Array.from({ length: 10 }, () => call<AskedMessage>('POST', '/api/questions', { message, office: exam }, network)))))
+  }
+  assert.equal(asks.filter((answer) => answer.status === 201).length, 200)
+  assert.equal((await newPhone().ask(message)).body.people, 201)
+})
+
+test('a prankster on the campus Wi-Fi does not hold up a phone that we know', async () => {
+  const from = (phone: string) => ({ cookie: `kuhu_phone=${phone.padStart(32, 'a')}`, 'cf-connecting-ip': '10.8.8.8' })
+  const ask = (message: string, phone: string) => call<AskedMessage>('POST', '/api/questions', { message, office: exam }, from(phone))
+  assert.equal((await ask('The seminar about solar cars moves to the big hall.', '1')).status, 201)
+  await db.query("update question_phones set asked_at = now() - interval '2 days' where question_id = (select max(id) from questions)")
+
+  const names = ['Asha', 'Bala', 'Chitra', 'Deepa', 'Esha', 'Farid']
+  for (let phone = 0; phone < 29; phone++) {
+    assert.equal((await ask(`${names[phone % 6]} told room ${phone} that the lift number ${phone * 7} is broken since yesterday.`, `b${phone}`)).status, 201)
+  }
+  assert.equal((await ask('Is the swimming pool closed for the whole of next summer?', 'c')).status, 429)
+  assert.equal((await ask('Is the swimming pool closed for the whole of next summer?', '1')).status, 201)
 })
 
 test('a phone whose questions were jokes has to wait', async () => {
@@ -204,12 +235,44 @@ test('a phone whose questions were jokes has to wait', async () => {
   assert.equal((await phone.ask('Is there really a holiday on the ninth of January for everybody?')).status, 429)
 })
 
+test('nobody sees what somebody else wrote around the message', async () => {
+  const rumour = 'The hostel fee goes up by two thousand rupees from next month and must be paid in cash.'
+  const [first, second] = [newPhone(), newPhone()]
+  await first.ask(`Hello, I am Anjali from room 214.\n${rumour}\nDo not tell my father that I ask.`)
+  // Somebody else has only the message itself, and joins the question.
+  const joined = (await second.ask(rumour)).body
+  assert.equal(joined.people, 2)
+  assert.equal(joined.message, rumour.slice(0, -1))
+  assert.equal((await second.own())[0].message, rumour)
+  assert.equal((await newPhone().check(rumour)).asked?.message, rumour.slice(0, -1))
+  assert.match((await first.own())[0].message, /Anjali/)
+})
+
+test('a denied message stays denied with a name in front or words around it', async () => {
+  const rumour = 'There is a fine of 900 rupees for every student without a college belt from Wednesday.'
+  const phone = newPhone()
+  await phone.ask(rumour)
+  const head = await as('exam-head')
+  await head.act((await head.find(rumour))!.id, 'deny')
+  for (const message of [`[26/12, 9:14 pm] Ravi: ${rumour}`, `Is this true?\n${rumour}`, `Got this from my senior: ${rumour} He seems very sure.`]) {
+    const { asked } = await newPhone().check(message)
+    assert.equal(asked?.state, 'denied', message)
+  }
+  // We show the words that the office said no to, and nothing else that somebody wrote around them.
+  const { asked } = await newPhone().check(`Got this from my senior: ${rumour} The library is open today.`)
+  assert.equal(asked?.message, rumour.slice(0, -1))
+  for (const other of [rumour.replace('900', '90'), rumour.replace('There is a', 'There is no')]) {
+    assert.equal((await newPhone().check(other)).asked, null, other)
+  }
+})
+
 test('empty, tiny and endless messages and unknown offices are refused', async () => {
   const phone = newPhone()
   assert.equal((await phone.ask('')).status, 400)
   assert.equal((await phone.ask('🙏🙏🙏🙏🙏')).status, 400)
   assert.equal((await phone.ask('exam tomorrow')).status, 400)
   assert.equal((await phone.ask('word '.repeat(2000))).status, 400)
+  assert.equal((await phone.ask('a '.repeat(1300))).status, 400)
   assert.equal((await phone.ask('No water in the first year block on the coming Monday.', 99_999)).status, 400)
   assert.equal((await phone.ask('No water in the first year block on the coming Monday.', 'exam' as never)).status, 400)
   assert.equal((await call('GET', '/api/office/questions')).status, 401)

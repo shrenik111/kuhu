@@ -1,6 +1,6 @@
 import { useState } from 'react'
 import { Navigate } from 'react-router'
-import type { OfficeNotice } from '../../../shared/src/types.ts'
+import { OFFICE_SHOWN, type OfficeNotice } from '../../../shared/src/types.ts'
 import { api, type ApiProblem } from '../api.ts'
 import { homeOf, useLoad, useSession } from '../hooks.tsx'
 import { Button, ButtonLink } from '../ui/Button.tsx'
@@ -85,6 +85,7 @@ export function OfficePage() {
               </section>
             ),
         )}
+        {notices?.length === OFFICE_SHOWN && <p className="mt-8 font-semibold">Only the newest {OFFICE_SHOWN} notices are listed here.</p>}
         {me.role === 'admin' && (
           <FreshStart
             onDone={(message) => {
