@@ -1,3 +1,7 @@
+import { useState, type ChangeEvent, type FormEvent } from 'react'
+import { Button } from '../../ui/Button.tsx'
+import { Field } from '../../ui/Field.tsx'
+
 interface AskReasonProps {
   /** The words on the button, such as "Withdraw". */
   button: string
@@ -10,7 +14,60 @@ interface AskReasonProps {
 }
 
 /** A button that asks for a reason before it does something serious. */
-export function AskReason(_props: AskReasonProps) {
-  // Person 3 builds this. See docs/tasks/person-3.md, prompt 5.
-  return null
+export function AskReason({ button, question, hint, onSend }: AskReasonProps) {
+  const [open, setOpen] = useState(false)
+  const [reason, setReason] = useState('')
+  const [problem, setProblem] = useState<string>()
+  const [busy, setBusy] = useState(false)
+
+  async function submit(event: FormEvent<HTMLFormElement>) {
+    event.preventDefault()
+    setProblem(undefined)
+    setBusy(true)
+    try {
+      await onSend(reason)
+      setReason('')
+      setOpen(false)
+    } catch (error) {
+      setProblem(error instanceof Error ? error.message : 'Please try again.')
+    } finally {
+      setBusy(false)
+    }
+  }
+
+  function cancel() {
+    setReason('')
+    setProblem(undefined)
+    setOpen(false)
+  }
+
+  return (
+    <div className={open ? 'w-full' : ''}>
+      {!open ? (
+        <Button look="plain" onClick={() => setOpen(true)}>
+          {button}
+        </Button>
+      ) : (
+        <form className="grid gap-3" onSubmit={submit}>
+          <Field
+            label={question}
+            hint={hint}
+            long
+            autoFocus
+            value={reason}
+            onChange={(event: ChangeEvent<HTMLTextAreaElement>) => setReason(event.target.value)}
+            problem={problem}
+          />
+          <div className="flex flex-wrap gap-2">
+            <Button look="stop" type="submit" busy={busy}>
+              {button}
+            </Button>
+            <Button look="plain" type="button" disabled={busy} onClick={cancel}>
+              Cancel
+            </Button>
+          </div>
+        </form>
+      )}
+    </div>
+  )
 }
