@@ -1,13 +1,19 @@
 // Listening for chirps: from the microphone, or from a voice note file.
 
+import { readRoomCode } from '../../../shared/src/attendance.ts'
 import { openChirper } from '../../../shared/src/chirp.ts'
 import { readCode } from '../../../shared/src/code.ts'
 import { watchLevels, type Levels } from './levels.ts'
 
 export interface Listening {
   levels: Levels
+  /** Called with the code of every chirp, from a notice or from a class. */
+  onCode: (code: string) => void
   stop(): void
 }
+
+/** Reads the text of a chirp. It can be from a notice or from a class. */
+const codeOf = (text: string | null) => readCode(text ?? '') ?? readRoomCode(text ?? '')
 
 /** The person said no, or the browser has no microphone to give. */
 export class NoMicrophone extends Error {}
@@ -33,7 +39,11 @@ export async function listen(onCode: (code: string) => void): Promise<Listening>
     throw new NoMicrophone()
   }
 
+  // When the screen goes dark, phones switch the microphone off. So we keep it on.
+  const awake = navigator.wakeLock?.request('screen').catch(() => null)
+
   const stop = () => {
+    void awake?.then((lock) => lock?.release())
     stream.getTracks().forEach((track) => track.stop())
     if (context.state !== 'closed') void context.close()
     chirper?.close()
@@ -48,15 +58,30 @@ export async function listen(onCode: (code: string) => void): Promise<Listening>
     const microphone = context.createMediaStreamSource(stream)
     const blocks = new AudioWorkletNode(context, 'mic-blocks', { numberOfOutputs: 0 })
     blocks.port.onmessage = ({ data }: MessageEvent<Float32Array>) => {
-      const code = readCode(chirper?.hear(data) ?? '')
-      if (code) onCode(code)
+      const code = codeOf(chirper?.hear(data) ?? null)
+      if (code) listening.onCode(code)
     }
     microphone.connect(blocks)
-    return { levels: watchLevels(context, microphone), stop }
+    const listening: Listening = { levels: watchLevels(context, microphone), onCode, stop }
+    return listening
   } catch (error) {
     stop()
     throw error
   }
+}
+
+let passed: Listening | null = null
+
+/** Leaves the microphone on for the page that opens next, so nobody has to tap twice. */
+export function passOn(listening: Listening) {
+  passed = listening
+}
+
+/** Takes the microphone that another page left on, if there is one. */
+export function takeOver(): Listening | null {
+  const listening = passed
+  passed = null
+  return listening
 }
 
 /** Finds the first chirp inside a sound file, such as a WhatsApp voice note. */
@@ -69,11 +94,11 @@ export async function hearFile(file: Blob): Promise<string | null> {
     const samples = sound.getChannelData(0)
     const second = rate
     for (let at = 0; at < samples.length; at += second) {
-      const code = readCode(chirper.hear(samples.subarray(at, at + second)) ?? '')
+      const code = codeOf(chirper.hear(samples.subarray(at, at + second)))
       if (code) return code
     }
     // A little silence, so a chirp at the very end is finished too.
-    return readCode(chirper.hear(new Float32Array(second)) ?? '')
+    return codeOf(chirper.hear(new Float32Array(second)))
   } finally {
     chirper.close()
   }

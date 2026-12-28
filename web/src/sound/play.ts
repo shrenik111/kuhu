@@ -3,6 +3,7 @@
 import { noticeSound } from '../../../shared/src/call.ts'
 import { openChirper, type Band } from '../../../shared/src/chirp.ts'
 import { showCode } from '../../../shared/src/code.ts'
+import { saveFile } from '../saveFile.ts'
 import { watchLevels, type Levels } from './levels.ts'
 import { tellPhone } from './listen.ts'
 
@@ -18,13 +19,28 @@ export interface Playing {
   stop(): void
 }
 
-/** Plays a code out loud, once or several times. Must be called from a tap the first time. */
-export async function play(code: string, { band = 'voice', times = 1 }: { band?: Band; times?: number } = {}): Promise<Playing> {
+/** Browsers allow sound only after a tap. Call this inside one, and a page that opens next may play too. */
+export async function wakeSpeaker(): Promise<AudioContext> {
   tellPhone('playback')
   context ??= new AudioContext()
-  const started = context.resume()
-  const samples = band === 'voice' ? await noticeSound(code, RATE) : await roomSound(code)
-  await started
+  await context.resume()
+  return context
+}
+
+export const speakerIsAwake = () => context?.state === 'running'
+
+interface PlayOptions {
+  band?: Band
+  times?: number
+  /** Starts with the koel's call. Notices do, attendance does not. */
+  call?: boolean
+}
+
+/** Plays a code out loud, once or several times. Must be called from a tap the first time. */
+export async function play(code: string, { band = 'voice', times = 1, call = band === 'voice' }: PlayOptions = {}): Promise<Playing> {
+  const awake = wakeSpeaker()
+  const samples = call ? await noticeSound(code, RATE) : await chirpAlone(code, band)
+  const context = await awake
 
   const step = samples.length + PAUSE * RATE
   const buffer = context.createBuffer(1, step * times - PAUSE * RATE, RATE)
@@ -37,9 +53,9 @@ export async function play(code: string, { band = 'voice', times = 1 }: { band?:
   return { levels: watchLevels(context, speaker), finished, stop: () => speaker.stop() }
 }
 
-async function roomSound(code: string): Promise<Float32Array> {
+async function chirpAlone(code: string, band: Band): Promise<Float32Array> {
   const chirper = await openChirper(RATE)
-  const samples = chirper.encode(code, 'room')
+  const samples = chirper.encode(code, band)
   chirper.close()
   return samples
 }
@@ -53,11 +69,7 @@ export async function shareSound(code: string, title: string): Promise<void> {
     })
     return
   }
-  const link = document.createElement('a')
-  link.href = URL.createObjectURL(file)
-  link.download = file.name
-  link.click()
-  setTimeout(() => URL.revokeObjectURL(link.href), 10_000)
+  saveFile(file)
 }
 
 /** Packs samples into a WAV file: a 44-byte description, then 16-bit numbers. */

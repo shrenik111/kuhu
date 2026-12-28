@@ -11,11 +11,25 @@ interface SealProps {
 }
 
 /** A notice's full stamp: its office, its code, and the lines drawn from its chirp. */
-export function Seal({ code, tones, office, className = 'size-40' }: SealProps) {
+export function Seal({ code, tones, office, className }: SealProps) {
+  return <Stamp top={office} bottom={showCode(code)} tones={tones} label={`Seal of ${office}, code ${showCode(code)}`} className={className} />
+}
+
+interface StampProps {
+  top: string
+  bottom: string
+  tones: string
+  /** What a screen reader says. */
+  label: string
+  className?: string
+}
+
+/** A round stamp with words around the lines of a chirp. */
+export function Stamp({ top, bottom, tones, label, className = 'size-40' }: StampProps) {
   const id = useId()
   const lines = useMemo(() => sealPath(tones, 68), [tones])
   return (
-    <svg viewBox="-100 -100 200 200" className={className} role="img" aria-label={`Seal of ${office}, code ${showCode(code)}`}>
+    <svg viewBox="-100 -100 200 200" className={className} role="img" aria-label={label}>
       <defs>
         <path id={`${id}top`} d="M-78 0 A78 78 0 0 1 78 0" />
         <path id={`${id}bottom`} d="M-87.500 0 A87.500 87.500 0 0 0 87.500 0" />
@@ -28,12 +42,12 @@ export function Seal({ code, tones, office, className = 'size-40' }: SealProps) 
       <g fill="currentColor" style={{ fontWeight: 750, fontStretch: '88%', fontSize: 15.500, letterSpacing: '0.06em' }}>
         <text textAnchor="middle">
           <textPath href={`#${id}top`} startOffset="50%">
-            {office.toUpperCase()}
+            {top.toUpperCase()}
           </textPath>
         </text>
         <text textAnchor="middle">
           <textPath href={`#${id}bottom`} startOffset="50%">
-            {showCode(code)}
+            {bottom}
           </textPath>
         </text>
         <circle cx="-84.5" r="2.4" />

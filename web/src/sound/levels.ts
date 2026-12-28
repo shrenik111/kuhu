@@ -2,10 +2,12 @@
 // The seal on the screen moves with these numbers.
 
 const TONES = 96
-const FIRST_TONE_HZ = 1875
 const TONE_GAP_HZ = 46.875
-const QUIET_DB = -85
-const LOUD_DB = -35
+/** Normal chirps start at the first tone here, and high ones at the second. High sounds reach us much softer. */
+const BANDS = [
+  { firstHz: 1875, quietDb: -85, loudDb: -35 },
+  { firstHz: 15_000, quietDb: -105, loudDb: -60 },
+]
 
 /** Returns 96 numbers from 0 (silent) to 1 (loud), lowest tone first. */
 export type Levels = () => Float32Array
@@ -23,9 +25,12 @@ export function watchLevels(context: AudioContext, source: AudioNode): Levels {
   return () => {
     analyser.getFloatFrequencyData(spectrum)
     for (let tone = 0; tone < TONES; tone++) {
-      const slot = Math.round((FIRST_TONE_HZ + tone * TONE_GAP_HZ) / hzPerSlot)
-      const db = spectrum[slot] ?? QUIET_DB
-      levels[tone] = Math.min(1, Math.max(0, (db - QUIET_DB) / (LOUD_DB - QUIET_DB)))
+      levels[tone] = 0
+      for (const { firstHz, quietDb, loudDb } of BANDS) {
+        const slot = Math.round((firstHz + tone * TONE_GAP_HZ) / hzPerSlot)
+        const level = ((spectrum[slot] ?? quietDb) - quietDb) / (loudDb - quietDb)
+        levels[tone] = Math.max(levels[tone], Math.min(1, level))
+      }
     }
     return levels
   }

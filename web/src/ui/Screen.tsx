@@ -1,7 +1,7 @@
 import { useEffect, type ReactNode } from 'react'
 import { Link } from 'react-router'
 import { COLLEGE } from '../../../shared/src/demo.ts'
-import { useSession } from '../hooks.tsx'
+import { homeOf, useSession } from '../hooks.tsx'
 import { Koel } from './Koel.tsx'
 
 /** The frame around every page: the name at the top, then the page. */
@@ -30,17 +30,18 @@ function TopBar() {
         <Koel className="size-9" />
         <span className="poster text-[1.75rem]">Kuhu</span>
       </Link>
-      {me === undefined ? null : me && me.role !== 'student' ? (
-        <Link to="/office" className={link}>
-          {me.office ?? 'All offices'}
-        </Link>
-      ) : me ? (
-        <span className="font-semibold">{me.name}</span>
-      ) : (
-        <Link to="/sign-in" className={link}>
-          Office sign in
-        </Link>
-      )}
+      <nav className="flex gap-5">
+        {me === null && (
+          <Link to="/here" className={link}>
+            In class?
+          </Link>
+        )}
+        {me !== undefined && (
+          <Link to={me ? homeOf(me).to : '/sign-in'} className={link}>
+            {me ? homeOf(me).name : 'Sign in'}
+          </Link>
+        )}
+      </nav>
     </header>
   )
 }

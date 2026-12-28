@@ -1,48 +1,46 @@
 import { useState } from 'react'
-import { Navigate, useNavigate } from 'react-router'
+import { Navigate } from 'react-router'
 import type { OfficeNotice } from '../../../shared/src/types.ts'
 import { api, type ApiProblem } from '../api.ts'
-import { useLoad, useSession } from '../hooks.tsx'
+import { homeOf, useLoad, useSession } from '../hooks.tsx'
 import { Button, ButtonLink } from '../ui/Button.tsx'
-import { PenIcon, PlayIcon, TickIcon } from '../ui/Icons.tsx'
+import { PenIcon, PeopleIcon, PlayIcon, TickIcon } from '../ui/Icons.tsx'
 import { Screen, Sheet } from '../ui/Screen.tsx'
 import { SmallSeal } from '../ui/Seal.tsx'
+import { SignedInAs } from '../ui/SignedInAs.tsx'
 import { when } from '../words.ts'
+import { AskReason } from './office/AskReason.tsx'
+import { WordsToCheck } from './office/WordsToCheck.tsx'
 
 /** An office's desk: what is waiting, what is live and what was taken back. */
 export function OfficePage() {
-  const { me, signOut } = useSession()
-  const navigate = useNavigate()
+  const { me } = useSession()
   const { data: notices, problem, reload } = useLoad(api.officeNotices, `office ${me?.id}`)
   const [said, setSaid] = useState<string>()
 
   if (me === undefined) return <Screen title="Office">{null}</Screen>
-  if (!me || me.role === 'student') return <Navigate to="/sign-in" replace />
+  if (!me) return <Navigate to="/sign-in" replace />
+  if (homeOf(me).to !== '/office') return <Navigate to={homeOf(me).to} replace />
 
+  const withdrawn = (notices ?? []).filter((notice) => notice.state === 'withdrawn')
+  const others = (notices ?? []).filter((notice) => notice.state !== 'withdrawn')
   const groups: [title: string, notices: OfficeNotice[]][] = [
-    ['Waiting for approval', (notices ?? []).filter((notice) => notice.latest.state === 'waiting')],
-    ['Sent back', (notices ?? []).filter((notice) => notice.latest.state === 'sent_back')],
-    ['Live', (notices ?? []).filter((notice) => notice.latest.state === 'approved' && notice.state !== 'withdrawn')],
-    ['Withdrawn', (notices ?? []).filter((notice) => notice.latest.state === 'approved' && notice.state === 'withdrawn')],
+    ['Waiting for approval', others.filter((notice) => notice.latest.state === 'waiting')],
+    ['Sent back', others.filter((notice) => notice.latest.state === 'sent_back')],
+    ['Live', others.filter((notice) => notice.latest.state === 'approved')],
+    ['Withdrawn', withdrawn],
   ]
 
   return (
     <Screen title={me.office ?? 'All offices'}>
       <div className="gutter mx-auto w-full max-w-[860px] py-4 lg:py-10">
         <h1 className="poster text-[clamp(3rem,13vw,5rem)]">{me.office ?? 'All offices'}</h1>
-        <p className="mt-2 flex flex-wrap items-center gap-x-2">
-          Signed in as {me.name}.
-          <Button
-            look="quiet"
-            onClick={async () => {
-              await signOut()
-              navigate('/sign-in')
-            }}
-          >
-            Sign out
-          </Button>
-        </p>
-        {me.role !== 'admin' && (
+        <SignedInAs />
+        {me.role === 'admin' ? (
+          <ButtonLink to="/classes" look="plain" className="mt-4">
+            <PeopleIcon /> All classes
+          </ButtonLink>
+        ) : (
           <ButtonLink to="/office/write" className="mt-4">
             <PenIcon /> Write a notice
           </ButtonLink>
@@ -65,9 +63,12 @@ export function OfficePage() {
                       key={notice.code}
                       notice={notice}
                       canApprove={me.role === 'approver' || me.role === 'admin'}
+                      isAdmin={me.role === 'admin'}
                       onDone={(message) => {
                         setSaid(message)
                         reload()
+                        // The message is at the top, and the button they pressed may be far below.
+                        window.scrollTo({ top: 0, behavior: 'smooth' })
                       }}
                     />
                   ))}
@@ -83,23 +84,42 @@ export function OfficePage() {
 interface NoticeRowProps {
   notice: OfficeNotice
   canApprove: boolean
+  isAdmin: boolean
+  /** Shows a message at the top and loads the list again. */
   onDone: (message: string) => void
 }
 
-function NoticeRow({ notice, canApprove, onDone }: NoticeRowProps) {
+function NoticeRow({ notice, canApprove, isAdmin, onDone }: NoticeRowProps) {
   const [busy, setBusy] = useState(false)
-  const { latest } = notice
-  const waiting = latest.state === 'waiting'
+  const { code, latest } = notice
+  const withdrawn = notice.state === 'withdrawn'
+  const waiting = latest.state === 'waiting' && !withdrawn
+  const live = notice.state !== null && !withdrawn
+  // A change may still wait when a notice is taken back. Students never saw those words.
+  const { title } = ((withdrawn && notice.live) || latest.text).en
+  const decides = waiting && canApprove && !latest.mine
 
-  async function approve() {
+  /** For a button without a question: whatever happens is said at the top. */
+  async function press(work: () => Promise<unknown>, message: string) {
     setBusy(true)
-    try {
-      await api.approve(notice.code, latest.number)
-      onDone(`Approved. Students can see “${latest.text.en.title}” now.`)
-    } catch (error) {
-      onDone((error as ApiProblem).message)
-    }
+    await work().then(
+      () => onDone(message),
+      (problem: ApiProblem) => onDone(problem.message),
+    )
     setBusy(false)
+  }
+
+  /** For a button that asks for a reason: a problem with the reason stays at its box. */
+  async function send(work: () => Promise<unknown>, message: string) {
+    try {
+      await work()
+      onDone(message)
+    } catch (error) {
+      const problem = error as ApiProblem
+      // Somebody else was faster, so this list is out of date.
+      if (problem.status !== 409) throw problem
+      onDone(problem.message)
+    }
   }
 
   return (
@@ -108,37 +128,61 @@ function NoticeRow({ notice, canApprove, onDone }: NoticeRowProps) {
         <div className="flex gap-4">
           <SmallSeal
             tones={notice.tones}
-            className={`size-14 shrink-0 ${waiting ? 'text-line' : notice.state === 'withdrawn' ? 'text-eye' : 'text-ink'}`}
+            className={`size-14 shrink-0 ${withdrawn ? 'text-eye' : waiting ? 'text-line' : 'text-ink'}`}
           />
           <div className="min-w-0 flex-1">
-            <h3 className="text-[1.2rem] leading-snug font-bold">{latest.text.en.title}</h3>
-            <p className="text-[0.95rem] text-ash">
-              {latest.writtenBy} wrote this {when(latest.createdAt)}
-              {latest.number > 1 && `, version ${latest.number}`}
-            </p>
-            {waiting && <p className="mt-2 whitespace-pre-line">{latest.text.en.body}</p>}
-            {latest.note && <p className="mt-2 font-medium text-eye">Sent back: {latest.note}</p>}
+            <h3 className="text-[1.2rem] leading-snug font-bold">{title}</h3>
+            {!withdrawn && (
+              <p className="text-[0.95rem] text-ash">
+                {latest.writtenBy} wrote this {when(latest.createdAt)}
+                {latest.number > 1 && `, version ${latest.number}`}
+              </p>
+            )}
+            {!withdrawn && latest.note && <p className="mt-2 font-medium text-eye">Sent back: {latest.note}</p>}
             {notice.withdrawReason && <p className="mt-2 font-medium text-eye">{notice.withdrawReason}</p>}
           </div>
         </div>
+        {waiting && <WordsToCheck text={latest.text} live={notice.live} />}
 
         <div className="mt-4 flex flex-wrap gap-2 empty:hidden">
-          {waiting && canApprove && !latest.mine && (
-            <Button busy={busy} onClick={approve}>
+          {decides && (
+            <Button busy={busy} onClick={() => press(() => api.approve(code, latest.number), `Approved. Students can see “${title}” now.`)}>
               <TickIcon /> Approve
             </Button>
           )}
-          {waiting && (latest.mine || !canApprove) && <p className="font-medium text-ash">Someone else in your office has to approve this.</p>}
-          {notice.state && notice.state !== 'withdrawn' && (
-            <ButtonLink to={`/play/${notice.code}`} look={waiting ? 'plain' : 'main'}>
+          {decides && (
+            <AskReason
+              button="Send back"
+              question="What needs to change?"
+              hint={`${latest.writtenBy} will read this.`}
+              onSend={(note) => send(() => api.sendBack(code, latest.number, note), `Sent back to ${latest.writtenBy}.`)}
+            />
+          )}
+          {waiting && !decides && <p className="font-medium text-ash">Someone else in your office has to approve this.</p>}
+          {live && (
+            <ButtonLink to={`/play/${code}`} look={waiting ? 'plain' : 'main'}>
               <PlayIcon /> Play its chirp
             </ButtonLink>
           )}
-          {!waiting && notice.state !== 'withdrawn' && (
-            <ButtonLink to={`/office/change/${notice.code}`} look="plain">
+          {!waiting && !withdrawn && (
+            <ButtonLink to={`/office/change/${code}`} look="plain">
               <PenIcon /> Change the words
             </ButtonLink>
           )}
+          {live && canApprove && (
+            <AskReason
+              button="Withdraw"
+              question="Why do you take it back?"
+              hint="Students who check this notice will see your reason."
+              onSend={(reason) => send(() => api.withdraw(code, reason), 'Withdrawn. Students see your reason now.')}
+            />
+          )}
+          {withdrawn && isAdmin && (
+            <Button look="plain" busy={busy} onClick={() => press(() => api.restore(code), 'It is back. Students see it as real again.')}>
+              Put it back
+            </Button>
+          )}
+          {withdrawn && !isAdmin && <p className="font-medium text-ash">Taken back by mistake? The admin can put it back.</p>}
         </div>
       </Sheet>
     </li>

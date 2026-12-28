@@ -2,6 +2,9 @@ import { useEffect, useRef } from 'react'
 import { RINGS, STEPS, lineRadius, sealShape, type SealShape } from '../../../shared/src/seal.ts'
 import type { Levels } from '../sound/levels.ts'
 
+/** The tones of the word "kuhukuhu". This is Kuhu's own seal, for when there is no other. */
+export const OWN_TONES = '808101b6578657b657865721923b88'
+
 interface SealDialProps {
   /** The seal to rest on. When it changes, the dial closes and opens into the new one. */
   tones: string
