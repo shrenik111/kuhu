@@ -2,6 +2,20 @@
 
 **Hear a chirp, see the real notice.**
 
+## Try it: [kuhu-notices.onrender.com](https://kuhu-notices.onrender.com)
+
+1. On a laptop, open [this notice](https://kuhu-notices.onrender.com/play/K7QX2MD5) and press Play.
+2. On a phone, open the site, tap Listen and hold the phone near the laptop.
+3. To post a notice yourself, press "Office sign in" and tap one of the sample people.
+
+Only one device? Paste this changed copy of the notice on the front page, and Kuhu shows what somebody changed:
+
+```text
+The mid-semester exams for all second-year students will start on Monday, 25 January 2027. Room lists will be on the Exam Branch board by 15 January. Every exam runs from 2 PM to 4 PM.
+```
+
+## Why
+
 College notices travel as WhatsApp forwards. Anyone can edit one, and nobody can tell which copy is real or still up to date. Kuhu gives every notice its own short sound, a chirp. Play the chirp near a phone, and the phone shows the original notice from the office that wrote it.
 
 "Kuhu" is the call of the koel. You know the bird by its call, and a real notice by its chirp.
@@ -64,7 +78,7 @@ docs/     how it works, the API and our plan
 |---|---|---|
 | Claude Code (Claude Opus 5.6) | Person 1 | Wrote the first version of the sound code, message check, server, database, design, screens, tests and documents, from our idea and our decisions. Also wrote the prompts that persons 2 and 3 start from |
 
-Each person also keeps a list of what they used AI for: [person 1](docs/ai-usage/person-1.md), [person 2](docs/ai-usage/person-2.md), [person 3](docs/ai-usage/person-3.md).
+Each person also keeps a list of what they used AI for: [person 1](docs/ai-usage/person-1.md), [person 2](docs/ai-usage/person-2.md), [person 3](docs/ai-usage/person-3.md), [person 4](docs/ai-usage/person-4.md).
 
 ## Credits
 

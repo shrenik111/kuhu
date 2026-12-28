@@ -123,14 +123,14 @@ First we have to ask the organisers whether we may add features after Round 1.
 |---|---|---|
 | Write, approve, change and play a notice | Works | Person 1 |
 | Check by listening, voice note, code or pasted text | Works | Person 1 |
-| Live link | Missing. Without it we are not judged | Person 1 |
+| Live link | Works: [kuhu-notices.onrender.com](https://kuhu-notices.onrender.com) | Person 1 |
 | Read a notice in three languages | The words are ready, the buttons are missing | Person 2, prompt 1 |
 | Write a notice in three languages | The server is ready, the form has only English | Person 3, prompt 2 |
 | See what a notice said before | The server is ready, the page is missing | Person 2, prompt 3 |
 | "Notices you checked": says when one has changed | Not built | Person 2, prompt 4 |
 | Withdraw a notice, send it back or put it back | The server is ready, the buttons are missing | Person 3, prompt 5 |
 | "Ask the office" about a message nobody can confirm | Not built | Person 1 on the server, then Person 2, prompt 6 |
-| QR code on the play page | Not built | Person 3, prompt 7 |
+| QR code on the play page | Not built | Person 4, prompt 7 |
 | Who was in the room | Not built | Person 1 |
 | Demo video | Not recorded. Without it we are not judged | Everyone |
 
@@ -181,7 +181,7 @@ Everything else in Kuhu works the same way: a page asks, the server decides, and
 
 ### Which files you have to know
 
-Nobody has to know all of them. Each person learns six files well enough to explain them. Your list, with questions a judge may ask, is on your task sheet: [person 1](tasks/person-1.md), [person 2](tasks/person-2.md), [person 3](tasks/person-3.md). When you build something new, its file joins your list.
+Nobody has to know all of them. Each person learns six files well enough to explain them. Your list, with questions a judge may ask, is on your task sheet: [person 1](tasks/person-1.md), [person 2](tasks/person-2.md), [person 3](tasks/person-3.md), [person 4](tasks/person-4.md). When you build something new, its file joins your list.
 
 Before the final, each of us explains our files to the others, because the judges may ask any of us.
 

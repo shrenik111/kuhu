@@ -1,4 +1,4 @@
-# Setting up (persons 2 and 3)
+# Setting up (persons 2, 3 and 4)
 
 This takes about 20 minutes, once.
 
@@ -28,7 +28,7 @@ Keep that window running. When you save a file, the page updates by itself.
 
 ## Asking ChatGPT or Claude for help
 
-- They cannot see our project. Always paste the prompt from your task sheet, and the whole file if you already have one.
+- They cannot see our project. Always paste the whole prompt that Person 1 sends you, and the whole file if you already have one.
 - When something breaks, paste the full error message.
 - Ask "explain this line by line, I am a beginner" until you could explain it to a judge. That is part of the job: a team that can't explain its code can be disqualified.
 - Write down what you used it for in your file in `docs/ai-usage/`.

@@ -14,7 +14,7 @@ This gives everyone an https link, which phones need before they allow the micro
 
 ## Then
 
-- **Send the prompts, one at a time.** The order is in [the plan](../PLAN.md). Copy each approved prompt into the task sheet too.
+- **Send the prompts, one at a time.** The order is in [the plan](../PLAN.md).
 - **Merge the others' pull requests.** Wait for the green tick, read the change, then press "Merge pull request" with "Create a merge commit". That keeps each person's name on their work.
 - **Who was in the room.** A new high chirp every few seconds, and a list of who heard it. The rules:
   - Only the live microphone counts. The attendance page has no file button, no text box and no code to type.

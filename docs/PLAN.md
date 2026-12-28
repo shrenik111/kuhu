@@ -49,9 +49,10 @@ Pushes rotate, so it is never the same person. If your piece is not finished, pu
 
 | Aim for | Who | What |
 |---|---|---|
-| Now | Persons 2 and 3 | Read [the team guide](TEAM_GUIDE.md), then [set up your laptop](tasks/setup.md) |
+| Now | Persons 2, 3 and 4 | Read [the team guide](TEAM_GUIDE.md), then [set up your laptop](tasks/setup.md) |
 | 8:30 PM | Person 1 | Put the site online, and the live link in the README |
 | 9:30 PM | Person 2 | Prompt 1: language buttons |
+| 10:00 PM | Person 4 | Sound tests on two real phones |
 | 10:30 PM | Person 3 | Prompt 2: notice form in three languages |
 | 11:30 PM | Person 2 | Prompt 3: what the notice said before |
 | 12:30 AM | Person 1 | The server part of attendance and of "Ask the office" |
@@ -60,14 +61,14 @@ Pushes rotate, so it is never the same person. If your piece is not finished, pu
 
 | Aim for | Who | What |
 |---|---|---|
-| 10:00 AM | Person 3 | Sound tests on two real phones, with the live link |
+| 10:00 AM | Person 4 | Hindi and Telugu checked by people who read them |
 | 11:00 AM | Person 2 | Prompt 4: "Notices you checked" |
-| 12:00 PM | Person 3 | Prompt 5: withdraw, send back and put back |
+| 12:00 PM | Person 3 | Prompt 5: withdraw, send back and put back. Also show the head all three languages before approving |
 | 1:00 PM | Person 1 | Attendance on the screen |
 | 2:00 PM | Person 2 | Prompt 6: "Ask the office" |
-| 2:30 PM | Person 3 | Prompt 7: QR code on the play page |
+| 2:30 PM | Person 4 | Prompt 7: QR code on the play page |
 | 3:00 PM | Everyone | No new features. Only fixes, tests and the README |
-| 4:00 PM | Everyone | Record the video, 3 to 5 minutes |
+| 4:00 PM | Everyone, led by Person 4 | Record the video, 3 to 5 minutes |
 | 6:00 PM | Person 1 | Make the repository public and submit |
 | 10:00 PM | | Round 1 closes |
 
@@ -90,6 +91,6 @@ git commit -m "Add the language switch to the notice page"
 git push -u origin p2-language-switch
 ```
 
-Git prints a link. Open it, press "Create pull request", and tell Person 1. Start the name of your branch with p1, p2 or p3.
+Git prints a link. Open it, press "Create pull request", and tell Person 1. Start the name of your branch with p1, p2, p3 or p4.
 
 Only work in the files on your task sheet. If you are stuck for 20 minutes, ask in the group and send a screenshot.

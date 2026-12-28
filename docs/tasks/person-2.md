@@ -17,63 +17,7 @@ Person 1 sends you each prompt when it is your turn. The times are in [the plan]
 
 ## Prompt 1: language buttons
 
-Copy everything in this box into ChatGPT or Claude.
-
-```text
-Help me write one small file for my team's hackathon website. I know Java and C++, but TypeScript and React are new to me.
-
-THE PROJECT
-Kuhu is a website where college students check whether a notice is real. An office writes each notice in English, and sometimes in Hindi and Telugu too. We use React 19, TypeScript and Tailwind CSS 4.
-
-MY JOB
-Write LanguageSwitch: a row of buttons above the notice. Tapping one shows the notice in that language.
-
-THE FILE TODAY: web/src/pages/notice/LanguageSwitch.tsx
-
-import type { Lang } from '../../../../shared/src/types.ts'
-
-interface LanguageSwitchProps {
-  /** The languages this notice was written in. English is always there. */
-  available: Lang[]
-  value: Lang
-  onChange: (lang: Lang) => void
-}
-
-/** Lets a student read the notice in English, Hindi or Telugu. */
-export function LanguageSwitch(_props: LanguageSwitchProps) {
-  return null
-}
-
-Lang is the type 'en' | 'hi' | 'te'. The page already uses my component like this:
-
-<LanguageSwitch available={available} value={lang} onChange={setLang} />
-
-The page remembers which language was chosen, so this file needs no useState.
-
-WHAT IT MUST DO
-1. If "available" has only one language, return null, because there is nothing to choose.
-2. Otherwise, show one button for each language in "available", in that order.
-3. The names on the buttons are English for en, हिन्दी for hi and తెలుగు for te. Copy them exactly.
-4. Tapping a button calls onChange with its language.
-5. For blind students who use a screen reader: put the buttons inside <div role="group" aria-label="Language">. Give every button type="button" and lang set to its language. Set aria-pressed to true on the chosen button and false on the others.
-
-HOW IT MUST LOOK
-Use exactly these class names. Other colours are switched off in our project.
-- The row: mb-5 flex flex-wrap gap-2
-- Every button: min-h-11 rounded-key px-4 font-semibold transition-colors
-- The chosen button also has: bg-ink text-paper
-- The other buttons also have: bg-ink-wash text-ink hover:bg-ink/15
-
-RULES
-- Keep the import, the interface and the name LanguageSwitch as they are.
-- Do not import React, and do not add any library.
-- Keep the code short, with simple names.
-
-YOUR ANSWER
-1. First, give me the whole file in one code block, ready to paste.
-2. Then explain it line by line in simple words. Compare every new idea to Java.
-3. Then ask me three questions that a hackathon judge could ask about this file. Ask them one at a time, wait for my answer, and tell me what I got wrong.
-```
+Person 1 sends you the prompt. Paste it into ChatGPT or Claude.
 
 **When you have the answer:**
 
