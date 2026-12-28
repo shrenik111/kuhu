@@ -52,6 +52,7 @@ Some students only have a forwarded text. They paste it, and Kuhu does two thing
 | Someone adds a payment line to a real notice | We show the added line and say that the office did not write it |
 | Someone puts a real code on a fake message | We say that the code belongs to another notice, and show that notice |
 | The chirp is not ours, or the notice is not in Kuhu | We say "we can't confirm this". We never call it fake |
+| The database starts late, or restarts | Our server keeps running and connects again by itself. Until then, people are asked to try again |
 | No internet when the chirp is heard | The code is remembered and looked up when the phone is back online |
 | The voice note is on the same phone | A phone can't listen to itself, so the file can be opened directly |
 | No microphone, or it was refused | Type the 8-character code |

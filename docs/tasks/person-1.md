@@ -25,7 +25,7 @@ This gives everyone an https link, which phones need before they allow the micro
 - **Questions to the office,** on the server, so that Person 2 can build the button.
 - **Tuesday, 3 PM: stop new features.** Check the README, then record the video together.
 
-The free server falls asleep after 15 minutes without visitors, and then needs about a minute to wake up. Judges may open the link at any time, so once the site is live we set up a free uptime checker that visits it every 10 minutes. Render deletes free databases 30 days after they are made. That is in late January, after the final.
+The free server falls asleep after 15 minutes without visitors, and then needs about a minute to wake up. Judges may open the link at any time, so our server visits its own address every 10 minutes and stays awake (see `server/src/index.ts`). Render deletes free databases 30 days after they are made. That is in late January, after the final.
 
 ## Using your AI tools
 

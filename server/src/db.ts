@@ -20,10 +20,25 @@ export async function openDb(url: string | undefined, folder?: string): Promise<
   return url ? openServer(url) : openBuiltIn(folder)
 }
 
+/** A new or restarting database can start later than we do. Wait up to three minutes for it. */
+async function untilReady(pool: pg.Pool) {
+  for (let triesLeft = 60; ; triesLeft--) {
+    try {
+      await pool.query('select 1')
+      return
+    } catch (error) {
+      if (triesLeft === 0) throw error
+      console.log(`The database is not ready yet (${(error as Error).message}). Trying again in 3 seconds.`)
+      await new Promise((done) => setTimeout(done, 3000))
+    }
+  }
+}
+
 async function openServer(url: string): Promise<Db> {
-  const pool = new pg.Pool({ connectionString: url, max: 10 })
+  const pool = new pg.Pool({ connectionString: url, max: 10, connectionTimeoutMillis: 10_000 })
   // A sleeping database closes idle connections. Without this, Node would stop.
   pool.on('error', (error) => console.error('Lost an idle database connection:', error.message))
+  await untilReady(pool)
   await pool.query(schema)
 
   const wrap = (client: pg.Pool | pg.PoolClient): Db => ({

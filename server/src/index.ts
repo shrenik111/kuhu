@@ -31,6 +31,11 @@ server.listen(port, async () => {
   ready(makeApp(db))
   console.log(`Kuhu's server is ready on port ${port}, using ${url ? 'Postgres' : 'the built-in database'}.`)
 
+  // A free server on Render falls asleep after 15 quiet minutes, and the next visitor waits a
+  // minute. So we visit our own address every 10 minutes. Render sets RENDER_EXTERNAL_URL itself.
+  const address = process.env.RENDER_EXTERNAL_URL
+  if (address) setInterval(() => void fetch(`${address}/api/health`).catch(() => {}), 10 * 60_000).unref()
+
   for (const signal of ['SIGINT', 'SIGTERM'] as const) {
     process.once(signal, () => {
       server.close()
