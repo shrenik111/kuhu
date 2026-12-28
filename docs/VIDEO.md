@@ -1,181 +1,282 @@
 # The demo video
 
-Without a video we are not judged. The rules allow 2 to 5 minutes, and ours is about four and a half minutes long.
+Everything is on this page. For each scene: how to set up the **frame**, what to **press**, and what to **say**.
 
-## The idea: a video that works on the judge's own phone
+Without a video we are not judged. It has to be 3 to 5 minutes long, and ours takes about four and a half.
 
-Every team shows a screen. Our product is a sound, and a video has sound. So we play a real chirp in the video and say: "Hold your phone near this video." The judge's phone turns violet and shows the real notice. Nobody has to believe us, because it just happened in their hand.
+**The idea.** Every team shows a screen. Our product is a sound, and a video has sound. So we play a real chirp and say: "Hold your phone near this video." The judge's phone turns violet and shows the real notice. Nobody has to believe us.
 
-We tried this on a computer: the chirp survives stronger squeezing than YouTube uses. It still needs one real test, with an uploaded clip, a laptop's speakers and a phone (see "First, a test clip").
+1. **Start with the problem, not with us.** No "Hi, we are team Kuhu".
+2. **Show it for real.** No cuts while a chirp plays.
+3. **Try to cheat, on camera.** Messy cases bring as many points as the problem itself.
 
-Three rules make the rest strong:
+**Alone, with one Mac and one phone?** Record in this order: scenes 2, 3, 6, 5, 4, 7, 8, 9, then the voice. Scene 1 needs three people. The must-haves are 2, 3, 4, 5 and the voice.
 
-1. **Start with the problem, not with us.** No "Hi, we are team Kuhu". The first picture is three messages with three different dates.
-2. **Show it for real.** Film the sound scenes in one take, with the laptop and the phones in the same picture. Write "One take, no cuts" on the screen.
-3. **Try to cheat, on camera.** Show what happens when somebody misuses Kuhu. Messy cases bring as many points as the problem itself.
+## Get ready
+
+**Mac**
+- Turn on Do Not Disturb and close everything else.
+- In Chrome, open a guest window: your picture at the top right > Guest. It shows no bookmarks and no photo.
+- **One person, once, before anybody films:** open https://kuhu-notices.onrender.com, sign in as **Leela B**, scroll to the end and press "Start the demo fresh". Sign out. Nobody presses it again until all clips are done, because it deletes what the others are filming.
+
+**Phone**
+- Turn on Do Not Disturb and make the screen bright.
+- Delete what our site has saved, or old checks show up on the front page. Chrome: tap the sign left of the address > Cookies and site data > delete. iPhone: Settings > Apps > Safari > Advanced > Website Data > onrender.com > delete.
+- Find the phone's own screen recorder and switch its **microphone off**, because Kuhu needs it. Try it once: if Kuhu says "Listening" while it records, you are ready.
+
+**For every clip:** wait two seconds, do it slowly, wait two seconds. Name the file after its scene at once, such as `03-write`.
+
+**Who to sign in as**
+
+Press "Sign in" and tap the name. There is no password to type. Always sign in **before** you start recording.
+
+| Scene | Laptop | Phone |
+|---|---|---|
+| 1 | not needed | no login |
+| 2 | not needed | no login |
+| 3 | **Kavya R**, then **Suresh N** | not needed |
+| 4 | no login | no login |
+| 5 | **Suresh N** in one window, no login in the incognito window | not needed |
+| 6 | **Kavya R**, then **Suresh N** | no login |
+| 7 | **Meera V** | **Arjun P**, then **Diya K** for "Refused" |
+| 8 | **Meera V** | **Arjun P** |
+| 9 and 10 | no login | not needed |
+
+"No login" on a phone means: the front page shows "In class?" and "Sign in" at the top right. If it shows only one link, tap it, scroll down and press "Sign out".
+
+## Four ways to set up the picture
+
+![Four frames: the Mac's screen, a phone on yellow, Mac and phone together, and a filmed table](video-frames.png)
+
+**A. The Mac's screen**
+- Chrome in full screen (Ctrl + Cmd + F), zoom at 125%. At 150%, our pages turn into the phone layout. The address of our site stays visible.
+- Record with Shift + Cmd + 5 > "Record Entire Screen". Under Options, set Microphone to "None". Stop with Ctrl + Cmd + Esc.
+- Move the mouse slowly, and let it rest before every click.
+- Don't zoom while you record. That happens later in iMovie: first "Crop to Fill", because a Mac's screen is taller than a video, then zoom in on the thing that matters.
+
+**B. The phone on yellow**
+- Record with the phone's own screen recorder.
+- In iMovie: the yellow clip below, the phone on top of it as Picture in Picture. It stands on the left, almost as high as the picture. Big black words on the right.
+
+**C. Mac and phone together, when you are alone**
+- Both recorders run at the same time. Start the phone's first.
+- In iMovie: the Mac's recording fills the picture, and the phone stands on top of it. It must not cover the round dial. So it goes to the **left in scene 4** and to the **right in scenes 7 and 8**.
+- Keep both in step: a phone turns violet about three seconds after you press Play.
+
+**D. The table, filmed with a second phone.** This is the stronger shot.
+- The Mac stands at the back. Three or four phones lean on something in front of it, with their screens to the camera. A tablet counts too. Nothing else is on the table, and the wall behind it is plain.
+- Daylight comes from the side. No lamp: it makes stripes and reflections.
+- The camera lies sideways on a pile of books, as high as the phones and about one metre away. Set it to 4K at 30 fps, HDR off. Hold your finger on the picture until the focus is locked.
+- Make the filmed screens a little darker, until they no longer glow.
+- One take. Write "One take, no cuts" on it.
 
 ## The scenes
 
-There are about 390 words to speak. That takes three minutes, and the rest is sound and watching. Speak slowly, and cut the pictures to the voice.
-
 ### 1. Three messages (0:00 to 0:12)
 
-**Picture:** a phone in a hand, close. A WhatsApp group shows the same exam notice three times, with 11, 18 and 25 January. Make this group with our team only, and give the contacts our made-up names. Then black, the koel's call, and the word "Kuhu".
+**Frame:** one hand and one phone, close. The chat fills the height of the picture, in a dark room. No real names and no numbers.
 
+**Sign in:** nobody.
+
+**Press:** three of us send the same exam notice to our own group, with 11, 18 and 25 January. Scroll past them slowly.
+
+**Say:**
 > Three messages about the same exam. Three different dates. Which one is real?
+
+**iMovie:** cut hard to `01-title.png` for two seconds, with the koel's call.
 
 ### 2. What Kuhu does (0:12 to 0:32)
 
-**Picture:** the front page on a phone. A QR code to our site appears in the corner and stays until scene 4.
+**Frame:** B.
 
+**Sign in:** nobody.
+
+**Press:** open our site and wait three seconds. Scroll slowly down, then up again.
+
+**Say:**
 > This is Kuhu. Every college notice gets its own short sound. Play it near a phone, and the phone shows what the office really wrote. You can try it with us. Scan this code, and tap Listen.
+
+**iMovie:** the words "Hear it. See it." on the right. `qr-corner.png` goes on top as Picture in Picture and stays in the corner until scene 4.
 
 ### 3. One writes, another approves (0:32 to 1:00)
 
-**Picture:** the screen. Kavya writes a notice about the practical exams in three languages. Prepare the words and paste them, and let someone read the Hindi and Telugu first. Then Suresh reads the notice and presses "Approve".
+**Frame:** A. Two clips. When you edit, zoom in on Kavya's six fields and on "Send for approval", then on the button "Approve" in Suresh's clip.
 
+**Sign in:** laptop **Kavya R**, then **Suresh N**.
+
+**Press:**
+1. As **Kavya R**, press "Write a notice", then "Add Hindi" and "Add Telugu".
+2. Record. Paste the [six texts](#texts-to-paste) and press "Send for approval".
+3. Sign out, and sign in as **Suresh N**.
+4. Record when the new notice is on the screen. Leave it alone for three seconds, then press "Approve".
+
+**Say:**
 > Kavya, a clerk in the Exam Branch, writes a notice in English, Hindi and Telugu. Students can't see it yet. A second person has to approve it, and nobody can approve their own words. So one stolen account is not enough to post a fake.
+
+**iMovie:** cut away all pasting and loading.
 
 ### 4. The chirp (1:00 to 1:32)
 
-**Picture:** the big shot, in one take. It uses [the exam notice](https://kuhu-notices.onrender.com/play/K7QX2MD5), so that the judge's phone shows the same. A laptop on a table, and three or four phones around it, all on "Listening…". A hand presses Play, and the phones turn violet one after another. Then a close look at one phone.
+**Frame:** D. Alone: C, with the phone on the left.
 
+**Sign in:** nobody.
+
+**Press:**
+1. Mac: open [the exam notice](https://kuhu-notices.onrender.com/play/K7QX2MD5). Always use this one, because the judge's phone has to show the same. Volume at about 80%.
+2. Phones: tap Listen.
+3. Press Play, and let all three chirps play. When the phones are violet, wait three seconds. In frame D, then move close to one phone.
+
+**Say:**
 > Now the office plays it. Hold your phone near this video.
 
-Say nothing for ten seconds. Only the chirp, three times.
+Nothing for ten seconds. Only the chirp, three times.
 
 > This notice is real. The sound carries only a code. The words come from our own server, so copying the sound does no harm.
 
+**iMovie:** no cuts. Turn the clip's own sound down and put the clean chirp under it (see [the chirp](#the-chirp)).
+
 ### 5. Somebody changed it (1:32 to 2:10)
 
-**Picture:** the screen. Paste the changed copy from our README: the wrong date is crossed out, and the right one is underlined. Then paste the rumour about the leaked question paper: "We can't confirm this yet". Tap "Ask too". In a second window, Suresh presses "We did not send this", and the student's page turns red by itself.
+**Frame:** A. For the last step, two windows next to each other: the student on the left, the office on the right.
 
+**Sign in:** laptop **Suresh N** in the guest window. The student sits in an incognito window (Shift + Cmd + N) and doesn't sign in.
+
+**Press:**
+1. Record. Student: paste [the changed message](#texts-to-paste) and press "Check the message". Wait until the crossed-out date can be read.
+2. Record. Student: go back and paste [the rumour](#texts-to-paste). It says "We can't confirm this yet". Press "Ask too", and leave the page open.
+3. Record both windows. Suresh presses "We did not send this". Don't touch the left window: it turns red by itself after a few seconds.
+
+To repeat step 3, Suresh first presses "Take it back".
+
+**Say:**
 > At home, nobody can play the sound. So you paste the message. Here, somebody changed the date, and Kuhu marks it. And this one? No office has posted it, so one tap asks the Exam Branch. Forty students can ask. The office answers once, and everybody sees it.
+
+**iMovie:** zoom in on the crossed-out date, later on the page that turns red.
 
 ### 6. A date really moves (2:10 to 2:27)
 
-**Picture:** use the notice from scene 3, never the exam notice, because the judge's phone has to show what our video shows. Check it on a phone first. Then Kavya changes its date and Suresh approves. The phone's front page says "Changed since you checked". Open it, scroll to "What it said before", then tap हिन्दी and తెలుగు.
+**Frame:** B.
 
+**Sign in:** laptop **Kavya R**, then **Suresh N**. Phone: nobody.
+
+**Press:** this uses the notice from scene 3.
+1. Don't record yet. Mac: press "Play its chirp" at the new notice, then Play. Phone: tap Listen. When it turns violet, go back to the front page.
+2. Mac, as **Kavya R**: press "Change the words". Change the 1 to an 8 in all six fields, and press "Send for approval". **Suresh N** approves it.
+3. Record on the phone. Load the front page again: it says "Changed since you checked". Tap it and scroll to "What it said before". Wait, then tap हिन्दी and తెలుగు.
+
+**Say:**
 > And when a date really moves? The sound stays the same, and now it leads to the new date. Phones that checked the old notice say so by themselves.
 
 ### 7. Who is in the room (2:27 to 3:08)
 
-**Picture:** the attendance page on a laptop with phones around it, in one take: the slots fill with ink. Then three quick shots with the words "Refused", "Not counted" and "Too late".
+**Frame:** D. Alone: C, with the phone on the right.
 
+**Sign in:** laptop **Meera V**. Phone **Arjun P**, and another student on every other phone.
+
+**Press:**
+1. Phone: open "In class?" and pick **Arjun P**. Mac: go to your classes as **Meera V**.
+2. Record. Mac: "Take attendance". Phones: "I'm here". Three birds fill up, then it says "You're counted", and a slot on the Mac fills with ink.
+3. "Refused": on the same phone, sign out, sign in as **Diya K** and tap "I'm here". If the Mac has gone silent, press "Play more chirps" first.
+4. "Too late": on the Mac, open "Some phones hear nothing?" and choose "Normal". Record ten seconds of chirps with QuickTime Player (File > New Audio Recording), while no phone listens. Press Stop, and wait ten seconds. Tap "I'm here" on the phone, and play your recording.
+5. "Not counted": a friend on a video call holds a phone to the call and taps "I'm here". This needs a second person.
+
+**Say:**
 > The same sound takes attendance. Anyone can fill in a form from home. Here, the phone has to hear the room: three different chirps, and each one is good for six seconds.
->
-> We tried to cheat. A second student on the same phone: refused. A friend on a video call: not counted. A recording: too late.
+
+> We tried to cheat. A second student on the same phone: refused.
+
+> A friend on a video call: not counted.
+
+> A recording: too late.
+
+**iMovie:** one word as a title on each of the three short shots.
 
 ### 8. A quiz in airplane mode (3:08 to 3:52)
 
-**Picture:** one take again. A phone in front, with the small airplane at the top of its screen. The laptop behind it plays the chirp, and the questions open. Then a finger turns Wi-Fi on: the questions disappear, and the slot on the laptop turns red.
+**Frame:** D. Alone: C, with the phone on the right. The small airplane at the top of the phone has to be visible.
 
+**Sign in:** laptop **Meera V**. Phone **Arjun P**.
+
+**Press:**
+1. Mac, as **Meera V**: open "Stacks and queues". Phone: scan its QR code, sign in as **Arjun P** and tap "Get ready".
+2. Record on the phone. Turn on airplane mode, and switch Wi-Fi off.
+3. Record on the Mac, and press "Start the quiz". The questions open on the phone. Tap two answers.
+4. Switch Wi-Fi on again. The questions disappear, and the Mac shows it in red. Wait three seconds.
+
+**Say:**
 > And this is a quiz without ChatGPT in the next tab. The questions are already on every phone, but locked. Everybody goes offline. The chirp opens them, because sound needs no internet. Now watch what happens when somebody goes online.
 
-Wait three seconds.
+Nothing for three seconds, while the questions disappear.
 
 > The questions are gone, and the teacher knows. It can't stop a second phone in a pocket, and we say so openly. But the easy way to cheat is gone.
 
+**iMovie:** no cuts while the chirp plays. The name of your Wi-Fi may be visible for a moment, so cut or crop that part.
+
 ### 9. Behind it (3:52 to 4:14)
 
-**Picture:** a simple drawing (phone, our server, database), then the green result of `npm test`. Big words: "600 simulated phones at once: all counted".
+**Frame:** A, with a Terminal window and big letters (Cmd and +).
 
+**Sign in:** nobody.
+
+**Press:** type `PROMPT='$ '` and `clear` first, because that hides your name. Record `npm test` until it is done.
+
+**Say:**
 > Kuhu runs on our own server and database. When two people press a button at the same moment, only one of them counts. We sent it 600 pretend phones at once, and it counted every one. AI tools helped us build it, and our README names them.
+
+**iMovie:** first show `09-drawing.png`, then the tests. Big words: "600 simulated phones at once: all counted".
 
 ### 10. The end (4:14 to 4:32)
 
-**Picture:** the link, a big QR code and the line "Koelwood College, its people and its notices are made up". It stays for five seconds.
+**Frame:** nothing to film. It is one finished picture, `10-end.png`, with the link, a big QR code and the line "Koelwood College, its people and its notices are made up".
 
+**Say:**
 > Now a notice can prove where it comes from. You know the bird by its call, and a real notice by its chirp.
 
-**Say only what the picture shows.** If something doesn't work when you film it, leave the sentence out and tell Person 1. If "Ask the office" is not finished, scene 5 ends after "Kuhu marks it".
+**iMovie:**
+1. Drag `10-end.png` to the end of the project.
+2. Click it, press the Crop button above the picture and choose "Fit". Otherwise iMovie moves the picture slowly.
+3. Put the voice for scene 10 under it, and the koel's call right after the last word.
+4. Drag the right edge of the picture until it stays for five seconds after the last word.
 
-## Sharp on YouTube
-
-YouTube squeezes every video, and small text suffers first. These settings keep it readable.
-
-| Step | Setting |
-|---|---|
-| Browser | Full screen, zoom at 125% (Cmd or Ctrl and +). At 150%, our pages turn into the phone layout |
-| Recording the screen | The screen's own size, never made smaller |
-| Filming | 4K, 30 pictures a second, phone held sideways, HDR off |
-| Editing | A project with 3840 × 2160 and 30 pictures a second. In iMovie, the first clip decides this, so begin with one filmed in 4K |
-| Export | MP4, H.264, 3840 × 2160, 45 Mbit/s. Sound: AAC, 48 kHz, 320 kbit/s or more |
-| Upload | The exported file itself. Never send it through WhatsApp first, because that ruins it |
-
-**Why 4K, when most people watch in 1080p?** YouTube [asks for four to five times more data](https://support.google.com/youtube/answer/1722171?hl=en) for a 4K upload. Many creators report that the smaller versions look better too. YouTube doesn't promise that, so the test clip has to show it.
-
-**Is the text big enough?** Play your clip in a window as wide as your hand. If you can't read a word, zoom in on it while editing. Red and violet words need the most zoom, because YouTube saves colours less exactly than brightness.
-
-## First, a test clip
-
-Do this on Tuesday morning. It takes about an hour, mostly waiting, and it shows every problem while there is still time.
-
-1. Make 20 seconds: one recorded page, one filmed phone, one spoken sentence and the chirp.
-2. Export it with the settings above and upload it to YouTube as "Unlisted".
-3. Wait until the gear in the player offers 2160p. Then read the small words.
-4. Play it on a laptop at normal volume. Hold a phone with Kuhu 30 cm away and tap Listen. Try three times.
-
-If the chirp fails, make it louder and try again. If it still fails, leave out "You can try it with us", the QR code in scene 2 and "Hold your phone near this video".
-
-## Recording the screen
-
-- **Mac:** press Shift, Cmd and 5, and choose "Record Selected Window" or "Record Entire Screen". Nothing to install.
-- **Windows:** use [OBS](https://obsproject.com), and record at the size of your screen.
-- Open a guest window in Chrome. It shows no bookmarks, no photo and no other tabs.
-- Turn on "Do not disturb", and close everything else.
-- Use the live site, so that its address can be seen. First clear away what we posted while testing: sign in as the admin (Leela B), scroll to the end and press "Start the demo fresh".
-- Move the mouse slowly, and let it rest before every click. Wait two seconds before and after each scene.
-- Record every scene as its own clip, twice.
-
-## Filming the phones
-
-- Film with the best camera we have. Lean it on a pile of books: nothing should shake.
-- Stand near a window in daylight. Lamps make stripes on screens and reflections on glass.
-- Make the filmed phones a little darker, until their screens are no longer glowing white patches.
-- Press and hold on the picture until the focus is locked. Then it doesn't jump in the middle of the shot.
-- **iPhone as the camera:** Settings, Camera, Formats, "Most Compatible". Under "Record Video", choose 4K at 30 fps and turn HDR off.
-- **Close-ups of a phone's page:** use the phone's own screen recorder, with its microphone off, because Kuhu needs the microphone. Try this once before you rely on it. Sending the screen over Wi-Fi doesn't work in airplane mode.
-- Not enough phones? A tablet or a second laptop counts too. Every device can be another student.
+**Say only what the picture shows.** If we have no clip for a sentence, cut the sentence out.
 
 ## The voice
 
-- One person speaks everything. Use a phone as the microphone, a hand's width away from your mouth and a little to the side.
-- Choose a small room with a bed and curtains, because they swallow the echo. **Turn off the fan and the AC.** Put the phone in airplane mode.
-- Speak each scene twice, slower than feels natural, and smile. You can hear it.
-- Your own voice is better than one made by AI. We ask for trust, and this is a video about what is real. If you use any AI tool for the video, add it to the README.
+- One person speaks everything. Use a phone as the microphone, a hand's width away and a little to the side.
+- Choose a small room with a bed and curtains. **Turn off the fan and the AC**, and put the phone in airplane mode.
+- Make one file for each grey block above. Speak slower than feels natural, and smile. You can hear it.
+- Use your own voice, not one made by AI. This is a video about what is real.
 
 ## The chirp
 
-- Don't record it with a microphone. On [the play page](https://kuhu-notices.onrender.com/play/K7QX2MD5), press "Send the sound" to get the clean sound file.
-- Put it into the project three times, with one second between them. Make it as loud as the voice.
-- **No music and no words while it plays.** Leave one second of silence before and after it.
-- The first 0.6 seconds are the koel's call. Cut them out and use them for scenes 1 and 10.
-- Only the chirp of a notice works for this. Chirps from attendance stop counting after six seconds.
+- Don't record it with a microphone. The clean sound is in our Google Drive folder: `04-chirp.wav`. It comes from "Send the sound" on [the play page](https://kuhu-notices.onrender.com/play/K7QX2MD5).
+- Put it into the project three times, with one second between them, as loud as the voice.
+- **No music and no words while it plays.**
+- `koel-call.wav` is only the koel's call, the first part of the chirp. It is for scenes 1 and 10.
 
-## Editing
+## Put it together in iMovie
 
-**On a Mac, use iMovie.** It is already there, it is easy, and it [exports 4K](https://support.apple.com/en-us/102276). On Windows, use [DaVinci Resolve](https://www.blackmagicdesign.com/products/davinciresolve). It is free and exports 4K too, but it is several gigabytes big, so download it in the morning.
+1. **4K first.** iMovie takes the size of the first clip. Choose File > New Movie, and drag the yellow 4K clip in before anything else. Any clip that was filmed in 4K works too.
+2. **Voice next.** Drag all voice files under the line, in order. The pictures follow the voice.
+3. **Cut:** move the line to the place, press Cmd + B, click the part you don't want and press Delete. Use only hard cuts.
+4. **Zoom:** click the clip, then the Crop button above the picture. "Crop to Fill" stays close, and "Ken Burns" moves slowly.
+5. **Phone on top:** drag its recording above the other clip. Press the "Video Overlay Settings" button and choose "Picture in Picture".
+6. **Titles:** a plain one, bold black letters on yellow (`#FFC21A`), at most five words.
+7. **Export:** Share > Export File, Resolution 4K, Quality "High", Compress "Better Quality". Is there no 4K? Then the yellow clip was not the first one.
+8. **Watch it once on a phone.** If you can't read a word, zoom in more.
 
-A screen recording is a normal video file: drag it into the timeline like any other clip. [What to press in iMovie, scene by scene](VIDEO_STEPS.md)
+On Windows, [DaVinci Resolve](https://www.blackmagicdesign.com/products/davinciresolve) is free and exports 4K. Set the project to 3840 × 2160 and 30 fps before you add anything.
 
-1. Make the project 3840 × 2160 and 30 pictures a second. In iMovie, begin with a clip that was filmed in 4K. In DaVinci Resolve, set it before you add anything.
-2. Put the voice in first. Then lay the pictures over it.
-3. Cut away every wait: loading, typing, searching with the mouse.
-4. Zoom in on the thing that matters, in less than half a second, and stay there.
-5. Give each scene a short title in our style: black on mango yellow (`#FFC21A`), at most five words.
-6. Put a phone recording on a mango background with big words next to it. Never leave black bars. In iMovie, drag the recording above the background and choose [Picture in Picture](https://support.apple.com/guide/imovie/create-a-picture-in-picture-effect-mova1aaa682b/mac).
-7. Keep music very quiet, and take it from the YouTube Audio Library.
-8. Only hard cuts. Effects make it look like an advertisement, and we want to look honest.
+**The four pictures** (`01-title`, `qr-corner`, `09-drawing`, `10-end`) and the yellow clip are in our Google Drive folder.
 
-If there is time left, use the turning seal from the play page between two scenes. Record it while a chirp plays.
+**Test this early:** put 20 seconds with one screen, one spoken sentence and the chirp on YouTube as "Unlisted". Play it on a laptop and hold a phone with Kuhu 30 cm away. If the phone never hears it, leave out "You can try it with us", the QR code and "Hold your phone near this video".
 
 ## Upload
 
-1. Upload it at 5 PM, not later. YouTube shows a blurry version first, and [the sharp one takes longer](https://support.google.com/youtube/answer/71674?hl=en).
+1. Upload the exported file itself, never one that went through WhatsApp. YouTube shows a blurry version first, and [the sharp one takes longer](https://support.google.com/youtube/answer/71674?hl=en). The link stays the same.
 2. Visibility: "Unlisted" or "Public", never "Private". Not made for kids.
 3. Title: "Kuhu: hear a chirp, see the real notice".
-4. Description: the live link, the GitHub link, "AI tools helped us, see the README", and the chapters:
+4. Description: the live link, the GitHub link, "AI tools helped us, see the README", and these chapters. Correct the times first:
 
 ```text
 0:00 Which one is real?
@@ -187,42 +288,61 @@ If there is time left, use the turning seal from the play page between two scene
 3:52 Behind it
 ```
 
-5. Add subtitles, because some judges watch without sound. Paste the spoken words, and [YouTube finds the right times itself](https://support.google.com/youtube/answer/2734796?hl=en).
-6. Open the link in a private window, and once on a phone. Does it play? Does it offer 2160p?
-7. Keep the exported file on Google Drive as well, readable for everyone with the link.
+5. Paste the spoken words as subtitles. [YouTube finds the right times itself](https://support.google.com/youtube/answer/2734796?hl=en).
+6. Open the link in a private window, and once on a phone.
 
-The link doesn't change while YouTube works on the sharp version. So we can submit at 6 PM and look at the quality again at 7 PM.
+**After we submit,** press "Start the demo fresh" once a day. Everybody can sign in to our demo, so somebody could change the notice from the video.
 
-**After we submit:** press "Start the demo fresh" once a day. Everybody can sign in to our demo, so somebody could change or withdraw the notice from the video.
+## Texts to paste
 
-## Tuesday
+**Scene 3.** Somebody who reads Hindi and somebody who reads Telugu must check these first.
+
+```text
+Practical exams start on 1 February
+```
+```text
+Practical exams for all second-year students start on Monday, 1 February 2027. Bring your lab record and your ID card.
+```
+```text
+प्रायोगिक परीक्षाएँ 1 फ़रवरी से शुरू होंगी
+```
+```text
+द्वितीय वर्ष के सभी छात्रों की प्रायोगिक परीक्षाएँ सोमवार, 1 फ़रवरी 2027 से शुरू होंगी। अपनी लैब रिकॉर्ड बुक और पहचान पत्र साथ लाएँ।
+```
+```text
+ప్రాక్టికల్ పరీక్షలు ఫిబ్రవరి 1 నుంచి
+```
+```text
+రెండవ సంవత్సరం విద్యార్థులందరికీ ప్రాక్టికల్ పరీక్షలు సోమవారం, ఫిబ్రవరి 1, 2027 నుంచి ప్రారంభమవుతాయి. మీ ల్యాబ్ రికార్డు, గుర్తింపు కార్డు తీసుకురండి.
+```
+
+**Scene 5, the changed message:**
+
+```text
+The mid-semester exams for all second-year students will start on Monday, 25 January 2027. Room lists will be on the Exam Branch board by 15 January. Every exam runs from 2 PM to 4 PM.
+```
+
+**Scene 5, the rumour:**
+
+```text
+The first exam is cancelled because the question paper leaked. A new date comes next week. Forward this to everyone.
+```
+
+## Who does what on Tuesday
 
 | Aim for | Who | What |
 |---|---|---|
-| 10:30 AM | Person 4 | The test clip |
-| 12:00 PM | Everyone who has two phones | Film scenes 1, 4, 7 and 8. These are also our tests with real phones |
-| 2:00 PM | Person 1, with persons 2 and 3 on a call | Record the screen: scenes 2, 3, 5, 6 and 9. All of them on the Mac, because its screen is the sharpest and every scene looks the same. Persons 2 and 3 say what to click in their own parts |
-| 2:45 PM | The clearest voice | Speak all scenes |
-| 3:15 PM | Person 4 and one helper | Edit |
-| 4:40 PM | Everyone | Watch it once on a phone, without a break. Fix only mistakes |
+| 12:00 PM | Everyone who is there | Film scene 1, and scenes 4, 7 and 8 again as frame D. These are also our tests with real phones |
+| 2:00 PM | Person 4 and one helper | Edit |
+| 4:30 PM | Everyone | Watch it once on a phone, without a break. Fix only mistakes |
 | 5:00 PM | Person 4 | Upload |
 | 6:00 PM | Person 1 | Submit |
 
 Send clips over Google Drive, not WhatsApp.
 
-## Tutorials
+## If you want to see how others do it
 
-The first two are for everyone who helps with the video. For iMovie, Apple's [guide](https://support.apple.com/guide/imovie/welcome/mac) is short and has pictures.
-
-| Watch | Length | For |
-|---|---|---|
-| [How to Make a Product Demo](https://www.youtube.com/watch?v=zblQdr-Qd1c) (Camtasia) | 5 min | Everyone: planning a demo |
-| [I found the best way to get CRISP audio](https://www.youtube.com/watch?v=tqWBFVYlNP0) (First Draft) | 5 min | The voice, with only a phone |
-| [DaVinci Resolve 21, full guide in 14 minutes](https://www.youtube.com/watch?v=iT4V4A7QSqY) (Skills Factory) | 14 min | Editing, if you don't use iMovie |
-| [How to Zoom In and Out in DaVinci Resolve](https://www.youtube.com/watch?v=M_LmwF4APKw) (Sorted Tech) | 2 min | Making small text big, if you don't use iMovie |
-| [DaVinci Resolve Tutorial for Beginners](https://www.youtube.com/watch?v=GzCVxx33yOI) (Primal Video) | 38 min | When the short one is not enough |
-| [High quality screen recordings with OBS](https://www.youtube.com/watch?v=uGFS04hzqv0) (Bog) | 4 min | Windows |
-| [Best OBS settings for Mac](https://www.youtube.com/watch?v=jxZ4udiUVWw) (MidnightMan) | 6 min | Mac, if the built-in recorder is not enough |
-| [A winner's demo from a Y Combinator hackathon](https://www.youtube.com/watch?v=G-8GWsrxFog) (ecem) | 4 min | An example |
-
-To read: [how to make a winning hackathon demo video](https://info.devpost.com/blog/6-tips-for-making-a-hackathon-demo-video) by Devpost, and Apple's pages about recording a [Mac](https://support.apple.com/en-us/102618) and an [iPhone](https://support.apple.com/en-us/102653).
+- [How to Make a Product Demo](https://www.youtube.com/watch?v=zblQdr-Qd1c) (Camtasia, 5 min)
+- [How to get crisp audio with only a phone](https://www.youtube.com/watch?v=tqWBFVYlNP0) (First Draft, 5 min)
+- [DaVinci Resolve in 14 minutes](https://www.youtube.com/watch?v=iT4V4A7QSqY) (Skills Factory), for Windows
+- Apple's [iMovie guide](https://support.apple.com/guide/imovie/welcome/mac), and how to [export in 4K](https://support.apple.com/en-us/102276)

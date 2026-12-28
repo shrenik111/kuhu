@@ -97,7 +97,7 @@ flowchart LR
 - **The database guards the rules too.** It refuses a notice that its own writer approved, and a second student on the same phone. So two people who press at the same moment can't break a rule.
 - **Every rule is written once.** The codes, the message check and the rules of attendance and quizzes are in `shared/`, and both the website and the server use them.
 
-More detail: [how it works](docs/HOW_IT_WORKS.md), [questions and honest limits](docs/QUESTIONS.md), [the API](docs/CONTRACT.md), [sound test results](docs/SOUND_TEST.md).
+More detail: [the project on two pages (PDF)](docs/Kuhu-documentation.pdf), [how it works](docs/HOW_IT_WORKS.md), [questions and honest limits](docs/QUESTIONS.md), [the API](docs/CONTRACT.md), [sound test results](docs/SOUND_TEST.md).
 
 ## Run it on your computer
 
