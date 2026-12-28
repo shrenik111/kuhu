@@ -27,7 +27,7 @@ server.listen(port, async () => {
   const folder = fileURLToPath(new URL('../../.data/', import.meta.url))
   if (!url) mkdirSync(folder, { recursive: true })
   const db = await openDb(url, `${folder}pglite`)
-  if (await addSamples(db)) console.log('Added the sample college.')
+  if (await addSamples(db)) console.log('Added the samples that were missing.')
   ready(makeApp(db))
   console.log(`Kuhu's server is ready on port ${port}, using ${url ? 'Postgres' : 'the built-in database'}.`)
 

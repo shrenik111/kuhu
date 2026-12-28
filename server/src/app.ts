@@ -1,5 +1,5 @@
 // The addresses the website can call. Each one checks who is asking, then hands
-// over to notices.ts, questions.ts, attendance.ts or people.ts. docs/CONTRACT.md describes them all.
+// over to notices.ts, questions.ts, attendance.ts, quiz.ts or people.ts. docs/CONTRACT.md describes them all.
 
 import { randomBytes } from 'node:crypto'
 import { existsSync } from 'node:fs'
@@ -9,6 +9,7 @@ import { readRoomCode } from '../../shared/src/attendance.ts'
 import { readCode } from '../../shared/src/code.ts'
 import type { Me, Role } from '../../shared/src/types.ts'
 import * as attendance from './attendance.ts'
+import { checkHandIn, checkQuiz, checkTicket } from './check-quiz.ts'
 import { checkLine, checkTexts } from './check-text.ts'
 import type { Db } from './db.ts'
 import { makeLimit } from './limit.ts'
@@ -16,6 +17,7 @@ import * as notices from './notices.ts'
 import { hashToken, signIn, signOut, whoIs, type Person } from './people.ts'
 import { Problem } from './problem.ts'
 import * as questions from './questions.ts'
+import * as quizzes from './quiz.ts'
 
 const COOKIE = 'kuhu_session'
 /** Tells phones apart, for attendance and for questions. It holds a random number and nothing about the person. */
@@ -128,9 +130,7 @@ export function makeApp(db: Db) {
   app.post('/api/office/notices', async (req, res) => {
     const person = await need(req, 'writer', 'approver')
     tooManyWrites.count(String(person.id))
-    const requestId = String(req.body?.requestId ?? '')
-    if (!/^[0-9a-f]{8}(-[0-9a-f]{4}){3}-[0-9a-f]{12}$/i.test(requestId)) throw new Problem(400, 'Please reload the page and try again.')
-    const code = await notices.writeNotice(db, person, requestId, checkTexts(req.body?.text))
+    const code = await notices.writeNotice(db, person, requestIn(req), checkTexts(req.body?.text))
     if (Number.isInteger(req.body?.question)) await questions.linkNotice(db, person, req.body.question, code)
     res.status(201).json({ code })
   })
@@ -209,7 +209,7 @@ export function makeApp(db: Db) {
 
   app.get('/api/classes', async (req, res) => {
     const person = await need(req, 'teacher', 'admin')
-    res.json(await attendance.classesOf(db, person))
+    res.json(await quizzes.withQuizzes(db, await attendance.classesOf(db, person)))
   })
 
   app.post('/api/classes/:id/rounds', async (req, res) => {
@@ -274,6 +274,76 @@ export function makeApp(db: Db) {
     res.json(await attendance.heardChirp(db, student, phoneOf(req) ?? newPhone(res), code))
   })
 
+  // ---------- A quiz in airplane mode: the teacher ----------
+
+  app.post('/api/classes/:id/quizzes', async (req, res) => {
+    const person = await need(req, 'teacher', 'admin')
+    const draft = checkQuiz(req.body)
+    res.status(201).json({ id: await quizzes.makeQuiz(db, person, idIn(req), requestIn(req), draft) })
+  })
+
+  app.get('/api/quizzes/:id', async (req, res) => {
+    const person = await need(req, 'teacher', 'admin')
+    res.json(await quizzes.quizOf(db, person, idIn(req)))
+  })
+
+  app.delete('/api/quizzes/:id', async (req, res) => {
+    const person = await need(req, 'teacher', 'admin')
+    await quizzes.deleteQuiz(db, person, idIn(req))
+    res.json({})
+  })
+
+  app.post('/api/quizzes/:id/open', async (req, res) => {
+    const person = await need(req, 'teacher', 'admin')
+    await quizzes.openQuiz(db, person, idIn(req))
+    res.json(await quizzes.quizOf(db, person, idIn(req)))
+  })
+
+  app.post('/api/quizzes/:id/close', async (req, res) => {
+    const person = await need(req, 'teacher', 'admin')
+    await quizzes.closeQuiz(db, person, idIn(req))
+    res.json(await quizzes.quizOf(db, person, idIn(req)))
+  })
+
+  app.post('/api/quizzes/:id/students/:student/again', async (req, res) => {
+    const person = await need(req, 'teacher', 'admin')
+    await quizzes.letStartAgain(db, person, idIn(req), idIn(req, 'student'))
+    res.json(await quizzes.quizOf(db, person, idIn(req)))
+  })
+
+  // ---------- A quiz in airplane mode: the student ----------
+
+  const tooManyCalls = makeLimit(90, 1, 'That is a lot of calls. Please wait a minute.')
+
+  app.get('/api/quiz', async (req, res) => {
+    const student = await need(req, 'student')
+    res.json(await quizzes.quizzesOfStudent(db, student))
+  })
+
+  app.post('/api/quiz/:id/ready', async (req, res) => {
+    const student = await need(req, 'student')
+    res.json(await quizzes.getReady(db, student, phoneOf(req) ?? newPhone(res), idIn(req)))
+  })
+
+  app.get('/api/quiz/:id/result', async (req, res) => {
+    const student = await need(req, 'student')
+    res.json(await quizzes.resultOf(db, student, idIn(req)))
+  })
+
+  // These two need no sign-in. The ticket says which student and which quiz it is.
+  app.post('/api/quiz/call', async (req, res) => {
+    const ticket = checkTicket(req.body?.ticket)
+    tooManyCalls.count(ticket)
+    res.json({ state: await quizzes.phoneCalls(db, ticket, req.body?.writing === true) })
+  })
+
+  app.post('/api/quiz/hand-in', async (req, res) => {
+    const answers = checkHandIn(req.body)
+    tooManyCalls.count(answers.ticket)
+    await quizzes.handIn(db, answers)
+    res.json({})
+  })
+
   app.use('/api', () => {
     throw new Problem(404, 'There is nothing at this address.')
   })
@@ -332,6 +402,13 @@ function codeIn(req: Request): string {
 
 /** Where a request comes from. Our live site sits behind Cloudflare, which passes the visitor's address on in this header. */
 const addressOf = (req: Request) => req.get('cf-connecting-ip') ?? req.ip
+
+/** The id that a form makes once. Sending the same form twice carries the same id. */
+function requestIn(req: Request): string {
+  const id = String(req.body?.requestId ?? '')
+  if (!/^[0-9a-f]{8}(-[0-9a-f]{4}){3}-[0-9a-f]{12}$/i.test(id)) throw new Problem(400, 'Please reload the page and try again.')
+  return id
+}
 
 /** Which version of a notice somebody decides about. The office page always sends it along. */
 function versionIn(req: Request): number {

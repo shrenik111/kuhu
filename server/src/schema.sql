@@ -190,3 +190,50 @@ create table if not exists round_fixes (
   fixed_at   timestamptz not null default now()
 );
 create index if not exists round_fixes_by_round on round_fixes (round_id, person_id, id desc);
+
+-- ---------- Quizzes that only open in airplane mode ----------
+
+create table if not exists quizzes (
+  id          serial primary key,
+  class_id    int not null references classes (id) on delete cascade,
+  title       text not null,
+  minutes     int not null check (minutes between 1 and 60),
+  -- With the right answers. They stay here until the quiz is closed.
+  questions   jsonb not null,
+  -- The same questions without the right answers, locked with the code. Phones get this before the quiz.
+  locked      jsonb not null,
+  -- The chirp plays it. Nobody gets it before opened_at, not even the teacher.
+  code        text not null,
+  made_by     int not null references people (id),
+  -- Sent by the form. Pressing Save twice carries the same id, so it makes one quiz.
+  request_id  uuid not null unique,
+  made_at     timestamptz not null default now(),
+  opened_at   timestamptz,
+  closed_at   timestamptz check (closed_at >= opened_at)
+);
+create index if not exists quizzes_by_class on quizzes (class_id, id desc);
+
+-- One student's quiz on one phone. A teacher can drop a sheet, so that the student can start again. We keep it.
+create table if not exists quiz_sheets (
+  id              serial primary key,
+  quiz_id         int not null references quizzes (id) on delete cascade,
+  person_id       int not null references people (id),
+  -- Only a scrambled copy of the phone's own number, and of the ticket that proves whose answers these are.
+  phone           text not null,
+  ticket          text not null unique,
+  got_at          timestamptz not null default now(),
+  got_again_at    timestamptz,
+  last_seen       timestamptz not null default now(),
+  -- When the phone reached us although its questions were open.
+  caught_at       timestamptz,
+  answers         jsonb,
+  typed           boolean not null default false,
+  online_seconds  int not null default 0,
+  away_seconds    int not null default 0,
+  handed_in_at    timestamptz,
+  dropped_at      timestamptz,
+  dropped_by      int references people (id)
+);
+-- One sheet for a student, and one for a phone. So nobody opens the questions on two phones, or for two people.
+create unique index if not exists quiz_sheets_one_per_person on quiz_sheets (quiz_id, person_id) where dropped_at is null;
+create unique index if not exists quiz_sheets_one_per_phone on quiz_sheets (quiz_id, phone) where dropped_at is null;
