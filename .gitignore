@@ -4,3 +4,7 @@ dist/
 .env
 .DS_Store
 *.log
+
+# Our video belongs on YouTube. It is far too big for this repository.
+*.mov
+*.mp4

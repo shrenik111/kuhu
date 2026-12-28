@@ -18,7 +18,7 @@ export function DeniedMessage({ asked }: { asked: AskedMessage }) {
 
   return (
     <Sheet className="relative -mt-14 animate-rise p-5 pb-7 sm:p-8">
-      <p className="text-[1.1rem] break-words whitespace-pre-line text-ash">{asked.message}</p>
+      <p className="text-[1.1rem] whitespace-pre-line text-ash">{asked.message}</p>
       <div className="mt-2 flex justify-end">
         <div className="-rotate-[7deg]">
           <p className="poster animate-stamp rounded-[6px] border-[5px] border-eye px-3.5 py-1 text-[2.1rem] text-eye [animation-delay:350ms]">Not from us</p>

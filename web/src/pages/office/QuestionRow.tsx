@@ -28,7 +28,7 @@ export function QuestionRow({ question, others, isAdmin, busy, onDeny, onDismiss
         {isAdmin && `${question.office}: `}
         {peopleAsked(question.people)}, first {when(question.askedAt)}
       </p>
-      <p className="mt-2 rounded-key bg-ink-wash p-4 break-words whitespace-pre-line">{question.message}</p>
+      <p className="mt-2 rounded-key bg-ink-wash p-4 whitespace-pre-line">{question.message}</p>
       {question.passedBy && <p className="mt-2 text-[0.95rem] text-ash">Passed on by {question.passedBy}</p>}
       {question.late && <p className="mt-2 font-medium text-eye">Waiting for more than a day</p>}
       {question.drafted && !decision && <p className="mt-2 font-medium">Somebody wrote a notice about this. It still has to be approved.</p>}

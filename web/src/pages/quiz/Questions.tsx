@@ -29,7 +29,7 @@ export function Questions({ sheet, questions, secondsLeft, onAnswer, onFinish }:
             <li key={question}>
               <Paper className="p-5 sm:p-6">
                 <fieldset>
-                  <legend className="text-[1.2rem] leading-snug font-bold break-words">
+                  <legend className="text-[1.2rem] leading-snug font-bold">
                     {place + 1}. {questions[question].text}
                   </legend>
                   <div className="mt-3 grid gap-2">
@@ -45,7 +45,7 @@ export function Questions({ sheet, questions, secondsLeft, onAnswer, onFinish }:
                           onChange={() => onAnswer(question, option)}
                           className="size-5 shrink-0 accent-mango"
                         />
-                        <span className="min-w-0 break-words">{questions[question].options[option]}</span>
+                        <span className="min-w-0">{questions[question].options[option]}</span>
                       </label>
                     ))}
                   </div>
