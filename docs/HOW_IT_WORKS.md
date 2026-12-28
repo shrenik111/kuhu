@@ -37,7 +37,21 @@ Some students only have a forwarded text. They paste it, and Kuhu does two thing
 1. **Finds the notice.** Rare words, such as a hall number, count for more than common ones, such as "exam". Old versions count too.
 2. **Lines up the words.** We use the Smith-Waterman method, which biologists use to compare DNA. It finds the part that was copied and ignores greetings around it. Then every changed, missing or added word is marked.
 
-`5.30 PM`, `5:30 pm` and `५:३०` count as the same time. We look at a pasted message once and never save it.
+`5.30 PM`, `5:30 pm` and `५:३०` count as the same time. We look at a pasted message once and forget it. We keep it only when the student sends it to an office.
+
+## When no office has posted it
+
+Kuhu says "We can't confirm this", and the student can ask an office with one tap.
+
+- **Many people, one question.** The words without greetings make a fingerprint, and the database allows each fingerprint only once. So forty phones that ask at the same moment land on one question. Somebody who has only a part of the message finds it too.
+- **One person can say no. Nobody can say yes.** "We did not send this" needs only one person, because it has to be quick, and a wrong "no" can be taken back. There is no button for "yes". For that the office posts a notice, and a notice needs two people. So a stolen account can't make a fake look real.
+- **The answer finds the student.** The page looks for it every five seconds and turns red by itself. Later it is on the front page of the phones that asked. A button sends the answer back to the group where the rumour came from.
+- **No question gets lost.** An office can pass one on, but it keeps its age. After a day it turns red for the office, and students are told to ask in person.
+- **We don't know who asked.** Each phone gets a random number in a cookie, and we keep only a scrambled copy.
+
+## When a notice changes later
+
+Kuhu can't call a student back, because it doesn't know who they are. So the phone itself remembers which notices it has checked, and which version. The next time somebody opens the front page, it asks how these notices are now. If one has changed or was withdrawn, a strip at the top says so.
 
 ## Attendance
 
@@ -64,12 +78,28 @@ A teacher's laptop plays a new chirp every 3 seconds. Phones that hear it report
 | Someone changes one word, such as a date or "not" | The message check marks it. A test changes, drops and adds a word at every place in every sample notice |
 | Someone adds a payment line to a real notice | We show the added line and say that the office did not write it |
 | Someone puts a real code on a fake message | We say that the code belongs to another notice, and show that notice |
+| Someone checked a notice, and it changes a day later | The front page on their phone says so |
 | The chirp is not ours, or the notice is not in Kuhu | We say "we can't confirm this". We never call it fake |
 | The database starts late, or restarts | Our server keeps running and connects again by itself. Until then, people are asked to try again |
 | No internet when the chirp is heard | The code is remembered and looked up when the phone is back online |
 | The voice note is on the same phone | A phone can't listen to itself, so the file can be opened directly |
 | No microphone, or it was refused | Type the 8-character code |
 | Someone guesses passwords | Ten wrong tries, then a 15-minute wait for that login |
+
+**Questions to an office**
+
+| What can go wrong | What Kuhu does |
+|---|---|
+| Forty students ask about the same rumour at the same moment | It becomes one question with "40 people asked". A test does exactly this |
+| Every copy has another greeting, or is only a part | It leads to the same question. With one different word, it is another question |
+| Two people in the office answer at the same moment | One answer counts. The other person is told who was faster |
+| Someone presses the wrong button | They can take the answer back |
+| A stolen office account wants to make a fake look real | It can't say "yes". Only a notice can, and that needs a second person |
+| The office posts a notice about it later | The notice wins over "We did not send this" |
+| The student picked the wrong office | That office passes the question on. It keeps its age, so nobody gains time |
+| Nobody answers | After a day it turns red for the office and the admin, and students are told to ask in person |
+| Someone sends jokes | The office closes them. After two, that phone can't ask for a week |
+| Someone sends hundreds of messages | Five a day from one phone, and 30 new questions an hour from one network. Joining a question is always possible |
 
 **Attendance**
 
@@ -96,6 +126,7 @@ A teacher's laptop plays a new chirp every 3 seconds. Phones that hear it report
 - **notices**: one row per notice, with its code, its office, which version is live and whether it was withdrawn.
 - **versions**: every set of words, who wrote it and who decided. The table itself refuses a version approved by its writer, and allows only one waiting version per notice.
 - **log**: every step, with the person and the time.
+- **questions**, **question_phones**: a message that no office posted, which office has to answer, what it said, and which phones asked.
 - **classes**, **class_students**: who teaches what, and who is on the list.
 - **rounds**, **round_chirps**, **round_heard**: each time attendance was taken, every chirp, and who heard it.
 - **round_phones**, **round_listeners**, **round_fixes**: which phone counts for whom, who was listening, and what the teacher changed by hand.
@@ -104,4 +135,4 @@ We never check first and change later. Each change is one database step that onl
 
 ## What would break first with 10 times the students
 
-Looking up a code is one small read, so the server copes. Attendance copes too: with 600 phones in 10 classes at the same moment, every phone was counted, and the slowest answer took 21 milliseconds on a laptop. The first thing to slow down would be the message check, because it compares with the newest 500 notices every time. We would let Postgres pick the likely ones first. The count of wrong passwords would also have to move into the database: it lives in one server's memory, so with two servers each would count alone.
+Looking up a code is one small read, so the server copes. Attendance copes too: with 600 phones in 10 classes at the same moment, every phone was counted, and the slowest answer took 21 milliseconds on a laptop. The first thing to slow down would be the message check, because it compares with the newest 500 notices and the newest 500 questions every time. With that many, one check takes about 25 milliseconds on a laptop, so one server manages about 40 a second. We would let Postgres pick the likely ones first. The count of wrong passwords would also have to move into the database: it lives in one server's memory, so with two servers each would count alone.

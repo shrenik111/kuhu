@@ -15,6 +15,12 @@ Only one device? Paste this changed copy of the notice on the front page, and Ku
 The mid-semester exams for all second-year students will start on Monday, 25 January 2027. Room lists will be on the Exam Branch board by 15 January. Every exam runs from 2 PM to 4 PM.
 ```
 
+Or paste this rumour. No office posted it, but students have already asked about it:
+
+```text
+URGENT!! Hall tickets will be given only after paying a fine of ₹200 to your class representative. Today is the last day. Share in all groups.
+```
+
 ## Why
 
 College notices travel as WhatsApp forwards. Anyone can edit one, and nobody can tell which copy is real or still up to date. Kuhu gives every notice its own short sound, a chirp. Play the chirp near a phone, and the phone shows the original notice from the office that wrote it.
@@ -34,6 +40,16 @@ Theme: replacing the campus workflows that run on WhatsApp groups and Google For
 4. A student opens Kuhu and taps Listen. The phone hears the code and shows the original notice, its seal, and any later change.
 
 Checking a notice needs no login. When nobody can play the sound, students can open the voice note as a file, type the 8-character code, or paste the text they received. Kuhu then finds the notice it was copied from and marks every word that was changed.
+
+The phone remembers which notices it has checked. When one of them changes later, the front page says so.
+
+### When no office has posted it
+
+Kuhu says "We can't confirm this", never "fake". The student can then ask an office with one tap.
+
+1. The same message from forty students is one question, so the office answers once and everybody sees the answer.
+2. One person in the office can say "We did not send this". Nobody can say "yes, this is true". For that, the office posts a real notice, and a second person approves it.
+3. Offices don't see who asked. If nobody answers for a day, the question turns red.
 
 ### Attendance
 
@@ -90,7 +106,7 @@ docs/     how it works, the API and our plan
 | Tool | Used by | For |
 |---|---|---|
 | Claude Code (Claude Opus 5.6) | Person 1 | Wrote the first version of the sound code, message check, attendance, server, database, design, screens, tests and documents, from our idea and our decisions. Also wrote the prompts that persons 2 and 3 start from |
-| ChatGPT | Persons 2 and 3 | Wrote the language buttons and the notice form in three languages from these prompts, and explained the code to them |
+| ChatGPT | Persons 2 and 3 | Wrote their parts of the website from these prompts, such as the language buttons and the notice form in three languages, and explained the code to them |
 
 Each person also keeps a list of what they used AI for: [person 1](docs/ai-usage/person-1.md), [person 2](docs/ai-usage/person-2.md), [person 3](docs/ai-usage/person-3.md), [person 4](docs/ai-usage/person-4.md).
 

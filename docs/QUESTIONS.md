@@ -29,6 +29,18 @@ Noise can hide a chirp, but it can't turn it into another notice. Two of the eig
 **What if a student is at home and only has the text?**
 They paste it. Kuhu finds the notice it was copied from and marks every word that was changed. This is the backup for when there is no sound to play. The voice note and the printed code work at home too.
 
+**What if no office has posted the message?**
+We say "We can't confirm this", and the student asks an office with one tap. Everybody with the same message lands on the same question, so the office answers once. If it did not send the message, the page turns red for everyone who checks it.
+
+**Why can one person say no, when a notice needs two?**
+A wrong "no" is annoying, but it can be taken back. A wrong "yes" makes a fake look real. So there is no button for "yes". The office writes a notice instead, and a second person approves it.
+
+**Can't students flood the offices with jokes?**
+A phone can ask about five messages a day, and after two jokes it has to wait for a week. Someone who clears their cookies gets around that, so one network can also make only 30 new questions an hour. We chose this over a login. A student who is worried about a fine should be able to ask without giving a name.
+
+**How does a student find out that a notice has changed?**
+Their phone remembers which notices it has checked, and the front page says when one is different now. An old voice note also leads to the newest words. We send no push messages yet. A website can, once the student allows it, so that would be our next step.
+
 **Why sound, and not a QR code?**
 A voice note or an announcement has nothing to scan, and one chirp reaches a whole room at once. A QR code can also open any website. In 2026, Delhi University [found forged certificates with fake QR codes](https://www.dinamalar.com/news/kalvimalar-news-en/du-plans-ai-based-tool-to-detect-forged-documents-in-admissions/60709). Kuhu never opens an address from a chirp. It only looks up a code on our own server.
 
@@ -50,7 +62,7 @@ One office is enough to start. For everything else we say "We can't confirm this
 - In attendance, a phone without its owner still counts until the teacher notices. A programmer in class could also pass codes on within seconds.
 
 **What breaks first with 10 times the students?**
-Looking up a code is one small read. For attendance, we tried 600 phones in 10 classes at the same moment, and the slowest answer took 21 milliseconds on a laptop. Comparing pasted text is the heavy part, because it reads the newest 500 notices every time. Next we would let Postgres pick the likely ones first. The count of wrong passwords is also kept in one server's memory, so it would have to move into the database.
+Looking up a code is one small read. For attendance, we tried 600 phones in 10 classes at the same moment, and the slowest answer took 21 milliseconds on a laptop. Comparing pasted text is the heavy part, because it reads the newest 500 notices and 500 questions every time. That takes about 25 milliseconds, so one server manages about 40 checks a second. Next we would let Postgres pick the likely ones first. The count of wrong passwords is also kept in one server's memory, so it would have to move into the database.
 
 **Did AI write this?**
 AI tools helped a lot, and the README says which ones and for what. Each of us can explain the files on our own task sheet.
