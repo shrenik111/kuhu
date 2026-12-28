@@ -10,6 +10,7 @@ import { SmallSeal } from '../ui/Seal.tsx'
 import { SignedInAs } from '../ui/SignedInAs.tsx'
 import { when } from '../words.ts'
 import { AskReason } from './office/AskReason.tsx'
+import { FreshStart } from './office/FreshStart.tsx'
 import { Questions } from './office/Questions.tsx'
 import { WordsToCheck } from './office/WordsToCheck.tsx'
 
@@ -18,6 +19,8 @@ export function OfficePage() {
   const { me } = useSession()
   const { data: notices, problem, reload } = useLoad(api.officeNotices, `office ${me?.id}`)
   const [said, setSaid] = useState<string>()
+  /** Goes up when the demo starts fresh. The questions load again when their key is new. */
+  const [starts, setStarts] = useState(0)
 
   if (me === undefined) return <Screen title="Office">{null}</Screen>
   if (!me) return <Navigate to="/sign-in" replace />
@@ -57,7 +60,7 @@ export function OfficePage() {
           {said ?? problem?.message}
         </p>
 
-        <Questions isAdmin={me.role === 'admin'} onSaid={say} />
+        <Questions key={starts} isAdmin={me.role === 'admin'} onSaid={say} />
         {groups.map(
           ([title, list]) =>
             list.length > 0 && (
@@ -81,6 +84,15 @@ export function OfficePage() {
                 </ul>
               </section>
             ),
+        )}
+        {me.role === 'admin' && (
+          <FreshStart
+            onDone={(message) => {
+              say(message)
+              reload()
+              setStarts(starts + 1)
+            }}
+          />
         )}
       </div>
     </Screen>
