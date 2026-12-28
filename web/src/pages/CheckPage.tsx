@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react'
-import { Navigate, useLocation } from 'react-router'
+import { Link, Navigate, useLocation } from 'react-router'
 import { checkMessage, type MessageState } from '../../../shared/src/compare.ts'
 import { showCode } from '../../../shared/src/code.ts'
 import type { AskedMessage, Lang, NothingFound, PublicNotice } from '../../../shared/src/types.ts'
@@ -69,7 +69,7 @@ function verdict(state: MessageState, partial: boolean, { office, approvedAt }: 
 }
 
 function Found({ message, notice, lang }: { message: string; notice: PublicNotice; lang: Lang }) {
-  const { state, pieces, added, partial, brief } = checkMessage(message, notice, lang)
+  const { state, pieces, added, partial, brief } = checkMessage(message, notice, lang, location.origin)
   const text = notice.text[lang] ?? notice.text.en
   const withdrawn = notice.state === 'withdrawn'
   const marked = !brief && (state === 'changed' || state === 'old')
@@ -88,11 +88,17 @@ function Found({ message, notice, lang }: { message: string; notice: PublicNotic
         <Sheet className="relative -mt-14 animate-rise p-5 pb-7 sm:p-8">
           {added.length > 0 && (
             <div className="mb-6 rounded-key bg-eye-wash p-4">
-              <p className="font-semibold text-eye">{brief ? 'The notice has no such number' : 'The office did not write this'}</p>
+              <p className="font-semibold text-eye">{brief ? 'The notice has no such number' : 'This is not in the notice'}</p>
               {added.map((words) => (
-                <p key={words} className="mt-1 break-words whitespace-pre-line">
-                  {words}
-                </p>
+                <div key={words} className="mt-1">
+                  <p className="whitespace-pre-line">{words}</p>
+                  {/* People sometimes forward two notices in one message. Then the rest is real too. */}
+                  {words.split(/\s+/).length >= 5 && (
+                    <Link to="/check" state={{ message: words }} className="inline-block py-2.5 font-semibold underline decoration-2 underline-offset-4">
+                      Another notice? Check this part too
+                    </Link>
+                  )}
+                </div>
               ))}
             </div>
           )}
@@ -164,7 +170,7 @@ function NotFound({ message, answer }: { message: string; answer: NothingFound }
   const { data: offices } = useLoad(api.offices, 'offices')
   const verdict = unknown(asked)
   const waiting = asked?.state === 'waiting'
-  const waitsFor = waiting && asked.mine ? asked.message : undefined
+  const waitsFor = waiting && asked.mine ? asked.id : undefined
 
   // Somebody in the office may answer while this page is open. Then it changes by itself.
   useEffect(() => {
@@ -172,7 +178,7 @@ function NotFound({ message, answer }: { message: string; answer: NothingFound }
     const timer = setInterval(() => {
       if (document.hidden) return
       api.ownQuestions().then(
-        (own) => setAsked((now) => own.find((each) => each.message === waitsFor) ?? now),
+        (own) => setAsked((now) => own.find((each) => each.id === waitsFor) ?? now),
         () => {},
       )
     }, LOOK_EVERY)

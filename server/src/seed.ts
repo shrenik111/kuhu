@@ -3,7 +3,7 @@
 import { withCheck } from '../../shared/src/code.ts'
 import { DEMO_CLASS, DEMO_PASSWORD, DEMO_PEOPLE, rollNumber } from '../../shared/src/demo.ts'
 import { tonesOf } from '../../shared/src/tones.ts'
-import { isDeadlock, type Db } from './db.ts'
+import type { Db } from './db.ts'
 import { hashPassword, type Person } from './people.ts'
 import { fingerprintOf } from './questions.ts'
 import { makeQuiz } from './quiz.ts'
@@ -23,16 +23,7 @@ export async function addSamples(db: Db): Promise<boolean> {
  * This is only for a demo that everybody can sign in to. A real college must never have it,
  * because it deletes what the offices wrote, and also the log of who did it.
  */
-export async function startFresh(db: Db): Promise<void> {
-  for (let tries = 1; ; tries++) {
-    try {
-      return await db.together(replaceAll)
-    } catch (error) {
-      // Somebody wrote something at the same moment, and we waited for each other. Then we begin once more.
-      if (tries === 3 || !isDeadlock(error)) throw error
-    }
-  }
-}
+export const startFresh = (db: Db): Promise<void> => db.together(replaceAll)
 
 async function replaceAll(db: Db): Promise<void> {
   // Whoever wants to write now waits until we are done, also a second admin who pressed at the same moment.

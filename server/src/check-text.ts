@@ -1,5 +1,6 @@
 // Checks what an office typed before it goes into the database.
 
+import { asSeen } from '../../shared/src/compare.ts'
 import { LANGS, type Lang, type NoticeTexts } from '../../shared/src/types.ts'
 import { Problem } from './problem.ts'
 
@@ -29,4 +30,11 @@ export function checkLine(input: unknown, message: string, field: string): strin
   return line
 }
 
-const clean = (input: unknown) => (typeof input === 'string' ? input.replace(/\r\n/g, '\n').trim() : '')
+/**
+ * What somebody typed, ready to compare and to store. Takes out what no keyboard makes and what
+ * Postgres refuses: control characters, and halves of a broken emoji.
+ */
+export const clean = (input: unknown) =>
+  typeof input === 'string'
+    ? asSeen(input).replace(/\r\n/g, '\n').replace(/(?![\n\t])[\p{Cc}\p{Cs}]/gu, '').trim()
+    : ''

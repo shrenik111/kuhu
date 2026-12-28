@@ -10,6 +10,7 @@ import { findNotice } from '../../shared/src/find.ts'
 import { tonesOf } from '../../shared/src/tones.ts'
 import {
   LANGS,
+  OFFICE_SHOWN,
   type FoundNotice,
   type Lang,
   type LogLine,
@@ -296,8 +297,9 @@ export async function officeNotices(db: Db, person: Person): Promise<OfficeNotic
      join people w on w.id = v.written_by
      left join versions shown on shown.notice_id = n.id and shown.number = n.live_version
      where $1::int is null or n.office_id = $1::int
-     order by v.created_at desc, n.id desc`,
-    [person.officeId],
+     order by v.state = 'waiting' and n.withdrawn_at is null desc, v.created_at desc, n.id desc
+     limit $2`,
+    [person.officeId, OFFICE_SHOWN],
   )
   return rows.map((row) => ({
     code: row.code,

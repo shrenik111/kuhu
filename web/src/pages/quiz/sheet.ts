@@ -1,4 +1,4 @@
-import { useState } from 'react'
+import { useEffect, useState } from 'react'
 import type { Locked } from '../../../../shared/src/quiz.ts'
 import type { Answers, OpenQuestion } from '../../../../shared/src/types.ts'
 import { read, write } from '../../remember.ts'
@@ -44,14 +44,30 @@ export function useSheet(quizId: number) {
   const key = `kuhu-quiz-${quizId}`
   const [sheet, setSheet] = useState(() => read(key) as Sheet | null)
 
+  // The quiz may be open in a second tab. All tabs work on the one sheet that is saved, so nobody can start again there.
+  useEffect(() => {
+    const changed = (event: StorageEvent) => {
+      if (event.key === key) setSheet(read(key) as Sheet | null)
+    }
+    // A tab in the background may sleep and miss the change.
+    const back = () => setSheet((now) => (read(key) as Sheet | null) ?? now)
+    addEventListener('storage', changed)
+    document.addEventListener('visibilitychange', back)
+    return () => {
+      removeEventListener('storage', changed)
+      document.removeEventListener('visibilitychange', back)
+    }
+  }, [key])
+
   function save(next: Sheet | null) {
     setSheet(next)
     write(key, next)
   }
 
   const change: ChangeSheet = (next) =>
-    setSheet((now) => {
-      if (!now) return now
+    setSheet((shown) => {
+      if (!shown) return shown
+      const now = (read(key) as Sheet | null) ?? shown
       const fresh = { ...now, ...(typeof next === 'function' ? next(now) : next) }
       write(key, fresh)
       return fresh

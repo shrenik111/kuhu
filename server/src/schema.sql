@@ -92,6 +92,8 @@ create table if not exists question_phones (
   asked_at     timestamptz not null default now(),
   primary key (question_id, phone)
 );
+-- What this phone pasted. Only this phone sees it again, because people write their names into messages.
+alter table question_phones add column if not exists message text;
 create index if not exists questions_of_a_phone on question_phones (phone, asked_at);
 
 -- The live version has to be a version that exists.

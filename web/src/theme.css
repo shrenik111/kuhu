@@ -73,6 +73,8 @@
   body {
     min-height: 100dvh;
     overflow-x: clip;
+    /* Notices often have long links. They continue on the next line, or one of them would make the whole page too wide. */
+    overflow-wrap: anywhere;
   }
   h1,
   h2,

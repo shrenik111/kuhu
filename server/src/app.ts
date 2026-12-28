@@ -7,14 +7,15 @@ import { fileURLToPath } from 'node:url'
 import express, { type ErrorRequestHandler, type Request, type Response } from 'express'
 import { readRoomCode } from '../../shared/src/attendance.ts'
 import { readCode } from '../../shared/src/code.ts'
+import { wordsOf } from '../../shared/src/compare.ts'
 import type { Me, Role } from '../../shared/src/types.ts'
 import * as attendance from './attendance.ts'
 import { checkHandIn, checkQuiz, checkTicket } from './check-quiz.ts'
-import { checkLine, checkTexts } from './check-text.ts'
+import { checkLine, checkTexts, clean } from './check-text.ts'
 import { isGone, type Db } from './db.ts'
 import { makeLimit } from './limit.ts'
 import * as notices from './notices.ts'
-import { hashToken, signIn, signOut, whoIs, type Person } from './people.ts'
+import { hashToken, knowsDevice, signIn, signOut, whoIs, type Person } from './people.ts'
 import { Problem } from './problem.ts'
 import * as questions from './questions.ts'
 import * as quizzes from './quiz.ts'
@@ -23,9 +24,26 @@ import { startFresh } from './seed.ts'
 const COOKIE = 'kuhu_session'
 /** Tells phones apart, for attendance and for questions. It holds a random number and nothing about the person. */
 const PHONE_COOKIE = 'kuhu_phone'
+/** One stamp from everybody who has signed in on this device. */
+const DEVICE_COOKIE = 'kuhu_device'
 const live = process.env.NODE_ENV === 'production'
+/**
+ * What a browser may load on our pages: only files from our own address, so nobody can smuggle a script in.
+ * The sound library needs "unsafe-eval" and "data:", and our smallest fonts travel inside the style sheet.
+ */
+const ALLOWED = [
+  "default-src 'self'",
+  "script-src 'self' 'unsafe-eval'",
+  "connect-src 'self' data:",
+  "font-src 'self' data:",
+  "object-src 'none'",
+  "base-uri 'none'",
+  "frame-ancestors 'none'",
+].join('; ')
 /** Longer than any notice, and short enough to compare quickly. */
 const MESSAGE_MAX = 6000
+/** Comparing takes longer with every word, and somebody could send 3,000 words of one letter each. */
+const WORDS_MAX = 1200
 const cookieOptions = { httpOnly: true, sameSite: 'lax', secure: live, path: '/' } as const
 
 export function makeApp(db: Db) {
@@ -36,11 +54,13 @@ export function makeApp(db: Db) {
   app.use((_req, res, next) => {
     // Other sites may not show Kuhu inside their own page, and only Kuhu may use the microphone here.
     res.set({
+      'Content-Security-Policy': ALLOWED,
       'X-Frame-Options': 'DENY',
       'X-Content-Type-Options': 'nosniff',
       'Referrer-Policy': 'same-origin',
       'Permissions-Policy': 'microphone=(self)',
     })
+    if (live) res.set('Strict-Transport-Security', 'max-age=31536000')
     next()
   })
 
@@ -59,7 +79,11 @@ export function makeApp(db: Db) {
     res.json(await notices.noticeCards(db, wanted))
   })
 
+  // About half of what our server can do, so that one network cannot stop the others.
+  const tooManyChecks = makeLimit(1000, 1, 'A lot of messages come from your network right now. Please try again in a minute.')
+
   app.post('/api/notices/find', async (req, res) => {
+    tooManyChecks.count(addressOf(req) ?? '')
     // We look at the message and forget it. It is not saved, and it is not in our logs.
     res.json(await questions.checkPasted(db, messageIn(req), phoneOf(req) ?? ''))
   })
@@ -83,13 +107,18 @@ export function makeApp(db: Db) {
     res.json(phone ? await questions.questionsOfPhone(db, phone) : [])
   })
 
-  // A whole campus can share one address, so this counts only new questions, not people who join one.
+  // A whole campus can share one address, so many people may join a question, but only a few may start new ones.
   const tooManyQuestions = makeLimit(30, 60, 'A lot of new questions come from your network. Please try again in an hour.')
+  // Without a sign-in, somebody could pretend to be a thousand phones. The office knows enough long before that.
+  const tooManyPhones = makeLimit(200, 60, 'A lot of people on your network have asked already. Check this message again later to see the answer.')
 
   app.post('/api/questions', async (req, res) => {
-    const office = Number.isInteger(req.body?.office) ? req.body.office : 0
-    const onNew = () => tooManyQuestions.count(addressOf(req) ?? '')
-    res.status(201).json(await questions.askOffice(db, messageIn(req), office, phoneOf(req) ?? newPhone(res), onNew))
+    const address = addressOf(req) ?? ''
+    const onAsk = (isNew: boolean) => {
+      if (isNew) tooManyQuestions.count(address)
+      tooManyPhones.count(address)
+    }
+    res.status(201).json(await questions.askOffice(db, messageIn(req), idFrom(req.body?.office) ?? 0, phoneOf(req) ?? newPhone(res), onAsk))
   })
 
   // ---------- Signing in ----------
@@ -97,14 +126,18 @@ export function makeApp(db: Db) {
   const wrongPasswords = makeLimit(10, 15, 'Too many wrong tries. Please wait 15 minutes.')
 
   app.post('/api/session', async (req, res) => {
-    const login = String(req.body?.login ?? '')
-    // A whole campus can share one internet address, so we count per address and login together.
-    const key = `${addressOf(req)} ${login.trim().toLowerCase()}`
+    const login = clean(req.body?.login).toLowerCase().slice(0, 60)
+    const stamps = (readCookie(req, DEVICE_COOKIE) ?? '').split('.').filter(Boolean).slice(0, 12)
+    // A whole campus can share one internet address, so we count per address and login together. A device that
+    // knows this login has its own count. Otherwise ten wrong tries by a student would lock the teacher out.
+    const key = `${(await knowsDevice(db, login, stamps)) ? 'known' : addressOf(req)} ${login}`
     wrongPasswords.count(key)
     const session = await signIn(db, login, String(req.body?.password ?? ''))
     if (!session) throw new Problem(401, 'That login and password do not match.')
     wrongPasswords.forget(key)
     res.cookie(COOKIE, session.token, { ...cookieOptions, maxAge: session.hours * 3600_000 })
+    const kept = [...new Set([session.stamp, ...stamps])].join('.')
+    res.cookie(DEVICE_COOKIE, kept, { ...cookieOptions, maxAge: 365 * 24 * 3600_000 })
     res.json(toMe(session.person))
   })
 
@@ -132,7 +165,8 @@ export function makeApp(db: Db) {
     const person = await need(req, 'writer', 'approver')
     tooManyWrites.count(String(person.id))
     const code = await notices.writeNotice(db, person, requestIn(req), checkTexts(req.body?.text))
-    if (Number.isInteger(req.body?.question)) await questions.linkNotice(db, person, req.body.question, code)
+    const question = idFrom(req.body?.question)
+    if (question) await questions.linkNotice(db, person, question, code)
     res.status(201).json({ code })
   })
 
@@ -195,8 +229,9 @@ export function makeApp(db: Db) {
 
   app.post('/api/office/questions/:id/pass', async (req, res) => {
     const person = await need(req, 'writer', 'approver', 'admin')
-    if (!Number.isInteger(req.body?.office)) throw new Problem(400, 'Pick the office that should answer.', 'office')
-    await questions.passToOffice(db, person, idIn(req), req.body.office)
+    const office = idFrom(req.body?.office)
+    if (!office) throw new Problem(400, 'Pick the office that should answer.', 'office')
+    await questions.passToOffice(db, person, idIn(req), office)
     res.json({ ok: true })
   })
 
@@ -366,7 +401,8 @@ export function makeApp(db: Db) {
   if (existsSync(built)) {
     app.use('/assets', express.static(`${built}/assets`, { immutable: true, maxAge: '1y' }))
     app.use(express.static(built))
-    app.get('/{*path}', (_req, res) => res.sendFile('index.html', { root: built }))
+    // Every other address is a page. The website finds out which one, also when the address is broken.
+    app.use((_req, res) => res.sendFile('index.html', { root: built }))
   }
 
   app.use(showProblem)
@@ -388,9 +424,9 @@ export function makeApp(db: Db) {
 }
 
 function messageIn(req: Request): string {
-  const message = String(req.body?.message ?? '').trim()
+  const message = clean(req.body?.message)
   if (message.length < 3) throw new Problem(400, 'Paste the message first.', 'message')
-  if (message.length > MESSAGE_MAX) throw new Problem(400, 'That message is too long. Paste only the part about the notice.', 'message')
+  if (message.length > MESSAGE_MAX || wordsOf(message).length > WORDS_MAX) throw new Problem(400, 'That message is too long. Paste only the part about the notice.', 'message')
   return message
 }
 
@@ -436,6 +472,9 @@ function idIn(req: Request, name = 'id'): number {
   return Number(id)
 }
 
+/** The number of an office or a question that somebody picked. Undefined when it cannot be one of ours. */
+const idFrom = (value: unknown) => (Number.isInteger(value) && Number(value) > 0 && Number(value) < 1e9 ? Number(value) : undefined)
+
 function readCookie(req: Request, name: string): string | undefined {
   const pair = req.headers.cookie?.split('; ').find((part) => part.startsWith(`${name}=`))
   return pair?.slice(name.length + 1)
@@ -446,7 +485,8 @@ const toMe = ({ id, name, role, office }: Person): Me => ({ id, name, role, offi
 const showProblem: ErrorRequestHandler = (error, _req, res: Response, _next) => {
   if (error instanceof Problem) {
     res.status(error.status).json({ message: error.message, field: error.field })
-  } else if (error?.type === 'entity.too.large' || error?.type === 'entity.parse.failed') {
+  } else if (error?.status >= 400 && error?.status < 500) {
+    // Express itself could not read it: a broken address, broken JSON, or far too much of it.
     res.status(400).json({ message: 'We could not read that. Please try again.' })
   } else if (isGone(error)) {
     res.status(404).json({ message: 'Somebody has just deleted this. Please load the page again.' })

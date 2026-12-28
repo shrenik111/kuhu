@@ -26,11 +26,11 @@ export function Result({ quizId }: { quizId: number }) {
                 return (
                   <li key={place}>
                     <Sheet className="p-5 sm:p-6">
-                      <h2 className="text-[1.15rem] leading-snug font-bold break-words">
+                      <h2 className="text-[1.15rem] leading-snug font-bold">
                         {place + 1}. {text}
                       </h2>
                       <p className="mt-2 flex items-start gap-2 leading-snug font-semibold text-ink">
-                        <TickIcon className="size-5" /> <span className="min-w-0 break-words">{options[right]}</span>
+                        <TickIcon className="size-5" /> <span className="min-w-0">{options[right]}</span>
                       </p>
                       {chosen !== right && (
                         <p className="mt-1.5 leading-snug text-eye">

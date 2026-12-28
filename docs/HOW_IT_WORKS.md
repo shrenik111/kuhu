@@ -93,7 +93,13 @@ Anyone can answer a Google Forms quiz with ChatGPT. So Kuhu shows the questions 
 | A clerk changes the words while the head is reading | The approval names the version that was read, so it is refused |
 | An old voice note keeps going around after a change | Its chirp leads to the newest words |
 | Someone changes one word, such as a date or "not" | The message check marks it. A test changes, drops and adds a word at every place in every sample notice |
-| Someone adds a payment line to a real notice | We show the added line and say that the office did not write it |
+| Someone hides a mark that turns letters around, so that 12 looks like 21 | We show the hidden mark and say that the message was changed |
+| Someone writes 🅽🅾🆃 or ~not~, puts ❌ in front, or adds a comma: "No, hot water in Block C" | The message check reads these like a person does, and marks them |
+| Someone adds a sentence from harmless words, such as "The exam is in the evening" | Only whole greetings are harmless. A sentence is shown as "not in the notice" |
+| Someone adds a link that looks like ours | Only links to our own address are left out |
+| An honest copy has emojis, bold marks, a greeting, two languages, "Jan" for "January" or the name line from a saved chat | None of that counts as a change |
+| Someone adds a payment line to a real notice | We show the added line and say that it is not in the notice |
+| Two real notices arrive in one message | We show the first one, and one tap checks the rest |
 | Someone puts a real code on a fake message | We say that the code belongs to another notice, and show that notice |
 | Someone checked a notice, and it changes a day later | The front page on their phone says so |
 | The chirp is not ours, or the notice is not in Kuhu | We say "we can't confirm this". We never call it fake |
@@ -102,6 +108,7 @@ Anyone can answer a Google Forms quiz with ChatGPT. So Kuhu shows the questions 
 | The voice note is on the same phone | A phone can't listen to itself, so the file can be opened directly |
 | No microphone, or it was refused | Type the 8-character code |
 | Someone guesses passwords | Ten wrong tries, then a 15-minute wait for that login |
+| A student types ten wrong passwords to lock the teacher out | A device that signed in before has its own ten tries, so the teacher still gets in |
 
 **Questions to an office**
 
@@ -109,6 +116,8 @@ Anyone can answer a Google Forms quiz with ChatGPT. So Kuhu shows the questions 
 |---|---|
 | Forty students ask about the same rumour at the same moment | It becomes one question with "40 people asked". A test does exactly this |
 | Every copy has another greeting, or is only a part | It leads to the same question. With one different word, it is another question |
+| The first person wrote their name and room number around the message | Only the office sees that. Everybody else sees their own words |
+| Someone writes more around a message that the office has denied | It stays denied |
 | Two people in the office answer at the same moment | One answer counts. The other person is told who was faster |
 | Someone presses the wrong button | They can take the answer back |
 | A stolen office account wants to make a fake look real | It can't say "yes". Only a notice can, and that needs a second person |
@@ -116,7 +125,7 @@ Anyone can answer a Google Forms quiz with ChatGPT. So Kuhu shows the questions 
 | The student picked the wrong office | That office passes the question on. It keeps its age, so nobody gains time |
 | Nobody answers | After a day it turns red for the office and the admin, and students are told to ask in person |
 | Someone sends jokes | The office closes them. After two, that phone can't ask for a week |
-| Someone sends hundreds of messages | Five a day from one phone, and 30 new questions an hour from one network. Joining a question is always possible |
+| Someone sends hundreds of messages | Five a day from one phone. One network can make 30 new questions an hour, and 200 people can join them. A phone that we know from class or from another day is never stopped by that |
 
 **Attendance**
 
@@ -124,7 +133,7 @@ Anyone can answer a Google Forms quiz with ChatGPT. So Kuhu shows the questions 
 |---|---|
 | Someone records a chirp for a friend at home | The code is dead before the recording arrives. The page opens no files, and there is no code to type |
 | A chirp slips through a video call | One is not enough. It takes three, close together |
-| One phone is used for two students | The second one is refused and sent to the teacher. We don't say whose phone it was |
+| One phone is used for two students | The second one is refused and sent to the teacher. We don't say whose phone it was. A private window looks like another phone, so there only the head count helps |
 | A friend signs in as someone else, on another phone | The teacher sees "not with their usual phone" |
 | Someone carries a friend's phone to class | We can't see that. The teacher counts heads, and Kuhu says how many marks are too many |
 | A phone has no power, no microphone or no internet | The teacher marks the student by hand. The change is kept with a name and a time |
@@ -147,6 +156,7 @@ Anyone can answer a Google Forms quiz with ChatGPT. So Kuhu shows the questions 
 | Someone looks into the page with developer tools | The questions are scrambled until the chirp, and the right answers are not there at all |
 | Someone passes the code on to a friend at home | The friend can answer, but the teacher sees "attendance did not count them" |
 | One phone for two students, or two phones for one | The second one is refused. The database allows one sheet for each phone and each student |
+| The quiz is open in two tabs | Both work on the same sheet, with the same time. What one tab saw or did also counts for the other |
 | The page is reloaded, or the battery is empty | The phone has saved the page and every answer. Both come back without internet |
 | A phone doesn't hear the chirp | The teacher plays it again, or gives out the code to type. Kuhu notes who typed it |
 | A phone breaks in the middle of the quiz | "Start again" lets the student go on with another phone. The first answers no longer count, but we keep them |

@@ -11,7 +11,7 @@ When something goes wrong, the answer is `{ "message": "...", "field": "en.title
 | `GET /api/notices` | The latest live and withdrawn notices |
 | `GET /api/notices?codes=K7QX2MD5,H8TK4WA2` | How these notices are now, up to 20 of them. Codes that no office has posted are left out |
 | `GET /api/notices/:code` | One notice, with older versions. 400 when the code is mistyped, 404 when no office posted it |
-| `POST /api/notices/find` | Send `message`, up to 6,000 letters. Gives the `notice` it was copied from and its `lang`. If no office posted it, `notice` is `null`, `close` has up to three similar ones, and `asked` says what became of the question about it |
+| `POST /api/notices/find` | Send `message`, up to 6,000 letters. Gives the `notice` it was copied from and its `lang`. If no office posted it, `notice` is `null`, `close` has up to three similar ones, and `asked` says what became of the question about it. 429 when one network sends more than 1,000 a minute |
 | `GET /api/health` | `{ "ok": true }` when the server and database work |
 
 ## Asking an office about a message
@@ -22,7 +22,7 @@ This needs no login. Each phone gets a random number in a cookie, so that it cou
 |---|---|---|
 | `GET /api/offices` | | The `id` and `name` of every office |
 | `GET /api/questions` | | What this phone asked about in the last two weeks, with the answers |
-| `POST /api/questions` | `message`, `office` | The question, with its `state` and how many `people` asked. 409 when an office has just posted it, 429 when this phone asks too much. If somebody already asked, `office` can be left out |
+| `POST /api/questions` | `message`, `office` | The question, with its `state` and how many `people` asked. 409 when an office has just posted it, 429 when this phone or its network asks too much. If somebody already asked, `office` can be left out |
 
 A question is `waiting`, `denied` ("We did not send this"), `posted` (there is a notice about it now) or `dismissed` (closed without an answer).
 
@@ -30,7 +30,7 @@ A question is `waiting`, `denied` ("We did not send this"), `posted` (there is a
 
 | Address | Send | Gives |
 |---|---|---|
-| `POST /api/session` | `login`, `password` | The person, and a cookie that lasts 12 hours, or a semester for students |
+| `POST /api/session` | `login`, `password` | The person, and a cookie that lasts 12 hours, or a semester for students. A second cookie marks the device, so that wrong passwords from somebody else can't lock it out. 429 after ten wrong tries |
 | `GET /api/session` | | The person, or `null` |
 | `DELETE /api/session` | | Signs out |
 
@@ -40,7 +40,7 @@ Each office sees only its own notices. The admin sees all of them.
 
 | Address | Who | Send |
 |---|---|---|
-| `GET /api/office/notices` | writer, approver, admin | |
+| `GET /api/office/notices` | writer, approver, admin | Nothing. Gives the newest 300, and what waits for approval comes first |
 | `POST /api/office/notices` | writer, approver | `requestId` (made once per form), `text`, and `question` if it answers one |
 | `POST /api/office/notices/:code/change` | writer, approver | `text` |
 | `POST /api/office/notices/:code/approve` | approver, admin | `number` of the version they read |

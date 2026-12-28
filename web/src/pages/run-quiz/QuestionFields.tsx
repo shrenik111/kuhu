@@ -50,7 +50,7 @@ export function QuestionFields({ place, question, problem, onChange, onRemove }:
                 aria-label={`Answer ${at + 1}`}
                 placeholder={at < 2 ? '' : 'Can stay empty'}
                 onChange={(event) => onChange({ ...question, options: options.with(at, event.target.value) })}
-                className={`min-h-12 min-w-0 flex-1 rounded-key border-2 bg-paper px-4 text-[1.05rem] placeholder:text-ash/85 focus:border-ink focus:outline-none ${
+                className={`min-h-12 w-0 flex-1 rounded-key border-2 bg-paper px-4 text-[1.05rem] placeholder:text-ash/85 focus:border-ink focus:outline-none ${
                   right === at ? 'border-ink bg-ink-wash font-semibold' : 'border-ash/70'
                 }`}
               />

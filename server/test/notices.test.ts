@@ -280,6 +280,35 @@ test('an empty or endless message is refused', async () => {
   assert.equal((await call('POST', '/api/notices/find', { message: 'a '.repeat(5000) })).status, 400)
 })
 
+test('an office list stays short, and what waits is never cut off', async () => {
+  const waiting = await newNotice('Waits behind three hundred newer notices')
+  await db.query(`
+    with new as (
+      insert into notices (code, tones, office_id, request_id, live_version)
+      select 'many' || n, '', p.office_id, gen_random_uuid(), 1 from generate_series(1, 300) n, people p where p.login = 'exam-clerk'
+      returning id)
+    insert into versions (notice_id, number, text, state, written_by, decided_by, decided_at, created_at)
+    select new.id, 1, '{"en": {"title": "One of many", "body": "It is newer."}}', 'approved', w.id, h.id, now(), now() + interval '1 minute'
+    from new, people w, people h where w.login = 'exam-clerk' and h.login = 'exam-head'`)
+  const { body: list } = await (await as('exam-clerk')).get<OfficeNotice[]>('/notices')
+  await db.query("delete from notices where code like 'many%'")
+  assert.equal(list.length, 300)
+  assert.ok(list.some(({ code }) => code === waiting))
+})
+
+test('strange input gets a clear answer and never breaks anything', async () => {
+  // A broken address, and characters that Postgres refuses.
+  assert.equal((await call('GET', '/api/notices/%E0%A4%A')).status, 400)
+  assert.equal((await call('POST', '/api/session', { login: 'admin\u0000 or somebody', password: 'x' })).status, 401)
+  assert.equal((await call('POST', '/api/questions', { message: 'Is the canteen really closed\u0000 today?', office: 2 ** 31 })).status, 400)
+
+  const clerk = await as('exam-clerk')
+  const body = 'Half an emoji \ud83c and a\u0007 bell are taken out.'
+  const sent = await clerk.post<{ code: string }>('/notices', { requestId: randomUUID(), text: { en: { title: '“Kuhu Day”\u0000', body } } })
+  const notice = (await clerk.get<OfficeNotice[]>('/notices')).body.find(({ code }) => code === sent.body.code)!
+  assert.deepEqual(notice.latest.text.en, { title: '“Kuhu Day”', body: 'Half an emoji  and a bell are taken out.' })
+})
+
 test('the log keeps every step', async () => {
   const code = await newNotice('Logged from start to end')
   const head = await as('exam-head')
@@ -296,4 +325,25 @@ test('guessing passwords is stopped after ten tries', async () => {
   // The same address can still sign in to other accounts.
   const other = await call('POST', '/api/session', { login: 'hostel-clerk', password: DEMO_PASSWORD })
   assert.equal(other.status, 200)
+})
+
+test('a student cannot lock a teacher out by typing wrong passwords', async () => {
+  const signIn = (password: string, cookie = '', login = 'teacher') =>
+    fetch(`${address}/api/session`, {
+      method: 'POST',
+      headers: { 'content-type': 'application/json', cookie },
+      body: JSON.stringify({ login, password }),
+    })
+  const cookiesOf = (response: Response) => response.headers.getSetCookie().map((line) => line.split(';')[0]).join('; ')
+  const laptop = cookiesOf(await signIn(DEMO_PASSWORD))
+  for (let i = 0; i < 10; i++) assert.equal((await signIn('wrong')).status, 401)
+
+  assert.equal((await signIn(DEMO_PASSWORD)).status, 429)
+  assert.equal((await signIn(DEMO_PASSWORD, laptop)).status, 200)
+  // A made-up stamp does not help, and neither does one from another person.
+  assert.equal((await signIn(DEMO_PASSWORD, `kuhu_device=${'0'.repeat(64)}`)).status, 429)
+  assert.equal((await signIn(DEMO_PASSWORD, cookiesOf(await signIn(DEMO_PASSWORD, '', 'student')))).status, 429)
+  // Her own laptop gets ten tries as well, and no more.
+  for (let i = 0; i < 10; i++) assert.equal((await signIn('wrong', laptop)).status, 401)
+  assert.equal((await signIn(DEMO_PASSWORD, laptop)).status, 429)
 })

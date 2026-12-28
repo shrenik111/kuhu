@@ -10,9 +10,9 @@ export function QuestionResults({ quiz }: { quiz: Quiz }) {
         const chose = (option: number) => sheets.filter((answers) => answers[place] === option).length
         return (
           <li key={place}>
-            <h3 className="text-[1.15rem] leading-snug font-bold break-words">
+            <h2 className="text-[1.15rem] leading-snug font-bold">
               {place + 1}. {question.text}
-            </h3>
+            </h2>
             <ul className="mt-2 grid gap-1.5">
               {question.options.map((option, at) => {
                 const right = at === question.right
@@ -24,7 +24,7 @@ export function QuestionResults({ quiz }: { quiz: Quiz }) {
                       style={{ width: `${share}%` }}
                       aria-hidden="true"
                     />
-                    <span className={`relative min-w-0 flex-1 leading-snug break-words ${right ? 'font-semibold text-ink' : ''}`}>{option}</span>
+                    <span className={`relative min-w-0 flex-1 leading-snug ${right ? 'font-semibold text-ink' : ''}`}>{option}</span>
                     {right && <TickIcon className="relative size-5 text-ink" />}
                     <span className="relative w-6 text-right font-semibold tabular-nums">{chose(at)}</span>
                   </li>

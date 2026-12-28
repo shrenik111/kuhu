@@ -123,14 +123,15 @@ function OwnSheet({ sheet, onChange, onSent, onGone }: OwnSheetProps) {
     if (!opened) return false
     setQuestions(opened)
     setNow(Date.now())
-    onChange({ code, typed, startedAt: Date.now(), order: newOrder(opened) })
+    // The time never starts a second time, also not in another tab.
+    onChange((old) => (old.startedAt ? {} : { code, typed, startedAt: Date.now(), order: newOrder(opened) }))
     return true
   }
 
-  // After a reload, the code that we kept opens the questions again.
+  // After a reload or in a second tab, the code that we kept opens the questions again.
   useEffect(() => {
     if (code && !questions) void unlock(sheet.locked, code).then(setQuestions)
-  }, [])
+  }, [code])
 
   const end = (startedAt ?? 0) + sheet.minutes * 60_000
   const running = startedAt !== undefined && !finished

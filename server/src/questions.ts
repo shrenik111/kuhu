@@ -6,7 +6,7 @@
 // account could make a fake message look real.
 
 import { createHash } from 'node:crypto'
-import { checkMessage, saysTheSame, withoutGreetings, wordsOf } from '../../shared/src/compare.ts'
+import { checkMessage, samePart, withoutGreetings, wordsOf } from '../../shared/src/compare.ts'
 import { findNotice } from '../../shared/src/find.ts'
 import type { AskedMessage, AskedState, FindAnswer, Office, OfficeQuestion } from '../../shared/src/types.ts'
 import type { Db } from './db.ts'
@@ -43,13 +43,14 @@ interface QuestionRow {
 
 /** Everything about some questions. $1 is the phone that is looking, "which" picks the questions. */
 const read = (which: string) => `
-  select q.id, q.message, o.name as office, q.decision, q.decided_at, q.created_at,
+  select q.id, coalesce(mine.message, q.message) as message, o.name as office, q.decision, q.decided_at, q.created_at,
          d.name as decider, p.name || ', ' || coalesce(po.name, 'admin') as passer,
          n.code, v.decided_at as posted_at,
          q.created_at < now() - interval '1 day' as late,
          (select count(*)::int from question_phones a where a.question_id = q.id) as people,
-         exists (select 1 from question_phones a where a.question_id = q.id and a.phone = $1) as mine
+         mine.phone is not null as mine
   from questions q
+  left join question_phones mine on mine.question_id = q.id and mine.phone = $1
   join offices o on o.id = q.office_id
   left join people d on d.id = q.decided_by
   left join people p on p.id = q.passed_by
@@ -62,6 +63,7 @@ async function toStudent(db: Db, row: QuestionRow): Promise<AskedMessage> {
   // A posted notice always wins, whatever somebody pressed before.
   const state: AskedState = row.posted_at ? 'posted' : (row.decision ?? 'waiting')
   return {
+    id: row.id,
     message: row.message,
     office: row.office,
     state,
@@ -79,22 +81,29 @@ export const fingerprintOf = (message: string) =>
     .update(wordsOf(withoutGreetings(message)).map((word) => word.key).join(' '))
     .digest('hex')
 
-/** The question that somebody already asked about this message, if there is one. */
-async function findQuestion(db: Db, message: string): Promise<number | undefined> {
+/** The question that somebody already asked about this message, and the words of the message that it is about. */
+async function findQuestion(db: Db, message: string): Promise<{ id: number; words: string } | undefined> {
   const [exact] = await db.query<{ id: number }>('select id from questions where fingerprint = $1', [fingerprintOf(message)])
-  if (exact) return exact.id
-  // Perhaps they have only a part of the message.
-  const recent = await db.query<{ id: number; text: string }>('select id, message as text from questions order by id desc limit 500')
+  if (exact) return { id: exact.id, words: message }
+  // Perhaps they have only a part of the message, or somebody wrote more around it.
+  const recent = await db.query<{ id: number; text: string; denied: boolean }>(
+    "select id, message as text, decision is not distinct from 'denied' as denied from questions order by id desc limit 500",
+  )
   const { close } = findNotice(message, recent)
-  return close.slice(0, 8).find(({ item }) => saysTheSame(message, item.text))?.item.id
+  for (const { item } of close.slice(0, 5)) {
+    // When an office said no to a message, that stays true when somebody writes more around it.
+    const words = samePart(message, item.text, item.denied)
+    if (words) return { id: item.id, words }
+  }
 }
 
 /** What became of a message that no office has posted. null when nobody has asked about it. */
 export async function askedAbout(db: Db, message: string, phone: string): Promise<AskedMessage | null> {
-  const id = await findQuestion(db, message)
-  if (!id) return null
-  const [row] = await db.query<QuestionRow>(read('where q.id = $2'), [phone, id])
-  return toStudent(db, row)
+  const found = await findQuestion(db, message)
+  if (!found) return null
+  const [row] = await db.query<QuestionRow>(read('where q.id = $2'), [phone, found.id])
+  // We show them their own words, never those of the first person who asked.
+  return toStudent(db, { ...row, message: found.words })
 }
 
 /** Everything we know about a pasted message: the notice it was copied from, or what an office said about it. */
@@ -109,23 +118,26 @@ export async function checkPasted(db: Db, message: string, phone: string): Promi
 
 /**
  * Asks an office about a message, or joins the others who already did.
- * onNew runs before a new question is made, so that the caller can stop somebody who asks too much.
+ * onAsk runs before we count a phone that we have never seen before, so that the caller can stop a network that
+ * sends too many of them. Phones that we know are not held up by a prankster on the same campus.
  */
-export async function askOffice(db: Db, message: string, officeId: number, phone: string, onNew: () => void): Promise<AskedMessage> {
+export async function askOffice(db: Db, message: string, officeId: number, phone: string, onAsk: (isNew: boolean) => void): Promise<AskedMessage> {
   if (wordsOf(message).length < ENOUGH_WORDS) throw new Problem(400, 'Paste the whole message, so that the office knows what you mean.', 'message')
-  const before = await askedAbout(db, message, phone)
-  if (before?.mine) return before
-  await checkPhone(db, phone)
+  return db.together(async (step) => {
+    // The questions of one phone go one after the other. Otherwise twenty at the same moment would all be the first one today.
+    await step.query('select pg_advisory_xact_lock(hashtext($1))', [phone])
+    const before = await askedAbout(step, message, phone)
+    if (before?.mine) return before
+    await checkPhone(step, phone)
 
-  let id = await findQuestion(db, message)
-  if (!id) {
+    let id = (await findQuestion(step, message))?.id
     // An office may have posted it while the student was reading.
-    if ((await findByMessage(db, message)).notice) throw new Problem(409, 'An office has posted a notice about this. Please check your message again.')
-    onNew()
-    id = await addQuestion(db, message, officeId)
-  }
-  await db.query('insert into question_phones (question_id, phone) values ($1, $2) on conflict do nothing', [id, phone])
-  return (await askedAbout(db, message, phone))!
+    if (!id && (await findByMessage(step, message)).notice) throw new Problem(409, 'An office has posted a notice about this. Please check your message again.')
+    if (!(await isKnown(step, phone))) onAsk(!id)
+    id ??= await addQuestion(step, message, officeId)
+    await step.query('insert into question_phones (question_id, phone, message) values ($1, $2, $3) on conflict do nothing', [id, phone, message])
+    return (await askedAbout(step, message, phone))!
+  })
 }
 
 /** Two people may ask at the same moment. Both land on the same question, because the fingerprint can exist only once. */
@@ -139,6 +151,17 @@ async function addQuestion(db: Db, message: string, officeId: number): Promise<n
   const [question] = await db.query<{ id: number }>('select id from questions where fingerprint = $1', [fingerprint])
   if (!question) throw new Problem(400, 'Pick the office that should know.', 'office')
   return question.id
+}
+
+/** True for a phone that we know from class, or from a question on another day. Without cookies, a phone is new every time. */
+async function isKnown(db: Db, phone: string): Promise<boolean> {
+  const known = await db.query(
+    `select 1 from round_phones where phone = $1
+     union all select 1 from quiz_sheets where phone = $1
+     union all select 1 from question_phones where phone = $1 and asked_at < now() - interval '1 day' limit 1`,
+    [phone],
+  )
+  return known.length > 0
 }
 
 /** Stops one phone from filling an office's page. */

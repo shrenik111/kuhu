@@ -9,7 +9,10 @@ import pg from 'pg'
 
 export interface Db {
   query<Row>(sql: string, values?: unknown[]): Promise<Row[]>
-  /** Runs several steps as one. Either all of them happen, or none of them do. */
+  /**
+   * Runs several steps as one. Either all of them happen, or none of them do.
+   * When two people wait for each other, one of them starts again. So the steps can run more than once.
+   */
   together<Result>(steps: (db: Db) => Promise<Result>): Promise<Result>
   close(): Promise<void>
 }
@@ -46,17 +49,19 @@ async function openServer(url: string): Promise<Db> {
       return (await client.query(sql, values)).rows as Row[]
     },
     async together(steps) {
-      const one = await pool.connect()
-      try {
-        await one.query('begin')
-        const result = await steps(wrap(one))
-        await one.query('commit')
-        return result
-      } catch (error) {
-        await one.query('rollback').catch(() => {})
-        throw error
-      } finally {
-        one.release()
+      for (let tries = 1; ; tries++) {
+        const one = await pool.connect()
+        try {
+          await one.query('begin')
+          const result = await steps(wrap(one))
+          await one.query('commit')
+          return result
+        } catch (error) {
+          await one.query('rollback').catch(() => {})
+          if (tries === 3 || !isDeadlock(error)) throw error
+        } finally {
+          one.release()
+        }
       }
     },
     close: () => pool.end(),
@@ -87,5 +92,5 @@ export const isDuplicate = (error: unknown) => codeOf(error) === '23505'
 /** True when somebody deleted a thing while we were adding to it, such as a quiz that a phone was just getting. */
 export const isGone = (error: unknown) => codeOf(error) === '23503'
 
-/** True when two steps waited for each other, and the database ended ours. */
-export const isDeadlock = (error: unknown) => codeOf(error) === '40P01'
+/** True when two people waited for each other, and the database ended our steps. */
+const isDeadlock = (error: unknown) => codeOf(error) === '40P01'

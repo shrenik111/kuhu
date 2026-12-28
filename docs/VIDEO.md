@@ -48,7 +48,7 @@ Say nothing for ten seconds. Only the chirp, three times.
 
 ### 5. Somebody changed it (1:32 to 2:10)
 
-**Picture:** the screen. Paste the changed copy from our README: the wrong date is crossed out, and the right one is underlined. Then paste the rumour about the ₹200 fine: "We can't confirm this yet". Tap the Exam Branch. In a second window, Suresh presses "We did not send this", and the student's page turns red by itself.
+**Picture:** the screen. Paste the changed copy from our README: the wrong date is crossed out, and the right one is underlined. Then paste the rumour about the leaked question paper: "We can't confirm this yet". Tap "Ask too". In a second window, Suresh presses "We did not send this", and the student's page turns red by itself.
 
 > At home, nobody can play the sound. So you paste the message. Here, somebody changed the date, and Kuhu marks it. And this one? No office has posted it, so one tap asks the Exam Branch. Forty students can ask. The office answers once, and everybody sees it.
 
@@ -99,7 +99,7 @@ YouTube squeezes every video, and small text suffers first. These settings keep 
 | Browser | Full screen, zoom at 125% (Cmd or Ctrl and +). At 150%, our pages turn into the phone layout |
 | Recording the screen | The screen's own size, never made smaller |
 | Filming | 4K, 30 pictures a second, phone held sideways, HDR off |
-| Editing | A project with 3840 × 2160 and 30 pictures a second. Set this before you add the first clip |
+| Editing | A project with 3840 × 2160 and 30 pictures a second. In iMovie, the first clip decides this, so begin with one filmed in 4K |
 | Export | MP4, H.264, 3840 × 2160, 45 Mbit/s. Sound: AAC, 48 kHz, 320 kbit/s or more |
 | Upload | The exported file itself. Never send it through WhatsApp first, because that ruins it |
 
@@ -155,14 +155,16 @@ If the chirp fails, make it louder and try again. If it still fails, leave out "
 
 ## Editing
 
-Use [DaVinci Resolve](https://www.blackmagicdesign.com/products/davinciresolve). It is free, runs on Mac and Windows, and the free version exports 4K. Download it in the morning, because it is several gigabytes big.
+**On a Mac, use iMovie.** It is already there, it is easy, and it [exports 4K](https://support.apple.com/en-us/102276). On Windows, use [DaVinci Resolve](https://www.blackmagicdesign.com/products/davinciresolve). It is free and exports 4K too, but it is several gigabytes big, so download it in the morning.
 
-1. Set the project to 3840 × 2160 and 30 pictures a second.
+A screen recording is a normal video file: drag it into the timeline like any other clip. [What to press in iMovie, scene by scene](VIDEO_STEPS.md)
+
+1. Make the project 3840 × 2160 and 30 pictures a second. In iMovie, begin with a clip that was filmed in 4K. In DaVinci Resolve, set it before you add anything.
 2. Put the voice in first. Then lay the pictures over it.
 3. Cut away every wait: loading, typing, searching with the mouse.
 4. Zoom in on the thing that matters, in less than half a second, and stay there.
 5. Give each scene a short title in our style: black on mango yellow (`#FFC21A`), at most five words.
-6. Put a phone recording on a mango background with big words next to it. Never leave black bars.
+6. Put a phone recording on a mango background with big words next to it. Never leave black bars. In iMovie, drag the recording above the background and choose [Picture in Picture](https://support.apple.com/guide/imovie/create-a-picture-in-picture-effect-mova1aaa682b/mac).
 7. Keep music very quiet, and take it from the YouTube Audio Library.
 8. Only hard cuts. Effects make it look like an advertisement, and we want to look honest.
 
@@ -210,14 +212,14 @@ Send clips over Google Drive, not WhatsApp.
 
 ## Tutorials
 
-The first four take 26 minutes together.
+The first two are for everyone who helps with the video. For iMovie, Apple's [guide](https://support.apple.com/guide/imovie/welcome/mac) is short and has pictures.
 
 | Watch | Length | For |
 |---|---|---|
 | [How to Make a Product Demo](https://www.youtube.com/watch?v=zblQdr-Qd1c) (Camtasia) | 5 min | Everyone: planning a demo |
 | [I found the best way to get CRISP audio](https://www.youtube.com/watch?v=tqWBFVYlNP0) (First Draft) | 5 min | The voice, with only a phone |
-| [DaVinci Resolve 21, full guide in 14 minutes](https://www.youtube.com/watch?v=iT4V4A7QSqY) (Skills Factory) | 14 min | Person 4: editing |
-| [How to Zoom In and Out in DaVinci Resolve](https://www.youtube.com/watch?v=M_LmwF4APKw) (Sorted Tech) | 2 min | Person 4: making small text big |
+| [DaVinci Resolve 21, full guide in 14 minutes](https://www.youtube.com/watch?v=iT4V4A7QSqY) (Skills Factory) | 14 min | Editing, if you don't use iMovie |
+| [How to Zoom In and Out in DaVinci Resolve](https://www.youtube.com/watch?v=M_LmwF4APKw) (Sorted Tech) | 2 min | Making small text big, if you don't use iMovie |
 | [DaVinci Resolve Tutorial for Beginners](https://www.youtube.com/watch?v=GzCVxx33yOI) (Primal Video) | 38 min | When the short one is not enough |
 | [High quality screen recordings with OBS](https://www.youtube.com/watch?v=uGFS04hzqv0) (Bog) | 4 min | Windows |
 | [Best OBS settings for Mac](https://www.youtube.com/watch?v=jxZ4udiUVWw) (MidnightMan) | 6 min | Mac, if the built-in recorder is not enough |
