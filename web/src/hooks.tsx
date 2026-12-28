@@ -26,11 +26,12 @@ export function useLoad<T>(load: () => Promise<T>, key: string) {
 
 /** Opens every new page at its top. Going back keeps the place where you were. */
 export function StartAtTop() {
-  const { pathname } = useLocation()
+  // Every step to a page has its own key, also when it leads to the same page with something else on it.
+  const { key } = useLocation()
   const how = useNavigationType()
   useEffect(() => {
     if (how !== 'POP') scrollTo(0, 0)
-  }, [pathname])
+  }, [key])
   return null
 }
 

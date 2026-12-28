@@ -82,6 +82,8 @@ export type AskedState = 'waiting' | 'denied' | 'posted' | 'dismissed'
 
 /** A message that no office has posted, after somebody asked an office about it. */
 export interface AskedMessage {
+  id: number
+  /** The words of the person who is looking. Somebody else may have added a name or a private line, and nobody else sees that. */
   message: string
   office: string
   state: AskedState
@@ -107,6 +109,9 @@ export interface Me {
 }
 
 export type VersionState = 'waiting' | 'approved' | 'sent_back'
+
+/** So many notices an office gets at once. More would be slow on a phone. What waits for approval comes first. */
+export const OFFICE_SHOWN = 300
 
 /** What the office sees, including versions that nobody has approved yet. */
 export interface OfficeNotice {

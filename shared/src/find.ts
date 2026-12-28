@@ -23,9 +23,21 @@ const CLOSE = 0.22
 /** A copy needs this many words in the same order, so "exam on Monday" is not enough. */
 const ENOUGH_WORDS = 5
 
+/** The words of a notice never change, so we work them out once and keep them. That is most of the work. */
+const known = new Map<string, Set<string>>()
+
+function keysOf(text: string): Set<string> {
+  const before = known.get(text)
+  if (before) return before
+  const keys = new Set(wordsOf(text).map((word) => word.key))
+  if (known.size >= 5000) known.clear()
+  known.set(text, keys)
+  return keys
+}
+
 export function findNotice<T extends Candidate>(message: string, notices: T[]): { copy: Found<T> | null; close: Found<T>[] } {
   const sent = new Set(wordsOf(message).map((word) => word.key))
-  const all = notices.map((item) => ({ item, words: new Set(wordsOf(item.text).map((word) => word.key)) }))
+  const all = notices.map((item) => ({ item, words: keysOf(item.text) }))
 
   const usedBy = new Map<string, number>()
   for (const { words } of all) for (const word of words) usedBy.set(word, (usedBy.get(word) ?? 0) + 1)
