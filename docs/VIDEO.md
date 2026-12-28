@@ -124,7 +124,7 @@ If the chirp fails, make it louder and try again. If it still fails, leave out "
 - **Windows:** use [OBS](https://obsproject.com), and record at the size of your screen.
 - Open a guest window in Chrome. It shows no bookmarks, no photo and no other tabs.
 - Turn on "Do not disturb", and close everything else.
-- Use the live site, so that its address can be seen. Person 1 first clears away what we posted while testing.
+- Use the live site, so that its address can be seen. First clear away what we posted while testing: sign in as the admin (Leela B), scroll to the end and press "Start the demo fresh".
 - Move the mouse slowly, and let it rest before every click. Wait two seconds before and after each scene.
 - Record every scene as its own clip, twice.
 
@@ -191,7 +191,7 @@ If there is time left, use the turning seal from the play page between two scene
 
 The link doesn't change while YouTube works on the sharp version. So we can submit at 6 PM and look at the quality again at 7 PM.
 
-**After we submit:** look at the live site once a day. Everybody can sign in to our demo, so somebody could change or withdraw the notice from the video. The admin can put it back.
+**After we submit:** press "Start the demo fresh" once a day. Everybody can sign in to our demo, so somebody could change or withdraw the notice from the video.
 
 ## Tuesday
 

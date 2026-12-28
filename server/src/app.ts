@@ -11,13 +11,14 @@ import type { Me, Role } from '../../shared/src/types.ts'
 import * as attendance from './attendance.ts'
 import { checkHandIn, checkQuiz, checkTicket } from './check-quiz.ts'
 import { checkLine, checkTexts } from './check-text.ts'
-import type { Db } from './db.ts'
+import { isGone, type Db } from './db.ts'
 import { makeLimit } from './limit.ts'
 import * as notices from './notices.ts'
 import { hashToken, signIn, signOut, whoIs, type Person } from './people.ts'
 import { Problem } from './problem.ts'
 import * as questions from './questions.ts'
 import * as quizzes from './quiz.ts'
+import { startFresh } from './seed.ts'
 
 const COOKIE = 'kuhu_session'
 /** Tells phones apart, for attendance and for questions. It holds a random number and nothing about the person. */
@@ -344,6 +345,17 @@ export function makeApp(db: Db) {
     res.json({})
   })
 
+  // ---------- Only in the demo ----------
+
+  const tooManyFreshStarts = makeLimit(5, 10, 'The demo was just started fresh a few times. Please wait ten minutes.')
+
+  app.post('/api/demo/fresh', async (req, res) => {
+    await need(req, 'admin')
+    tooManyFreshStarts.count('everybody')
+    await startFresh(db)
+    res.json({})
+  })
+
   app.use('/api', () => {
     throw new Problem(404, 'There is nothing at this address.')
   })
@@ -436,6 +448,8 @@ const showProblem: ErrorRequestHandler = (error, _req, res: Response, _next) => 
     res.status(error.status).json({ message: error.message, field: error.field })
   } else if (error?.type === 'entity.too.large' || error?.type === 'entity.parse.failed') {
     res.status(400).json({ message: 'We could not read that. Please try again.' })
+  } else if (isGone(error)) {
+    res.status(404).json({ message: 'Somebody has just deleted this. Please load the page again.' })
   } else {
     console.error(error)
     res.status(500).json({ message: 'Something went wrong on our side. Please try again.' })

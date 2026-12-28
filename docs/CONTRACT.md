@@ -56,6 +56,8 @@ Each office sees only its own notices. The admin sees all of them.
 
 `deny` means "we did not send this", `dismiss` closes a joke, and `reopen` takes either of them back.
 
+One more address exists only because this is a demo. `POST /api/demo/fresh` is for the admin: it deletes everything except the people and puts the samples back.
+
 In the list of notices, `latest` has the newest words and `live` has the words that students see now. So an approver can see what is about to change.
 
 `text` looks like this. English is needed. Hindi and Telugu can be left out.

@@ -19,6 +19,7 @@ This gives everyone an https link, which phones need before they allow the micro
 - **Who was in the room.** It is built, and its rules are in [part 7 of the guide](../TEAM_GUIDE.md). Try it with real phones, then with a friend on a video call. If too many chirps get through a call, try this: a call adds a delay, so flag phones that report each chirp later than the rest of the class. The database already keeps the time of every report.
 - **Ask the office.** The server and the pages around it are built. Person 3 adds what the office sees, and Person 2 adds what the student sees.
 - **The quiz in airplane mode.** It is built, and its rules are in [part 8 of the guide](../TEAM_GUIDE.md). Try it on a real phone: does the microphone still listen in airplane mode, and is the page still there after a reload?
+- **A fresh demo.** Sign in as the admin, scroll to the end of the page and press "Start the demo fresh". Do this before we film, before we submit, and once a day until the final.
 - **Tuesday, 1 PM: stop new features.** Check the README, then record the video together.
 
 The free server falls asleep after 15 minutes without visitors, and then needs about a minute to wake up. Judges may open the link at any time, so our server visits its own address every 10 minutes and stays awake (see `server/src/index.ts`). Render deletes free databases 30 days after they are made. That is in late January, after the final.

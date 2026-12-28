@@ -79,7 +79,13 @@ async function openBuiltIn(folder?: string): Promise<Db> {
   return wrap(lite)
 }
 
+const codeOf = (error: unknown) => (error as { code?: string } | null)?.code
+
 /** True when the database refused something because it already exists. */
-export function isDuplicate(error: unknown): boolean {
-  return (error as { code?: string } | null)?.code === '23505'
-}
+export const isDuplicate = (error: unknown) => codeOf(error) === '23505'
+
+/** True when somebody deleted a thing while we were adding to it, such as a quiz that a phone was just getting. */
+export const isGone = (error: unknown) => codeOf(error) === '23503'
+
+/** True when two steps waited for each other, and the database ended ours. */
+export const isDeadlock = (error: unknown) => codeOf(error) === '40P01'

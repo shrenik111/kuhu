@@ -86,6 +86,8 @@ export const api = {
   sendBack: (code: string, number: number, note: string) => ask<object>('POST', office(code, 'send-back'), { number, note }),
   withdraw: (code: string, reason: string) => ask<object>('POST', office(code, 'withdraw'), { reason }),
   restore: (code: string) => ask<object>('POST', office(code, 'restore'), {}),
+  /** Only in the demo: deletes everything except the samples. */
+  startFresh: () => ask<object>('POST', '/demo/fresh', {}),
   log: (code: string) => ask<LogLine[]>('GET', office(code, 'log')),
 
   officeQuestions: () => ask<OfficeQuestion[]>('GET', '/office/questions'),
