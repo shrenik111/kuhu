@@ -1,4 +1,4 @@
-# Person 4: sound tests, QR code and the video
+# Person 4: sound tests, trying to break Kuhu, and the video
 
 You check that Kuhu works in the real world, and you lead the demo video. The sound is our main idea, and so far it has been tested only between a Mac and one phone.
 
@@ -20,9 +20,9 @@ Push it with the branch name `p4-sound-test`. You can also edit the file on the 
 
 AI wrote the Hindi and Telugu in our sample notices, and AI translations can be wrong. Ask someone who reads Hindi and someone who reads Telugu to check the exam notice and the bus notice. Fix what they say in `server/src/sample/notices.ts`.
 
-### 3. QR code on the play page (prompt 7)
+### 3. Test the QR code
 
-Someone in the room may not have Kuhu open yet. A QR code next to the chirp takes them to the site. Person 1 sends you the prompt.
+Someone in the room may not have Kuhu open yet. A QR code takes them to the site. Open [a play page](https://kuhu-notices.onrender.com/play/K7QX2MD5) on a laptop and scan the code with two different phones. How far away does it still work? Do the same on the attendance page.
 
 ### 4. Try to break Kuhu
 
@@ -38,6 +38,7 @@ Plan 3 to 5 minutes that show one notice from start to end: write, approve, play
 |---|---|
 | `web/src/theme.css` | Our colours, letters and movements |
 | `web/src/ui/Seal.tsx` | The round stamp on a notice |
+| `web/src/ui/QrCode.tsx` | The QR code with our koel in the middle |
 | `web/src/ui/SealDial.tsx` | The big circle that moves with the sound |
 | `server/src/limit.ts` | Stops someone who tries too often, such as guessing passwords |
 | `server/test/notices.test.ts` | Tests that check the server's rules |
@@ -49,3 +50,4 @@ Plan 3 to 5 minutes that show one notice from start to end: write, approve, play
 - What do the seal's 30 lines show? The 30 tones of the chirp. The seal is a picture of the sound, not the proof.
 - Why does each sample notice have a fixed id? So a chirp we recorded still works after the data is cleared.
 - What stops password guessing? Ten wrong tries, then a 15-minute wait.
+- Why does the QR code still work with a bird in the middle? It can repair a quarter of its squares. And it only opens our site: it never proves a notice, because anyone can print a QR code that opens another website.

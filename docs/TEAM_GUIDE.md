@@ -151,11 +151,11 @@ If it is not ready when we submit, it can only come later if the organisers allo
 | Read a notice in three languages | Works | Person 2 |
 | Write a notice in three languages | Works | Person 3 |
 | See what a notice said before | The server is ready, the page is missing | Person 2, prompt 3 |
-| "Notices you checked": says when one has changed | The server and the pages are ready, two small parts are missing | Person 2, prompt 4 |
+| "Notices you checked": says when one has changed | Works | Person 2 |
 | Put a withdrawn notice back (the admin) | Works | Person 1 |
-| Withdraw a notice or send it back, and check every word before approving | The server and the page are ready, two small parts are missing | Person 3, prompt 5 |
-| "Ask the office" about a message nobody can confirm | The server and the pages are ready. The student's part and the office's part are missing | Person 3, prompt 8, and Person 2, prompt 6 |
-| QR code on the play page | Not built | Person 4, prompt 7 |
+| Withdraw a notice or send it back, and check every word before approving | Works | Person 3 |
+| "Ask the office" about a message nobody can confirm | Offices can answer. The student's part is missing | Person 1, then Person 2, prompt 6 |
+| QR code on the play page and for attendance | Works | Person 1 |
 | Airplane-mode quiz | Not built | Person 1 |
 | Demo video | Not recorded. Without it we are not judged | Everyone |
 
