@@ -132,13 +132,25 @@ Anyone can fill in a forwarded Google Form from home. Sound can't be forwarded t
 
 **"Look at these first"** lists students who came with a different phone than before, whose phone heard only one or two chirps, or whose phone listened but heard nothing. That last one could be a broken microphone, or a friend trying it from home.
 
-## 8. Next: a quiz in airplane mode
+## 8. The third use: a quiz in airplane mode
 
-We build this last.
+Anyone can answer a Google Forms quiz with ChatGPT. In Kuhu, the questions are open only while the phone is offline. Sound makes that possible, because a chirp still reaches a phone that has no internet.
 
-Anyone can answer a Google Forms test with ChatGPT. In Kuhu, students download a locked quiz and go offline. The teacher's chirp unlocks it, because sound still reaches an offline phone. The questions stay open only while the phone is offline. If someone goes online, the page tells the teacher. It can't stop someone who has a second phone.
+1. **Get ready.** Meera writes a quiz. Before it starts, every phone gets the questions, but locked. The projector shows who has them.
+2. **Go offline.** Everybody turns on airplane mode. Half of the student's slot fills with ink, so Meera sees who is ready.
+3. **Start.** Her laptop plays a chirp. It carries the key, and the questions open on every phone.
+4. **Answer.** If a phone goes online, its questions disappear and its slot turns red.
+5. **Hand in.** When the time is over, everybody goes online again and the answers are sent by themselves. Then Meera closes the quiz, and the students see their results.
 
-If it is not ready when we submit, it can only come later if the organisers allow new features after Round 1. Person 1 asks them.
+| Our rule | Why |
+|---|---|
+| The questions are locked until the chirp, and the right answers are never in there | Nobody can look into the page and read them early |
+| The page calls our server all the time. If a call gets through, the questions close | We don't believe a phone that only says it is offline |
+| Every phone has its own order of questions and answers | "The second one" doesn't help a neighbour |
+| The phone saves every answer and the page itself | A reload or an empty battery loses nothing |
+| We say "online for 12 seconds", never "cheated" | A phone can find a known Wi-Fi by itself. The teacher decides |
+
+It can't stop someone who has a second phone, or an AI that runs on the phone itself. Tell the judges before they ask.
 
 ## 9. What works, and what we still build
 
@@ -150,14 +162,14 @@ If it is not ready when we submit, it can only come later if the organisers allo
 | Live link | Works: [kuhu-notices.onrender.com](https://kuhu-notices.onrender.com) | Person 1 |
 | Read a notice in three languages | Works | Person 2 |
 | Write a notice in three languages | Works | Person 3 |
-| See what a notice said before | The server is ready, the page is missing | Person 2, prompt 3 |
+| See what a notice said before | Works | Person 2 |
 | "Notices you checked": says when one has changed | Works | Person 2 |
 | Put a withdrawn notice back (the admin) | Works | Person 1 |
 | Withdraw a notice or send it back, and check every word before approving | Works | Person 3 |
 | "Ask the office" about a message nobody can confirm | Offices can answer. The student's part is missing | Person 1, then Person 2, prompt 6 |
 | QR code on the play page and for attendance | Works | Person 1 |
-| Airplane-mode quiz | Not built | Person 1 |
-| Demo video | Not recorded. Without it we are not judged | Everyone |
+| Quiz in airplane mode | Works in a browser that is really offline, with a sound file in place of the microphone. Not tried with real phones yet | Person 1 |
+| Demo video | Not recorded. Without it we are not judged. [The guide](VIDEO.md) is ready | Everyone |
 
 The times are in [the plan](PLAN.md).
 
@@ -166,7 +178,7 @@ The times are in [the plan](PLAN.md).
 ```
 web/      what people see: pages, buttons and colours
 server/   what decides and remembers: sign-in, approvals and the database
-shared/   what both sides need: codes, chirps, seals, the message check and the rules of attendance
+shared/   what both sides need: codes, chirps, seals, the message check and the rules of attendance and quizzes
 docs/     this guide, the plan and our task sheets
 ```
 
@@ -178,7 +190,7 @@ This is what happens when a phone hears a chirp:
 4. `notices.ts` reads the notice from the database. The tables are in `server/src/schema.sql`.
 5. `web/src/pages/NoticePage.tsx` shows the answer.
 
-Everything else in Kuhu works the same way: a page asks, the server decides, and the page shows the answer. For attendance, the teacher's page is `web/src/pages/RoundPage.tsx`, the student's page is `HerePage.tsx`, and `server/src/attendance.ts` decides who counts. Questions to an office are in `server/src/questions.ts`.
+Everything else in Kuhu works the same way: a page asks, the server decides, and the page shows the answer. For attendance, the teacher's page is `web/src/pages/RoundPage.tsx`, the student's page is `HerePage.tsx`, and `server/src/attendance.ts` decides who counts. For a quiz, they are `RunQuizPage.tsx`, `QuizPage.tsx` and `server/src/quiz.ts`, and `shared/src/quiz.ts` has the lock. Questions to an office are in `server/src/questions.ts`.
 
 | We use | For |
 |---|---|
@@ -250,9 +262,12 @@ Round 1 is scored on the technical side (30 points), the problem and workflow (2
 | Attendance in a browser, 12 students, simulated sound | All 12 counted. Not counted: a second student on the same phone, a recording, and a phone that heard nothing |
 | 600 phones in 10 classes at the same moment, on a laptop | All counted. The slowest answer took 21 milliseconds |
 | 40 phones ask an office about the same message at the same moment | One question, with "40 people asked" |
-| Automatic tests of our code | 90 of 90 pass |
+| Quiz in Chrome, really offline, with a sound file in place of the microphone | The chirp opened it. After a reload with our server switched off, every answer was still there. It was handed in when the server came back |
+| 600 phones hand in a quiz at the same moment, each of them twice | Every quiz counted once. The slowest answer took a tenth of a second |
+| A chirp squeezed the way YouTube squeezes sound, simulated | Still heard, also at a quarter of the usual quality |
+| Automatic tests of our code | 109 of 109 pass |
 
-**Not tested yet:** attendance with real phones, phone to phone, two metres apart, a real noisy room, a real WhatsApp voice note, the high chirp on a real phone, and iPhones. If a judge asks, say so. We only claim what we have tried.
+**Not tested yet:** attendance and quizzes with real phones, phone to phone, two metres apart, a real noisy room, a real WhatsApp voice note, the high chirp on a real phone, and iPhones. If a judge asks, say so. We only claim what we have tried.
 
 ## 14. What Kuhu can't do
 
@@ -262,6 +277,7 @@ Round 1 is scored on the technical side (30 points), the problem and workflow (2
 - Chirps don't get through video calls. For an online class, send the code or the sound file.
 - Two people in one office who work together can post something false. Both names stay in the log.
 - In attendance, a friend's phone in someone's pocket still counts. That is why the teacher counts heads. A programmer in class could also pass the codes on within seconds.
+- In a quiz, a second phone can still go online, and an AI that runs on the phone itself needs no internet.
 - Classes and their students are sample data. There is no page to add a class yet.
 
 Tell the judges about these before they ask. The problem statement says that honest teams who plan around their limits will be rewarded.
@@ -277,6 +293,7 @@ Tell the judges about these before they ask. The problem statement says that hon
 | Live | Approved, so students can see it |
 | Withdraw | Take a live notice back |
 | Round | One time that a teacher takes attendance |
+| Sheet | One student's quiz on one phone: the locked questions and the answers |
 | Component | A function in React that returns one piece of the screen |
 | Props | The values that a page hands to a component |
 | API | The list of questions our website can ask our server |

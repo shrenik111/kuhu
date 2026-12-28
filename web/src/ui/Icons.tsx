@@ -36,3 +36,6 @@ export const ShareIcon = icon(<path d="M12 15V4M7.500 8 12 3.500 16.500 8M5 13v7
 export const PenIcon = icon(<path d="M4 20l1-4.500L16 4.500l3.500 3.500L8.500 19z" />)
 export const PeopleIcon = icon(<path d="M9 11.500a3.500 3.500 0 1 0 0-7 3.500 3.500 0 0 0 0 7zM2.500 19.500c.4-3.400 3-5.500 6.500-5.500s6.100 2.100 6.500 5.500M15.500 4.800a3.500 3.500 0 0 1 0 6.400M18 14.500c2 .8 3.200 2.500 3.500 5" />)
 export const SaveIcon = icon(<path d="M12 4v11M7.500 10.500 12 15l4.500-4.500M5 16v4h14v-4" />)
+export const PlaneIcon = icon(<path d="M12 3c1 0 1.600 1.100 1.600 2.600V9.500l7 4.200v2.100l-7-2v4l2.200 1.700v1.500L12 20l-3.800 1v-1.500l2.200-1.700v-4l-7 2v-2.100l7-4.200V5.600C10.400 4.100 11 3 12 3z" />)
+export const QuizIcon = icon(<path d="M5 3.500h14v17H5zM8.500 8.500l1.200 1.200 2-2.400M14.500 8.800h1.500M8.500 14.800l1.200 1.200 2-2.400M14.500 15.100h1.500" />)
+export const PlusIcon = icon(<path d="M12 5v14M5 12h14" />)

@@ -8,6 +8,7 @@
 2. On a phone, open the site, tap Listen and hold the phone near the laptop.
 3. To post a notice yourself, press "Sign in" and tap one of the sample people.
 4. For attendance, sign in on the laptop as Meera V and press "Take attendance". On the phone, tap Listen. When it hears the class, pick a student.
+5. For a quiz in airplane mode, open "Stacks and queues" on the laptop and scan its QR code with the phone. Tap "Get ready", turn on airplane mode, then start the quiz on the laptop.
 
 Only one device? Paste this changed copy of the notice on the front page, and Kuhu shows what somebody changed:
 
@@ -21,6 +22,8 @@ Or paste this rumour. No office posted it, but students have already asked about
 URGENT!! Hall tickets will be given only after paying a fine of ₹200 to your class representative. Today is the last day. Share in all groups.
 ```
 
+The quiz works on one laptop too. Sign in as the student in a private window, and take that window offline in the browser's developer tools (Network, then Offline). The code to type is on the teacher's page, under "A phone hears nothing?".
+
 ## Why
 
 College notices travel as WhatsApp forwards. Anyone can edit one, and nobody can tell which copy is real or still up to date. Kuhu gives every notice its own short sound, a chirp. Play the chirp near a phone, and the phone shows the original notice from the office that wrote it.
@@ -30,7 +33,7 @@ College notices travel as WhatsApp forwards. Anyone can edit one, and nobody can
 Built for Dev Duel, Elan & nVision 2027, IIT Hyderabad.
 Theme: replacing the campus workflows that run on WhatsApp groups and Google Forms.
 
-**The workflow we chose:** official notices, from the clerk who writes one to the student who wants to know if it is true. The same sound also takes attendance, because a chirp proves that a phone is in the room.
+**The workflow we chose:** official notices, from the clerk who writes one to the student who wants to know if it is true. The same sound also takes attendance, because a chirp proves that a phone is in the room. And it opens a quiz on phones that are offline, because sound needs no internet.
 
 ## How it works
 
@@ -63,6 +66,16 @@ Only live sound counts. A code works for 6 seconds, so a recording comes too lat
 
 The classes and their students are sample data. There is no page to add a class yet.
 
+### A quiz in airplane mode
+
+Anyone can answer a Google Forms quiz with ChatGPT. In Kuhu, the questions are open only while the phone is offline.
+
+1. Phones get the questions before the quiz, but locked. Then everybody turns on airplane mode.
+2. The teacher's laptop plays a chirp. It carries the key, and it reaches a phone that has no internet.
+3. If a phone goes online, its questions disappear and the teacher sees it. When the time is over, the students go online and their answers are sent.
+
+This stops the easy way to cheat, not every way. A second phone in a pocket still works, so the teacher keeps an eye on the room, as in every test.
+
 More detail: [how it works](docs/HOW_IT_WORKS.md), [questions and honest limits](docs/QUESTIONS.md), [the API](docs/CONTRACT.md), [sound test results](docs/SOUND_TEST.md).
 
 ## Run it on your computer
@@ -92,10 +105,11 @@ To use a Postgres server instead of the built-in database, set `DATABASE_URL`.
 - **Website:** React, TypeScript and Tailwind CSS, built with Vite
 - **Server:** our own Node.js and Express API
 - **Database:** Postgres. On our laptops it runs inside Node (PGlite)
-- **Sound:** ggwave turns a short text into tones and back. The koel call, the check letters, the seals, the listening code, the message check and the attendance rules are ours
+- **Sound:** ggwave turns a short text into tones and back. The koel call, the check letters, the seals, the listening code, the message check and the rules of attendance and quizzes are ours
+- **Lock on quiz questions:** AES-GCM and PBKDF2, which every browser has built in
 
 ```
-shared/   codes, chirps, seals, the message check and the rules of attendance, used by both sides
+shared/   codes, chirps, seals, the message check and the rules of attendance and quizzes, used by both sides
 server/   the API, the database tables and the sample college
 web/      the website
 docs/     how it works, the API and our plan
@@ -105,7 +119,7 @@ docs/     how it works, the API and our plan
 
 | Tool | Used by | For |
 |---|---|---|
-| Claude Code (Claude Opus 5.6) | Person 1 | Wrote the first version of the sound code, message check, attendance, server, database, design, screens, tests and documents, from our idea and our decisions. Also wrote the prompts that persons 2 and 3 start from |
+| Claude Code (Claude Opus 5.6) | Person 1 | Wrote the first version of the sound code, message check, attendance, quiz, server, database, design, screens, tests and documents, from our idea and our decisions. Also wrote the prompts that persons 2 and 3 start from |
 | ChatGPT | Persons 2 and 3 | Wrote their parts of the website from these prompts, such as the language buttons and the notice form in three languages, and explained the code to them |
 
 Each person also keeps a list of what they used AI for: [person 1](docs/ai-usage/person-1.md), [person 2](docs/ai-usage/person-2.md), [person 3](docs/ai-usage/person-3.md), [person 4](docs/ai-usage/person-4.md).

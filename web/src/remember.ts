@@ -3,7 +3,7 @@
 import { LANGS, type Lang, type PublicNotice } from '../../shared/src/types.ts'
 import type { Seen } from './news.ts'
 
-function read(key: string): unknown {
+export function read(key: string): unknown {
   try {
     const value = localStorage.getItem(key)
     return value === null ? null : JSON.parse(value)
@@ -12,7 +12,7 @@ function read(key: string): unknown {
   }
 }
 
-function write(key: string, value: unknown) {
+export function write(key: string, value: unknown) {
   try {
     localStorage.setItem(key, JSON.stringify(value))
   } catch {

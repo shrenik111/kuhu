@@ -41,11 +41,11 @@ const fixes = (which: string) => `
   order by x.round_id, x.person_id, x.id desc`
 
 /** The admin may look after every class. */
-const teacherId = (person: Person) => (person.role === 'admin' ? null : person.id)
+export const teacherId = (person: Person) => (person.role === 'admin' ? null : person.id)
 
 // ---------- The teacher ----------
 
-export async function classesOf(db: Db, person: Person): Promise<ClassCard[]> {
+export async function classesOf(db: Db, person: Person): Promise<Omit<ClassCard, 'quizzes'>[]> {
   const classes = await db.query<{ id: number; name: string; students: number }>(
     `select k.id, k.name, (select count(*)::int from class_students where class_id = k.id) as students
      from classes k where $1::int is null or k.teacher_id = $1::int order by k.name`,
@@ -125,6 +125,23 @@ export async function nextChirp(db: Db, person: Person, roundId: number): Promis
     if (round.busy) throw new Problem(409, 'This attendance is already playing in another window.')
     // Neither: the random code was taken. Try another one.
   }
+}
+
+/** Who the last attendance of a class counted, if there was one between two moments. Otherwise null. */
+export async function countedBetween(db: Db, classId: number, from: Date, to: Date): Promise<Set<number> | null> {
+  const [round] = await db.query<{ id: number }>(
+    'select id from rounds where class_id = $1 and started_at between $2 and $3 order by id desc limit 1',
+    [classId, from, to],
+  )
+  if (!round) return null
+  const counted = await db.query<{ person_id: number }>(
+    `select s.person_id from class_students s
+     left join (${progress('round_id = $1')}) g on g.person_id = s.person_id
+     left join (${fixes('x.round_id = $1')}) f on f.person_id = s.person_id
+     where s.class_id = $2 and coalesce(f.present, g.enough, false)`,
+    [round.id, classId],
+  )
+  return new Set(counted.map((student) => student.person_id))
 }
 
 export async function stopRound(db: Db, person: Person, roundId: number): Promise<void> {

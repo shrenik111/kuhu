@@ -181,6 +181,8 @@ export interface ClassCard {
   students: number
   /** The latest rounds of attendance, newest first. */
   rounds: { id: number; startedAt: string; present: number; open: boolean }[]
+  /** The latest quizzes, newest first. */
+  quizzes: { id: number; title: string; state: QuizState; handedIn: number }[]
 }
 
 export interface RoundStudent {
@@ -210,4 +212,98 @@ export interface Round {
   /** How many people the teacher counted in the room. */
   heads: number | null
   students: RoundStudent[]
+}
+
+/** ready: phones can get the questions, but they are locked. open: the chirp has played. closed: everybody sees results. */
+export type QuizState = 'ready' | 'open' | 'closed'
+
+/** A question the way a phone shows it. */
+export interface OpenQuestion {
+  text: string
+  options: string[]
+}
+
+/** A question the way the teacher writes it. */
+export interface QuizQuestion extends OpenQuestion {
+  /** The place of the right option, counted from 0. A phone gets this only after the quiz. */
+  right: number
+}
+
+export interface QuizDraft {
+  title: string
+  minutes: number
+  questions: QuizQuestion[]
+}
+
+/** The option a student chose for every question, or null where they chose nothing. */
+export type Answers = (number | null)[]
+
+export interface QuizStudent {
+  id: number
+  roll: string
+  name: string
+  /** none: has not got the questions. online or offline: has them. done: handed in. */
+  phone: 'none' | 'online' | 'offline' | 'done'
+  /** Our server heard from this phone while its questions were open. */
+  caught: boolean
+  /** Seconds with internet, and seconds away from the page, while the questions were open. The phone tells us at the end. */
+  online: number
+  away: number
+  /** They typed the code. So we do not know if the phone heard the chirp in the room. */
+  typed: boolean
+  /** They got the questions once more after the quiz had started. */
+  again: boolean
+  /** How many minutes too late the answers came. 0 is in time. */
+  late: number
+  /** If the attendance of this lesson counted them. null when nobody took attendance. */
+  inRoom: boolean | null
+  answers: Answers | null
+  /** How many answers are right. null until they hand in. */
+  score: number | null
+}
+
+/** What the teacher sees. */
+export interface Quiz extends QuizDraft {
+  id: number
+  classId: number
+  className: string
+  state: QuizState
+  /** Counts down while the quiz is open. */
+  secondsLeft: number
+  /** What the chirp carries. null until the teacher opens the quiz. */
+  code: string | null
+  students: QuizStudent[]
+}
+
+/** A quiz the way a student finds it on their page. */
+export interface OwnQuiz {
+  id: number
+  className: string
+  title: string
+  minutes: number
+  /** How many questions it has. */
+  questions: number
+  state: QuizState
+  /** none: this student has not got the questions. got: they have them. done: they handed in. */
+  step: 'none' | 'got' | 'done'
+  /** After the quiz is closed. */
+  score: number | null
+}
+
+/** After the quiz, for a student who handed in. */
+export interface QuizResult {
+  title: string
+  questions: QuizQuestion[]
+  answers: Answers
+  score: number
+}
+
+/** What a phone sends when the quiz is over. */
+export interface HandIn {
+  /** Proves whose answers these are. The phone got it together with the locked questions. */
+  ticket: string
+  answers: Answers
+  typed: boolean
+  online: number
+  away: number
 }

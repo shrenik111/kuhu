@@ -23,6 +23,18 @@ Not with one phone, because a phone counts for one student only. With two phones
 **What if a student's phone is dead, or can't hear the chirps?**
 The teacher marks them by hand, and Kuhu keeps who did it and when. Kuhu tries high chirps first and goes over to normal ones when phones hear nothing.
 
+**Why a quiz in airplane mode?**
+Anyone can answer a Google Forms quiz with ChatGPT. In Kuhu the questions are open only while the phone is offline. Sound makes that possible: the chirp still reaches a phone without internet, so the teacher opens the quiz for the whole class at the same moment.
+
+**Can students still cheat in the quiz?**
+Yes, in some ways. A second phone in a pocket is online, and we can't see it. An AI that runs on the phone itself needs no internet. Opening it means leaving our page, and the teacher sees that, but not when two apps share the screen. Someone who can program could change the page on their own phone. So the teacher still walks around, as in every test. What we take away is the easy way: open another tab and ask.
+
+**Can someone read the questions before the quiz starts?**
+No. The phone gets them locked. The key is made from a code that our server gives out only when the teacher presses Start. The right answers are not on the phone at all.
+
+**What if a phone goes online by accident?**
+The questions disappear until it is offline again. The teacher sees for how many seconds it was online. We never write "cheated", because a phone can find a known Wi-Fi by itself.
+
 **What if the place is noisy, or the chirp is too quiet?**
 Noise can hide a chirp, but it can't turn it into another notice. Two of the eight letters are a check, and a damaged code is thrown away. Kuhu also plays every chirp three times. In our simulation, all phones caught it when the noise was as strong as the chirp, and 80% did when the noise was twice as strong. With the phone at half the distance, all of them caught it, even with one play. After 15 seconds without a chirp, the phone says what to try, and the code can always be typed.
 
@@ -60,9 +72,10 @@ One office is enough to start. For everything else we say "We can't confirm this
 - Chirps do not get through video calls. In an online class, share the code or the sound file instead.
 - Two people in one office who work together can post something false. Both names stay in the log.
 - In attendance, a phone without its owner still counts until the teacher notices. A programmer in class could also pass codes on within seconds.
+- In a quiz, it can't see a second phone, or an AI that runs on the phone itself.
 
 **What breaks first with 10 times the students?**
-Looking up a code is one small read. For attendance, we tried 600 phones in 10 classes at the same moment, and the slowest answer took 21 milliseconds on a laptop. Comparing pasted text is the heavy part, because it reads the newest 500 notices and 500 questions every time. That takes about 25 milliseconds, so one server manages about 40 checks a second. Next we would let Postgres pick the likely ones first. The count of wrong passwords is also kept in one server's memory, so it would have to move into the database.
+Looking up a code is one small read. For attendance, we tried 600 phones in 10 classes at the same moment, and the slowest answer took 21 milliseconds on a laptop. When 600 phones handed in a quiz at the same moment, it was a tenth of a second. Comparing pasted text is the heavy part, because it reads the newest 500 notices and 500 questions every time. That takes about 25 milliseconds, so one server manages about 40 checks a second. Next we would let Postgres pick the likely ones first. The count of wrong passwords is also kept in one server's memory, so it would have to move into the database.
 
 **Did AI write this?**
 AI tools helped a lot, and the README says which ones and for what. Each of us can explain the files on our own task sheet.

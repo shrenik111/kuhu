@@ -4,16 +4,19 @@ import { withCheck } from '../../shared/src/code.ts'
 import { DEMO_CLASS, DEMO_PASSWORD, DEMO_PEOPLE, rollNumber } from '../../shared/src/demo.ts'
 import { tonesOf } from '../../shared/src/tones.ts'
 import type { Db } from './db.ts'
-import { hashPassword } from './people.ts'
+import { hashPassword, type Person } from './people.ts'
 import { fingerprintOf } from './questions.ts'
+import { makeQuiz } from './quiz.ts'
 import { SAMPLE_NOTICES } from './sample/notices.ts'
 import { SAMPLE_QUESTIONS } from './sample/questions.ts'
+import { SAMPLE_QUIZ } from './sample/quiz.ts'
 
 /** Adds the samples that are missing. An older database keeps everything it has. Returns true if something was added. */
 export async function addSamples(db: Db): Promise<boolean> {
   const people = await addPeople(db)
   const questions = await addQuestions(db)
-  return people || questions
+  const quiz = await addQuiz(db)
+  return people || questions || quiz
 }
 
 /** The people that are missing, their class, and in an empty database also the notices. */
@@ -63,6 +66,16 @@ async function addQuestions(db: Db): Promise<boolean> {
       )
     }
   })
+  return true
+}
+
+/** Only while no teacher has made a quiz. */
+async function addQuiz(db: Db): Promise<boolean> {
+  if ((await db.query('select 1 from quizzes limit 1')).length > 0) return false
+  const [own] = await db.query<{ id: number; teacher_id: number }>('select id, teacher_id from classes where name = $1', [DEMO_CLASS.name])
+  if (!own) return false
+  const teacher: Person = { id: own.teacher_id, name: '', role: 'teacher', office: null, officeId: null }
+  await makeQuiz(db, teacher, own.id, crypto.randomUUID(), SAMPLE_QUIZ)
   return true
 }
 

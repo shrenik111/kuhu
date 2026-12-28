@@ -1,15 +1,17 @@
 import { useEffect, useState } from 'react'
 import { Navigate, useParams } from 'react-router'
 import { NEEDED, REOPEN_HOURS } from '../../../shared/src/attendance.ts'
-import type { Round } from '../../../shared/src/types.ts'
+import type { Round, RoundStudent } from '../../../shared/src/types.ts'
 import { api, type ApiProblem } from '../api.ts'
 import { useSession } from '../hooks.tsx'
 import { wakeSpeaker } from '../sound/play.ts'
 import { Button, ButtonLink } from '../ui/Button.tsx'
+import { ClassDial, type Slot } from '../ui/ClassDial.tsx'
 import { PlayIcon, SaveIcon, StopIcon } from '../ui/Icons.tsx'
 import { QrCode } from '../ui/QrCode.tsx'
-import { RoundDial } from '../ui/RoundDial.tsx'
 import { Screen } from '../ui/Screen.tsx'
+import { TimeLeft } from '../ui/TimeLeft.tsx'
+import { useWatch } from '../useWatch.ts'
 import { when } from '../words.ts'
 import { Verdict } from './notice/Verdict.tsx'
 import { HeadCount } from './round/HeadCount.tsx'
@@ -17,13 +19,20 @@ import { saveList } from './round/saveList.ts'
 import { SoundHelp } from './round/SoundHelp.tsx'
 import { Students } from './round/Students.tsx'
 import { useChirps, type SoundChoice } from './round/useChirps.ts'
-import { useRound } from './round/useRound.ts'
+
+/** A dot of ink when the phone listens, a little more for every chirp it hears, and full when the student is counted. */
+const slotOf = ({ id, roll, present, byHand, heard, listening }: RoundStudent): Slot => ({
+  id,
+  label: roll.slice(-2),
+  filled: present ? 1 : byHand ? 0 : Math.min(heard, NEEDED - 1) / NEEDED,
+  dot: !byHand && listening === 'now',
+})
 
 /** One round of attendance, made for a classroom's projector: this laptop chirps, and the class fills up. */
 export function RoundPage() {
   const id = Number(useParams().id)
   const { me } = useSession()
-  const { round, problem, change, lookAgain } = useRound(id)
+  const { data: round, problem, change, lookAgain } = useWatch(() => api.round(id), `round ${id}`, { over: ({ secondsLeft }) => secondsLeft === 0 })
   const [choice, setChoice] = useState<SoundChoice>('automatic')
   const chirps = useChirps(round, choice)
   const [refused, setRefused] = useState<string>()
@@ -82,8 +91,9 @@ export function RoundPage() {
   return (
     <Screen title={`Attendance, ${round.className}`}>
       <div className="mx-auto grid w-full max-w-[1240px] flex-1 content-start gap-y-5 pb-12 lg:grid-cols-[minmax(0,1fr)_minmax(0,1.15fr)] lg:gap-x-4 lg:pt-4">
-        <RoundDial
-          students={round.students}
+        <ClassDial
+          slots={round.students.map(slotOf)}
+          count={marks}
           chirp={chirps.playing ? chirps.chirp?.number : undefined}
           className="mx-auto w-[min(90vw,30rem)] lg:sticky lg:top-6 lg:ml-5 lg:w-[calc(100%-1.25rem)] lg:self-start"
         />
@@ -118,7 +128,10 @@ export function RoundPage() {
                     <StopIcon /> Stop
                   </Button>
                   <span>
-                    Stops by itself in <TimeLeft seconds={round.secondsLeft} />
+                    Stops by itself in{' '}
+                    <strong className="font-semibold">
+                      <TimeLeft seconds={round.secondsLeft} />
+                    </strong>
                   </span>
                 </>
               ) : (
@@ -153,20 +166,5 @@ export function RoundPage() {
         </div>
       </div>
     </Screen>
-  )
-}
-
-/** Counts down between two looks at the server. */
-function TimeLeft({ seconds }: { seconds: number }) {
-  const [left, setLeft] = useState(seconds)
-  useEffect(() => {
-    setLeft(seconds)
-    const timer = setInterval(() => setLeft((now) => Math.max(0, now - 1)), 1000)
-    return () => clearInterval(timer)
-  }, [seconds])
-  return (
-    <span className="font-semibold tabular-nums">
-      {Math.floor(left / 60)}:{String(left % 60).padStart(2, '0')}
-    </span>
   )
 }
