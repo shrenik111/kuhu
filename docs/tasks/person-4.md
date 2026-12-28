@@ -12,7 +12,7 @@ You need two phones and no code. Open https://kuhu-notices.onrender.com/sound-te
 
 Write every result into [SOUND_TEST.md](../SOUND_TEST.md), also the bad ones. **Tell Person 1 at once if the normal chirp gets less than 8 out of 10 in a quiet room.** Also test one real WhatsApp voice note: record a chirp, send it, save it on the other phone and open it in Kuhu.
 
-Then try **attendance** and **the quiz in airplane mode** with a laptop and every phone you can find. The steps are at the end of [SOUND_TEST.md](../SOUND_TEST.md). Both have never been tried with real phones, so this is the most useful test of all.
+Then try **attendance** and **the quiz in airplane mode** with a laptop and every phone you can find. The steps are at the end of [SOUND_TEST.md](../SOUND_TEST.md). Both worked with one phone. Nobody has tried them with several phones at once, so this is the most useful test of all.
 
 **Film these tests with a second phone.** They are the best shots of the video, so you do two jobs at once. How to film them is in [the video guide](../VIDEO.md).
 

@@ -158,7 +158,7 @@ It can't stop someone who has a second phone, or an AI that runs on the phone it
 |---|---|---|
 | Write, approve, change and play a notice | Works | Person 1 |
 | Check by listening, voice note, code or pasted text | Works | Person 1 |
-| Attendance: who was in the room | Works on a computer, with simulated sound. Not tried with real phones yet | Person 1 |
+| Attendance: who was in the room | Works, also with a real phone. Not tried with several real phones at once | Person 1 |
 | Live link | Works: [kuhu-notices.onrender.com](https://kuhu-notices.onrender.com) | Person 1 |
 | Read a notice in three languages | Works | Person 2 |
 | Write a notice in three languages | Works | Person 3 |
@@ -169,7 +169,7 @@ It can't stop someone who has a second phone, or an AI that runs on the phone it
 | Withdraw a notice or send it back, and check every word before approving | Works | Person 3 |
 | "Ask the office" about a message nobody can confirm | Works | Persons 1 and 2 |
 | QR code on the play page and for attendance | Works | Person 1 |
-| Quiz in airplane mode | Works in a browser that is really offline, with a sound file in place of the microphone. Not tried with real phones yet | Person 1 |
+| Quiz in airplane mode | Works, also with a real phone. Not tried with several real phones at once | Person 1 |
 | Demo video | Not recorded. Without it we are not judged. [The guide](VIDEO.md) is ready | Everyone |
 
 The times are in [the plan](PLAN.md).
@@ -254,6 +254,7 @@ Round 1 is scored on the technical side (30 points), the problem and workflow (2
 | Test | Result |
 |---|---|
 | Real phone, about 30 cm from a Mac, normal chirp | Heard 10 of 10 |
+| Attendance and the quiz in airplane mode, with a Mac and one real phone | Both worked |
 | WhatsApp video call, normal chirp, three tries of ten | Heard 0, 0 and 1 |
 | Google Meet, normal chirp | Heard 0 of 10 |
 | Noise as strong as the chirp, played three times, simulated on a computer | All phones heard it |
@@ -274,7 +275,7 @@ Round 1 is scored on the technical side (30 points), the problem and workflow (2
 | Another AI, which had never seen Kuhu, tried to break it for 17 minutes | It found nine problems. Six are fixed, and one is fixed for every phone and laptop that we know already. Two are limits, and we say them openly: a private window and a laptop (see part 14) |
 | Automatic tests of our code | 125 of 125 pass |
 
-**Not tested yet:** attendance and quizzes with real phones, phone to phone, two metres apart, a real noisy room, a real WhatsApp voice note, the high chirp on a real phone, and iPhones. If a judge asks, say so. We only claim what we have tried.
+**Not tested yet:** attendance and quizzes with several real phones at once, phone to phone, two metres apart, a real noisy room, a real WhatsApp voice note, the high chirp on a real phone, and iPhones. If a judge asks, say so. We only claim what we have tried.
 
 ## 14. What Kuhu can't do
 

@@ -37,8 +37,8 @@ Read [the questions judges may ask](QUESTIONS.md) before the video and before th
 2. **Message check**: paste a text, see what was changed. It works.
 3. **Three languages**: English, Hindi and Telugu.
 4. **Changes reach people**: the front page says when a notice you checked has changed. When nobody posted a message, students can ask the office.
-5. **Who was in the room**: attendance by live sound. It works on a computer, and still has to be tried with real phones.
-6. **Quiz in airplane mode**: questions that a chirp unlocks, and that stay open only while the phone is offline. It works in a browser, and still has to be tried with real phones.
+5. **Who was in the room**: attendance by live sound. It works, also with a real phone. Next, try it with many phones at once.
+6. **Quiz in airplane mode**: questions that a chirp unlocks, and that stay open only while the phone is offline. It works, also with a real phone. Next, try it with many phones at once.
 
 ## Who pushes when
 
