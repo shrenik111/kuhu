@@ -167,7 +167,7 @@ It can't stop someone who has a second phone, or an AI that runs on the phone it
 | Put a withdrawn notice back (the admin) | Works | Person 1 |
 | Put the whole demo back to its samples (the admin) | Works | Person 1 |
 | Withdraw a notice or send it back, and check every word before approving | Works | Person 3 |
-| "Ask the office" about a message nobody can confirm | Offices can answer. The student's part is missing | Person 1, then Person 2, prompt 6 |
+| "Ask the office" about a message nobody can confirm | Works | Persons 1 and 2 |
 | QR code on the play page and for attendance | Works | Person 1 |
 | Quiz in airplane mode | Works in a browser that is really offline, with a sound file in place of the microphone. Not tried with real phones yet | Person 1 |
 | Demo video | Not recorded. Without it we are not judged. [The guide](VIDEO.md) is ready | Everyone |
@@ -266,7 +266,13 @@ Round 1 is scored on the technical side (30 points), the problem and workflow (2
 | Quiz in Chrome, really offline, with a sound file in place of the microphone | The chirp opened it. After a reload with our server switched off, every answer was still there. It was handed in when the server came back |
 | 600 phones hand in a quiz at the same moment, each of them twice | Every quiz counted once. The slowest answer took a tenth of a second |
 | A chirp squeezed the way YouTube squeezes sound, simulated | Still heard, also at a quarter of the usual quality |
-| Automatic tests of our code | 113 of 113 pass |
+| 41 people press random buttons at the same moment, for 20 seconds | 37,000 requests without an error of ours. Afterwards, 15 rules still held, such as "nobody approved their own words" |
+| 18,000 wrong requests: broken addresses, hidden characters, far too much text | Always a clear answer. Before we fixed it, 326 of them ended in an error |
+| 3,000 notices and 3,000 questions in the database | Checking a message takes about 25 milliseconds |
+| Every page at five sizes, with text twice as big, and without a mouse | Nothing is cut off, and every button can be reached |
+| The same website in Safari's engine on a Mac, with simulated sound | A notice, attendance and a quiz worked from start to end |
+| Another AI, which had never seen Kuhu, tried to break it for 17 minutes | It found nine problems. Six are fixed, and one is fixed for every phone and laptop that we know already. Two are limits, and we say them openly: a private window and a laptop (see part 14) |
+| Automatic tests of our code | 125 of 125 pass |
 
 **Not tested yet:** attendance and quizzes with real phones, phone to phone, two metres apart, a real noisy room, a real WhatsApp voice note, the high chirp on a real phone, and iPhones. If a judge asks, say so. We only claim what we have tried.
 
@@ -277,8 +283,8 @@ Round 1 is scored on the technical side (30 points), the problem and workflow (2
 - In a very loud crowd, the phones have to be close together.
 - Chirps don't get through video calls. For an online class, send the code or the sound file.
 - Two people in one office who work together can post something false. Both names stay in the log.
-- In attendance, a friend's phone in someone's pocket still counts. That is why the teacher counts heads. A programmer in class could also pass the codes on within seconds.
-- In a quiz, a second phone can still go online, and an AI that runs on the phone itself needs no internet.
+- In attendance, a friend's phone in someone's pocket still counts, and so does a private window, because it looks like a second phone. That is why the teacher counts heads. A programmer in class could also pass the codes on within seconds.
+- In a quiz, a second phone can still go online, and an AI that runs on the phone itself needs no internet. On a laptop, one window can be offline while another is not, so a quiz is for phones.
 - Classes and their students are sample data. There is no page to add a class yet.
 
 Tell the judges about these before they ask. The problem statement says that honest teams who plan around their limits will be rewarded.
