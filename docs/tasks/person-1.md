@@ -16,9 +16,9 @@ This gives everyone an https link, which phones need before they allow the micro
 
 - **Send the prompts, one at a time.** The order is in [the plan](../PLAN.md).
 - **Merge the others' pull requests.** Wait for the green tick, read the change, then press "Merge pull request" with "Create a merge commit". That keeps each person's name on their work.
-- **Who was in the room.** It is built, and its rules are in [part 7 of the guide](../TEAM_GUIDE.md). Try it with real phones, then with a friend on a video call. If too many chirps get through a call, try this: a call adds a delay, so flag phones that report each chirp later than the rest of the class. The database already keeps the time of every report.
+- **Who was in the room.** It is built, and its rules are in [part 7 of the guide](../TEAM_GUIDE.md). It worked with one real phone. Try it with several, then with a friend on a video call. If too many chirps get through a call, try this: a call adds a delay, so flag phones that report each chirp later than the rest of the class. The database already keeps the time of every report.
 - **Ask the office.** The server and the pages around it are built. Person 3 adds what the office sees, and Person 2 adds what the student sees.
-- **The quiz in airplane mode.** It is built, and its rules are in [part 8 of the guide](../TEAM_GUIDE.md). Try it on a real phone: does the microphone still listen in airplane mode, and is the page still there after a reload?
+- **The quiz in airplane mode.** It is built, and its rules are in [part 8 of the guide](../TEAM_GUIDE.md). It worked on one real phone. Still to try: is the page still there after a reload in airplane mode?
 - **A fresh demo.** Sign in as the admin, scroll to the end of the page and press "Start the demo fresh". Do this before we film, before we submit, and once a day until the final.
 - **Tuesday, 1 PM: stop new features.** Check the README, then record the video together.
 

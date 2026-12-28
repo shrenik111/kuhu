@@ -31,6 +31,7 @@ Sign in on a laptop as Meera V and press "Take attendance". On every phone, open
 
 | Date and time | Laptop or speaker | Phones | Room, and how far away | Chirp | Counted | Seconds until the last one |
 |---|---|---|---|---|---|---|
+| 29 Dec, before 2:45 AM | Person 1's Mac | 1, Person 1's own (model not noted) | not noted | not noted | 1 of 1 | not noted |
 | | | | quiet, 1 m | high | of | |
 | | | | quiet, 1 m | normal | of | |
 | | | | people talking, 3 m | automatic | of | |
@@ -44,6 +45,7 @@ On the laptop, open "Stacks and queues" as Meera V. On every phone, scan the QR 
 
 | Date and time | Phone | Heard the chirp in airplane mode | Page still there after a reload | Went online: how many seconds until the questions were gone, and until the laptop showed red | Answers arrived |
 |---|---|---|---|---|---|
+| 29 Dec, before 2:45 AM | Person 1's phone (model not noted) | yes | not noted | not noted | not noted |
 | | an Android phone | | | | |
 | | an iPhone | | | | |
 
