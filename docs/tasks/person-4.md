@@ -26,7 +26,7 @@ Someone in the room may not have Kuhu open yet. A QR code next to the chirp take
 
 ### 4. Try to break Kuhu
 
-Use the live site like a careless or dishonest person: wrong codes, very long texts, pressing a button twice, going offline. Send Person 1 what you did, what you expected and what happened.
+Use the live site like a careless or dishonest person: wrong codes, very long texts, pressing a button twice, going offline, or asking an office about the same rumour from several phones at once. Send Person 1 what you did, what you expected and what happened.
 
 ### 5. Lead the video
 

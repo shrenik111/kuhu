@@ -9,9 +9,22 @@ When something goes wrong, the answer is `{ "message": "...", "field": "en.title
 | Address | Gives |
 |---|---|
 | `GET /api/notices` | The latest live and withdrawn notices |
+| `GET /api/notices?codes=K7QX2MD5,H8TK4WA2` | How these notices are now, up to 20 of them. Codes that no office has posted are left out |
 | `GET /api/notices/:code` | One notice, with older versions. 400 when the code is mistyped, 404 when no office posted it |
-| `POST /api/notices/find` | Send `message`, up to 6,000 letters. Gives the `notice` it was copied from and its `lang`. If no office posted it, `notice` is `null` and `close` has up to three similar ones |
+| `POST /api/notices/find` | Send `message`, up to 6,000 letters. Gives the `notice` it was copied from and its `lang`. If no office posted it, `notice` is `null`, `close` has up to three similar ones, and `asked` says what became of the question about it |
 | `GET /api/health` | `{ "ok": true }` when the server and database work |
+
+## Asking an office about a message
+
+This needs no login. Each phone gets a random number in a cookie, so that it counts once and finds its answers again.
+
+| Address | Send | Gives |
+|---|---|---|
+| `GET /api/offices` | | The `id` and `name` of every office |
+| `GET /api/questions` | | What this phone asked about in the last two weeks, with the answers |
+| `POST /api/questions` | `message`, `office` | The question, with its `state` and how many `people` asked. 409 when an office has just posted it, 429 when this phone asks too much. If somebody already asked, `office` can be left out |
+
+A question is `waiting`, `denied` ("We did not send this"), `posted` (there is a notice about it now) or `dismissed` (closed without an answer).
 
 ## Signing in
 
@@ -28,13 +41,20 @@ Each office sees only its own notices. The admin sees all of them.
 | Address | Who | Send |
 |---|---|---|
 | `GET /api/office/notices` | writer, approver, admin | |
-| `POST /api/office/notices` | writer, approver | `requestId` (made once per form), `text` |
+| `POST /api/office/notices` | writer, approver | `requestId` (made once per form), `text`, and `question` if it answers one |
 | `POST /api/office/notices/:code/change` | writer, approver | `text` |
 | `POST /api/office/notices/:code/approve` | approver, admin | `number` of the version they read |
 | `POST /api/office/notices/:code/send-back` | approver, admin | `number`, `note` |
 | `POST /api/office/notices/:code/withdraw` | approver, admin | `reason` |
 | `POST /api/office/notices/:code/restore` | admin | |
 | `GET /api/office/notices/:code/log` | writer, approver, admin | |
+| `GET /api/office/questions` | writer, approver, admin | |
+| `POST /api/office/questions/:id/deny` | writer, approver, admin | |
+| `POST /api/office/questions/:id/dismiss` | writer, approver, admin | |
+| `POST /api/office/questions/:id/pass` | writer, approver, admin | `office`, the `id` of the one that should answer |
+| `POST /api/office/questions/:id/reopen` | writer, approver, admin | |
+
+`deny` means "we did not send this", `dismiss` closes a joke, and `reopen` takes either of them back.
 
 In the list of notices, `latest` has the newest words and `live` has the words that students see now. So an approver can see what is about to change.
 

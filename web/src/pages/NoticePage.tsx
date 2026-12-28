@@ -1,9 +1,10 @@
-import { useState } from 'react'
+import { useEffect, useState } from 'react'
 import { useLocation, useParams } from 'react-router'
 import { readCode, showCode } from '../../../shared/src/code.ts'
 import { LANGS, type Lang, type PublicNotice } from '../../../shared/src/types.ts'
 import { api } from '../api.ts'
 import { useLoad } from '../hooks.tsx'
+import { rememberedLanguage, rememberLanguage, rememberNotice } from '../remember.ts'
 import { Button, ButtonLink } from '../ui/Button.tsx'
 import { EarIcon, PlayIcon } from '../ui/Icons.tsx'
 import { Screen, Sheet } from '../ui/Screen.tsx'
@@ -24,7 +25,17 @@ function CheckedNotice({ code }: { code: string }) {
   const passedOn = (useLocation().state as { notice?: PublicNotice } | null)?.notice
   const { data, problem, reload } = useLoad(() => api.notice(code), code)
   const notice = data ?? (passedOn?.code === code ? passedOn : undefined)
-  const [lang, setLang] = useState<Lang>('en')
+  const [chosen, setChosen] = useState(rememberedLanguage)
+
+  // If this notice changes later, the front page will say so.
+  useEffect(() => {
+    if (notice) rememberNotice(notice)
+  }, [notice])
+
+  function choose(lang: Lang) {
+    setChosen(lang)
+    rememberLanguage(lang)
+  }
 
   if (!notice && !problem) {
     return (
@@ -52,6 +63,7 @@ function CheckedNotice({ code }: { code: string }) {
     )
   }
 
+  const lang = notice.text[chosen] ? chosen : 'en'
   const text = notice.text[lang] ?? notice.text.en
   const available = LANGS.filter((each) => notice.text[each])
   const withdrawn = notice.state === 'withdrawn'
@@ -74,7 +86,7 @@ function CheckedNotice({ code }: { code: string }) {
 
       <div className="gutter mx-auto w-full max-w-[760px] pb-12">
         <Sheet className="relative -mt-14 animate-rise p-5 pb-7 sm:p-8">
-          <LanguageSwitch available={available} value={lang} onChange={setLang} />
+          <LanguageSwitch available={available} value={lang} onChange={choose} />
           <p className="flex flex-wrap justify-between gap-x-4 font-semibold text-ash">
             <span>{notice.office}</span>
             <span>{showCode(notice.code)}</span>

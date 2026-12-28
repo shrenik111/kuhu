@@ -10,6 +10,7 @@ import { SmallSeal } from '../ui/Seal.tsx'
 import { SignedInAs } from '../ui/SignedInAs.tsx'
 import { when } from '../words.ts'
 import { AskReason } from './office/AskReason.tsx'
+import { Questions } from './office/Questions.tsx'
 import { WordsToCheck } from './office/WordsToCheck.tsx'
 
 /** An office's desk: what is waiting, what is live and what was taken back. */
@@ -21,6 +22,12 @@ export function OfficePage() {
   if (me === undefined) return <Screen title="Office">{null}</Screen>
   if (!me) return <Navigate to="/sign-in" replace />
   if (homeOf(me).to !== '/office') return <Navigate to={homeOf(me).to} replace />
+
+  /** The message is at the top, and the button they pressed may be far below. */
+  function say(message: string) {
+    setSaid(message)
+    window.scrollTo({ top: 0, behavior: 'smooth' })
+  }
 
   const withdrawn = (notices ?? []).filter((notice) => notice.state === 'withdrawn')
   const others = (notices ?? []).filter((notice) => notice.state !== 'withdrawn')
@@ -50,6 +57,7 @@ export function OfficePage() {
           {said ?? problem?.message}
         </p>
 
+        <Questions isAdmin={me.role === 'admin'} onSaid={say} />
         {groups.map(
           ([title, list]) =>
             list.length > 0 && (
@@ -65,10 +73,8 @@ export function OfficePage() {
                       canApprove={me.role === 'approver' || me.role === 'admin'}
                       isAdmin={me.role === 'admin'}
                       onDone={(message) => {
-                        setSaid(message)
+                        say(message)
                         reload()
-                        // The message is at the top, and the button they pressed may be far below.
-                        window.scrollTo({ top: 0, behavior: 'smooth' })
                       }}
                     />
                   ))}

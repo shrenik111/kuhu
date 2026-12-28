@@ -10,6 +10,7 @@ First read [the team guide](../TEAM_GUIDE.md). Then [set up your laptop](setup.m
 |---|---|
 | 2 | Notice form in three languages. It works in English now. You add Hindi and Telugu |
 | 5 | Withdraw a notice, send it back to the clerk, or put it back. The server can already do this, but the buttons are missing. The head also has to see the Hindi and Telugu words before approving: today the page shows only English |
+| 8 | "Ask the office", the office's side: what students ask, and the buttons to answer |
 
 Person 1 sends you each prompt when it is your turn. The times are in [the plan](../PLAN.md). At the end, you help with the video: you show how an office posts a notice.
 
@@ -53,6 +54,32 @@ git switch -c p3-decisions
 9. Add a line to `docs/ai-usage/person-3.md`.
 10. Push it.
 
+## Prompt 8: ask the office, the office's side
+
+Students can send an office a message that nobody has posted. You build what the office sees: the message, how many people asked, and the buttons to answer.
+
+Get the newest code first, and make a new branch:
+
+```bash
+git switch main
+git pull
+git switch -c p3-questions
+```
+
+**When you have the answer:**
+
+1. Paste it into `web/src/pages/office/QuestionRow.tsx`. Replace everything that was there.
+2. Sign in as Kavya R. Under "Students ask" there is a message about a leaked question paper, and 23 people asked about it.
+3. Press "We did not send this". It moves to "Answered lately", with your name. Press "Take it back", and it is open again.
+4. Press "Answer with a notice". The form opens with the students' message in it. Go back.
+5. Open "Not for your office?" and pass the question on to the Hostel Office. It disappears from your list.
+6. Sign out and tap Joseph T. The question is there, with "Passed on by Kavya R, Exam Branch". Another one, about the hostel mess, is marked in red because it has waited for more than a day.
+7. Sign in as Leela B, the admin. You see the questions of every office, with the name of the office.
+8. Make the window as narrow as a phone. Nothing sticks out at the side.
+9. Answer the AI's three questions.
+10. Add a line to `docs/ai-usage/person-3.md`.
+11. Push it.
+
 ## Files to learn
 
 Know these eight well enough to explain them line by line.
@@ -63,14 +90,15 @@ Know these eight well enough to explain them line by line.
 | `web/src/pages/WritePage.tsx` | The page around your form. It sends the notice to the server |
 | `web/src/pages/office/AskReason.tsx` | Your button that asks for a reason |
 | `web/src/pages/office/WordsToCheck.tsx` | Your view of every word, with the changes marked |
-| `web/src/pages/OfficePage.tsx` | The office's list of notices. It uses both |
-| `web/src/pages/SignInPage.tsx` | Signing in |
+| `web/src/pages/office/QuestionRow.tsx` | Your view of one question from students |
+| `web/src/pages/OfficePage.tsx` | The office's page, with all of your parts |
 | `server/src/people.ts` | Checks passwords and remembers who is signed in |
 | `server/src/check-text.ts` | Refuses notices that are empty or too long |
 
-Know in one sentence: `PlayPage.tsx` and `play.ts` (play a chirp three times), `Field.tsx` (a box to type in), `sample/notices.ts` (our made-up notices).
+Know in one sentence: `SignInPage.tsx` (signing in), `PlayPage.tsx` and `play.ts` (play a chirp three times), `Field.tsx` (a box to type in), `sample/notices.ts` (our made-up notices).
 
 ## Be ready to explain
 
 - Why two people for every notice? One stolen account must not be enough to post a fake one.
+- Why is there no "yes, this is true" button for a question? For the same reason. For a yes, the office writes a notice, and a second person approves it.
 - Can't someone record the attendance chirp for a friend? Yes, but its code changes every few seconds, so the recording is too old when it arrives. Voice notes also lose the high sound. And one chirp is not enough: a phone has to hear three different ones.

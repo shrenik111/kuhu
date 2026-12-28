@@ -37,9 +37,11 @@ export interface PublicNotice extends PublicVersion {
   earlier: PublicVersion[]
 }
 
-/** One line in the list of latest notices. */
+/** One line in a list of notices. */
 export interface NoticeCard {
   code: string
+  /** Which version of the words this is. It goes up when the office changes them. */
+  number: number
   tones: string
   office: string
   state: NoticeState
@@ -47,12 +49,53 @@ export interface NoticeCard {
   approvedAt: string
 }
 
+/** The notice that a message was copied from, and the language the message is in. */
+export interface FoundNotice {
+  notice: PublicNotice
+  lang: Lang
+}
+
+/** No office posted this message. */
+export interface NothingFound {
+  notice: null
+  /** The closest notices, if any are close. */
+  close: NoticeCard[]
+  /** What an office said about it. null when nobody has asked yet. */
+  asked: AskedMessage | null
+}
+
 /** The answer to "is this message real?" */
-export type FindAnswer =
-  /** The notice the message was copied from, and the language the message is in. */
-  | { notice: PublicNotice; lang: Lang }
-  /** No office posted this. These notices are the closest, if any are close. */
-  | { notice: null; close: NoticeCard[] }
+export type FindAnswer = FoundNotice | NothingFound
+
+export interface Office {
+  id: number
+  name: string
+}
+
+/**
+ * waiting:   the office has not answered yet
+ * denied:    the office did not send this message
+ * posted:    the office posted a notice about it
+ * dismissed: the office found no question in it, for example in a joke
+ */
+export type AskedState = 'waiting' | 'denied' | 'posted' | 'dismissed'
+
+/** A message that no office has posted, after somebody asked an office about it. */
+export interface AskedMessage {
+  message: string
+  office: string
+  state: AskedState
+  /** How many phones asked about this message. */
+  people: number
+  /** True when this phone is one of them. */
+  mine: boolean
+  askedAt: string
+  /** True when the office has left it waiting for more than a day. */
+  late: boolean
+  answeredAt: string | null
+  /** The notice about it, once it is posted. */
+  notice: NoticeCard | null
+}
 
 export type Role = 'student' | 'teacher' | 'writer' | 'approver' | 'admin'
 
@@ -85,6 +128,24 @@ export interface OfficeNotice {
     note: string | null
     createdAt: string
   }
+}
+
+/** A question from students, the way the office sees it. */
+export interface OfficeQuestion {
+  id: number
+  message: string
+  office: string
+  people: number
+  askedAt: string
+  late: boolean
+  /** Who sent it here from another office, such as "Kavya R, Exam Branch". */
+  passedBy: string | null
+  /** True when somebody wrote a notice about it, and nobody has approved that notice yet. */
+  drafted: boolean
+  /** null while the office has not decided. */
+  decision: 'denied' | 'dismissed' | null
+  decidedBy: string | null
+  decidedAt: string | null
 }
 
 export interface LogLine {

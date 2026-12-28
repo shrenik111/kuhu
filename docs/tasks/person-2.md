@@ -50,20 +50,69 @@ git switch -c p2-earlier-versions
 6. Add a line to `docs/ai-usage/person-2.md`.
 7. Push it.
 
+## Prompt 4: notices you checked
+
+A student checks a notice on Monday. On Wednesday the office changes it. How should the student find out? Their phone remembers which notices it has checked, and the front page says when one is different now.
+
+Get the newest code first, and make a new branch:
+
+```bash
+git switch main
+git pull
+git switch -c p2-checked-notices
+```
+
+**When you have the answer:**
+
+1. Paste the first file into `web/src/remember.ts` and the second into `web/src/pages/listen/CheckedNotices.tsx`. Replace everything that was there.
+2. Open http://localhost:5173/n/K7QX2MD5 and tap తెలుగు. Then open http://localhost:5173 and scroll down. The exam notice is under "Notices you checked".
+3. Open the exam notice again. It is in Telugu at once, because the phone remembers the language too.
+4. Sign in as Kavya R, change 18 to 20 in the exam notice and send it. Sign out, sign in as Suresh N and approve it.
+5. Open the front page. A violet strip at the top says that the notice has changed. Tap it, then go back. The strip is gone.
+6. Answer the AI's three questions.
+7. Add a line to `docs/ai-usage/person-2.md`.
+8. Push it.
+
+## Prompt 6: ask the office, the student's side
+
+When no office has posted a message, the student can ask one. The same message from many students is one question, so the office answers once and everybody sees it.
+
+Get the newest code first, and make a new branch:
+
+```bash
+git switch main
+git pull
+git switch -c p2-ask-the-office
+```
+
+**When you have the answer:**
+
+1. Paste the first file into `web/src/pages/check/AskOffice.tsx` and the second into `web/src/pages/listen/OwnQuestions.tsx`. Replace everything that was there.
+2. On the front page, paste "Tomorrow is a holiday for the whole college because of heavy rain. No classes and no labs." and check it. Under the black part you see three offices. Tap Exam Branch. Now 1 person has asked.
+3. Open http://localhost:5173 in a private window and check the same message. You can ask too, and then it says that 2 people asked.
+4. In the private window, sign in as Kavya R and press "We did not send this" under your message. Now look at the first window: it turns red by itself within 5 seconds.
+5. Open the front page. Under "You asked about" you see your message and the answer.
+6. Check this message: "The hostel mess stays closed this Sunday. Everybody has to arrange their own food." It has waited for more than a day, so the page tells you to ask in person.
+7. Answer the AI's three questions.
+8. Add a line to `docs/ai-usage/person-2.md`.
+9. Push it.
+
 ## Files to learn
 
-Know these six well enough to explain them line by line.
+Know these eight well enough to explain them line by line.
 
 | File | What it does |
 |---|---|
 | `web/src/pages/notice/LanguageSwitch.tsx` | Your language buttons |
 | `web/src/pages/notice/EarlierVersions.tsx` | Your list of what the notice said before |
-| `web/src/pages/NoticePage.tsx` | The page a student sees after a chirp. It uses both of your files |
-| `web/src/pages/notice/Verdict.tsx` | The big coloured answer at the top |
+| `web/src/remember.ts` | What a phone remembers: checked notices and the language |
+| `web/src/pages/listen/CheckedNotices.tsx` | Your list of notices that were checked on this phone |
+| `web/src/pages/check/AskOffice.tsx` | Your part for asking an office |
+| `web/src/pages/NoticePage.tsx` | The page a student sees after a chirp. It uses your first two files |
 | `web/src/pages/CheckPage.tsx` | Answers "is this message real?" |
 | `web/src/pages/check/MarkedText.tsx` | Crosses out wrong words and underlines the right ones |
 
-Know in one sentence: `ListenPage.tsx` (the front page), `hooks.tsx` (loads things from the server), `api.ts` (every question the site asks the server).
+Know in one sentence: `ListenPage.tsx` (the front page), `Verdict.tsx` (the big coloured answer at the top), `OwnQuestions.tsx` (what this phone asked about), `hooks.tsx` (loads things from the server), `api.ts` (every question the site asks the server).
 
 ## Be ready to explain
 
@@ -71,3 +120,5 @@ Know in one sentence: `ListenPage.tsx` (the front page), `hooks.tsx` (loads thin
 - Who remembers the chosen language? The page (`NoticePage.tsx`). Your buttons only tell it what was tapped.
 - Why `aria-pressed` and `lang`? So a blind student's phone says which button is chosen, and reads Telugu as Telugu.
 - Why keep the old words? So a student with an old copy can see that it was real once, and what changed.
+- Who knows which notices a student has checked? Only their phone, in the browser's own storage. Our server keeps no list.
+- Why does the page turn red by itself? It asks our server every 5 seconds if the office has answered. That code is in `CheckPage.tsx`.

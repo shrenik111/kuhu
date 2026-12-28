@@ -2,7 +2,7 @@ import assert from 'node:assert/strict'
 import { test } from 'node:test'
 import { SAMPLE_NOTICES } from '../../server/src/sample/notices.ts'
 import { withCheck } from '../src/code.ts'
-import { asOneText, checkMessage, compare, whatChanged, type Piece } from '../src/compare.ts'
+import { asOneText, checkMessage, compare, saysTheSame, whatChanged, withoutGreetings, type Piece } from '../src/compare.ts'
 import { findNotice } from '../src/find.ts'
 import { LANGS, type PublicNotice } from '../src/types.ts'
 
@@ -126,6 +126,19 @@ test('ordinary messages and made-up notices match nothing', () => {
     'పరీక్షలు రద్దు అయ్యాయి, అందరికీ చెప్పండి',
   ]
   for (const message of messages) assert.equal(findNotice(message, texts).copy, null, message)
+})
+
+test('two copies of a rumour say the same, unless one word is different', () => {
+  const rumour = 'Canteen lunch ends at 3 PM from Monday because the cook is ill. Bring your own lunch.'
+  assert.equal(withoutGreetings(`Good morning all 🙏\n*${rumour}*\nPlease share`), rumour.slice(0, -1))
+  assert.equal(withoutGreetings('Good morning all'), 'Good morning all')
+
+  assert.ok(saysTheSame(`Dear students,\n${rumour}\nForwarded`, rumour))
+  assert.ok(saysTheSame('canteen lunch ends at 3 pm from monday because the cook is ill', rumour))
+  assert.ok(!saysTheSame(rumour.replace('3 PM', '4 PM'), rumour))
+  assert.ok(!saysTheSame(rumour.replace('is ill', 'is not ill'), rumour))
+  assert.ok(!saysTheSame(`${rumour} Pay 50 rupees to the canteen manager today.`, rumour))
+  assert.ok(!saysTheSame('Bring lunch', rumour))
 })
 
 test('what the office changed is shown completely, also at the start and the end', () => {

@@ -70,6 +70,20 @@ The top of the page answers the student by its colour:
 
 When someone pastes a text, Kuhu finds the notice it was copied from. Then it marks every word that was changed, added or left out, and ignores greetings around the notice. If no office posted anything like it, Kuhu says that it can't confirm the message, and shows the closest notices if there are any.
 
+### When no office has posted it
+
+The student taps an office, and the message goes there. The office doesn't see who asked.
+
+1. **One question for everybody.** If forty students send the same message, the office sees it once, with "40 people asked".
+2. **One answer for everybody.** The office presses "We did not send this". The page turns red for everyone who checks that message, and a button sends the answer back to the group.
+3. **There is no "yes" button.** If the message is true, the office writes a notice, and a second person approves it. Otherwise one stolen account could make a fake look real.
+
+An office can also pass a question on, or close a joke. If nobody answers for a day, the question turns red for the office, and the student is told to ask in person.
+
+### When a notice changes later
+
+The phone remembers which notices it has checked. When one of them changes or is withdrawn, the front page says so at the top. Only the phone knows this list, so nobody needs an account.
+
 ## 6. Questions we asked ourselves
 
 Judges will ask these too. The longer answers are in [QUESTIONS.md](QUESTIONS.md).
@@ -118,14 +132,13 @@ Anyone can fill in a forwarded Google Form from home. Sound can't be forwarded t
 
 **"Look at these first"** lists students who came with a different phone than before, whose phone heard only one or two chirps, or whose phone listened but heard nothing. That last one could be a broken microphone, or a friend trying it from home.
 
-## 8. Next: a shared cab and a quiz
+## 8. Next: a quiz in airplane mode
 
-We build these after the notices.
+We build this last.
 
-- **Shared cab.** When a notice cancels a bus, students who are going the same way can share a cab. The cost of each kilometre is split between the people who are in the car at that point.
-- **Airplane-mode quiz.** Anyone can answer a Google Forms test with ChatGPT. In Kuhu, students download a locked quiz and go offline. The teacher's chirp unlocks it, because sound still reaches an offline phone. The questions stay open only while the phone is offline. If someone goes online, the page tells the teacher. It can't stop someone who has a second phone.
+Anyone can answer a Google Forms test with ChatGPT. In Kuhu, students download a locked quiz and go offline. The teacher's chirp unlocks it, because sound still reaches an offline phone. The questions stay open only while the phone is offline. If someone goes online, the page tells the teacher. It can't stop someone who has a second phone.
 
-What is not ready when we submit can only come later if the organisers allow new features after Round 1. Person 1 asks them.
+If it is not ready when we submit, it can only come later if the organisers allow new features after Round 1. Person 1 asks them.
 
 ## 9. What works, and what we still build
 
@@ -138,12 +151,11 @@ What is not ready when we submit can only come later if the organisers allow new
 | Read a notice in three languages | Works | Person 2 |
 | Write a notice in three languages | Works | Person 3 |
 | See what a notice said before | The server is ready, the page is missing | Person 2, prompt 3 |
-| "Notices you checked": says when one has changed | Not built | Person 2, prompt 4 |
+| "Notices you checked": says when one has changed | The server and the pages are ready, two small parts are missing | Person 2, prompt 4 |
 | Put a withdrawn notice back (the admin) | Works | Person 1 |
 | Withdraw a notice or send it back, and check every word before approving | The server and the page are ready, two small parts are missing | Person 3, prompt 5 |
-| "Ask the office" about a message nobody can confirm | Not built | Person 1 on the server, then Person 2, prompt 6 |
+| "Ask the office" about a message nobody can confirm | The server and the pages are ready. The student's part and the office's part are missing | Person 3, prompt 8, and Person 2, prompt 6 |
 | QR code on the play page | Not built | Person 4, prompt 7 |
-| Shared cab | Not built | Person 1 |
 | Airplane-mode quiz | Not built | Person 1 |
 | Demo video | Not recorded. Without it we are not judged | Everyone |
 
@@ -166,7 +178,7 @@ This is what happens when a phone hears a chirp:
 4. `notices.ts` reads the notice from the database. The tables are in `server/src/schema.sql`.
 5. `web/src/pages/NoticePage.tsx` shows the answer.
 
-Everything else in Kuhu works the same way: a page asks, the server decides, and the page shows the answer. For attendance, the teacher's page is `web/src/pages/RoundPage.tsx`, the student's page is `HerePage.tsx`, and `server/src/attendance.ts` decides who counts.
+Everything else in Kuhu works the same way: a page asks, the server decides, and the page shows the answer. For attendance, the teacher's page is `web/src/pages/RoundPage.tsx`, the student's page is `HerePage.tsx`, and `server/src/attendance.ts` decides who counts. Questions to an office are in `server/src/questions.ts`.
 
 | We use | For |
 |---|---|
@@ -194,7 +206,7 @@ Everything else in Kuhu works the same way: a page asks, the server decides, and
 
 ### Which files you have to know
 
-Nobody has to know all of them. Each person learns six files well enough to explain them. Your list, with questions a judge may ask, is on your task sheet: [person 1](tasks/person-1.md), [person 2](tasks/person-2.md), [person 3](tasks/person-3.md), [person 4](tasks/person-4.md). When you build something new, its file joins your list.
+Nobody has to know all of them. Each person learns about eight files well enough to explain them. Your list, with questions a judge may ask, is on your task sheet: [person 1](tasks/person-1.md), [person 2](tasks/person-2.md), [person 3](tasks/person-3.md), [person 4](tasks/person-4.md). When you build something new, its file joins your list.
 
 Before the final, each of us explains our files to the others, because the judges may ask any of us.
 
@@ -237,7 +249,8 @@ Round 1 is scored on the technical side (30 points), the problem and workflow (2
 | Normal chirps while people talk twice as loud as the chirp, simulated | Between 36% and 100% heard, depending on how we imitate the voices. Only a real class can tell |
 | Attendance in a browser, 12 students, simulated sound | All 12 counted. Not counted: a second student on the same phone, a recording, and a phone that heard nothing |
 | 600 phones in 10 classes at the same moment, on a laptop | All counted. The slowest answer took 21 milliseconds |
-| Automatic tests of our code | 76 of 76 pass |
+| 40 phones ask an office about the same message at the same moment | One question, with "40 people asked" |
+| Automatic tests of our code | 90 of 90 pass |
 
 **Not tested yet:** attendance with real phones, phone to phone, two metres apart, a real noisy room, a real WhatsApp voice note, the high chirp on a real phone, and iPhones. If a judge asks, say so. We only claim what we have tried.
 

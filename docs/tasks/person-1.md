@@ -17,8 +17,8 @@ This gives everyone an https link, which phones need before they allow the micro
 - **Send the prompts, one at a time.** The order is in [the plan](../PLAN.md).
 - **Merge the others' pull requests.** Wait for the green tick, read the change, then press "Merge pull request" with "Create a merge commit". That keeps each person's name on their work.
 - **Who was in the room.** It is built, and its rules are in [part 7 of the guide](../TEAM_GUIDE.md). Try it with real phones, then with a friend on a video call. If too many chirps get through a call, try this: a call adds a delay, so flag phones that report each chirp later than the rest of the class. The database already keeps the time of every report.
-- **Questions to the office,** on the server, so that Person 2 can build the button.
-- **The shared cab and the airplane-mode quiz,** after the questions to the office.
+- **Ask the office.** The server and the pages around it are built. Person 3 adds what the office sees, and Person 2 adds what the student sees.
+- **The airplane-mode quiz,** last.
 - **Tuesday, 1 PM: stop new features.** Check the README, then record the video together.
 
 The free server falls asleep after 15 minutes without visitors, and then needs about a minute to wake up. Judges may open the link at any time, so our server visits its own address every 10 minutes and stays awake (see `server/src/index.ts`). Render deletes free databases 30 days after they are made. That is in late January, after the final.
@@ -40,5 +40,6 @@ Read these files in this order. They are short.
 | `server/src/schema.sql` | What if your code has a bug? | The tables themselves refuse self-approval and two waiting versions |
 | `server/src/notices.ts` | Two people approve at once? | One database step, "approve only if it is still waiting". The second one gets a clear message |
 | `server/src/attendance.ts` | What stops a friend at home? | A code works for 6 seconds, and a phone needs three different ones out of six in a row. One phone counts for one student |
+| `server/src/questions.ts` | Why can one person say no, but nobody can say yes? | A wrong "no" can be taken back. A "yes" from one stolen account would make a fake look real, so a "yes" has to be a notice, and that needs two people |
 | `shared/src/compare.ts` | How do you know a message was changed? | We line up its words with the notice, the way biologists line up DNA. Greetings around it are ignored, and every other difference is marked |
 | `shared/src/seal.ts` | What is the seal for? | It is the chirp made visible: 30 tones, 30 lines. The proof is the server's answer, not the picture |

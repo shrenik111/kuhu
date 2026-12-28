@@ -1,5 +1,5 @@
 // The addresses the website can call. Each one checks who is asking, then hands
-// over to notices.ts, attendance.ts or people.ts. docs/CONTRACT.md describes them all.
+// over to notices.ts, questions.ts, attendance.ts or people.ts. docs/CONTRACT.md describes them all.
 
 import { randomBytes } from 'node:crypto'
 import { existsSync } from 'node:fs'
@@ -15,9 +15,10 @@ import { makeLimit } from './limit.ts'
 import * as notices from './notices.ts'
 import { hashToken, signIn, signOut, whoIs, type Person } from './people.ts'
 import { Problem } from './problem.ts'
+import * as questions from './questions.ts'
 
 const COOKIE = 'kuhu_session'
-/** Tells phones apart in attendance. It holds a random number and nothing about the person. */
+/** Tells phones apart, for attendance and for questions. It holds a random number and nothing about the person. */
 const PHONE_COOKIE = 'kuhu_phone'
 const live = process.env.NODE_ENV === 'production'
 /** Longer than any notice, and short enough to compare quickly. */
@@ -47,16 +48,17 @@ export function makeApp(db: Db) {
     res.json({ ok: true })
   })
 
-  app.get('/api/notices', async (_req, res) => {
-    res.json(await notices.latestNotices(db))
+  app.get('/api/notices', async (req, res) => {
+    // A phone remembers which notices it has checked. It sends their codes to find out if one has changed.
+    const { codes } = req.query
+    if (typeof codes !== 'string') return res.json(await notices.latestNotices(db))
+    const wanted = codes.split(',').slice(0, 20).flatMap((each) => readCode(each) ?? [])
+    res.json(await notices.noticeCards(db, wanted))
   })
 
   app.post('/api/notices/find', async (req, res) => {
-    const message = String(req.body?.message ?? '').trim()
-    if (message.length < 3) throw new Problem(400, 'Paste the message first.', 'message')
-    if (message.length > MESSAGE_MAX) throw new Problem(400, 'That message is too long. Paste only the part about the notice.', 'message')
     // We look at the message and forget it. It is not saved, and it is not in our logs.
-    res.json(await notices.findByMessage(db, message))
+    res.json(await questions.checkPasted(db, messageIn(req), phoneOf(req) ?? ''))
   })
 
   app.get('/api/notices/:code', async (req, res) => {
@@ -65,6 +67,26 @@ export function makeApp(db: Db) {
     const notice = await notices.publicNotice(db, code)
     if (!notice) throw new Problem(404, 'No office here has posted a notice with this code.')
     res.json(notice)
+  })
+
+  // ---------- Asking an office about a message ----------
+
+  app.get('/api/offices', async (_req, res) => {
+    res.json(await questions.offices(db))
+  })
+
+  app.get('/api/questions', async (req, res) => {
+    const phone = phoneOf(req)
+    res.json(phone ? await questions.questionsOfPhone(db, phone) : [])
+  })
+
+  // A whole campus can share one address, so this counts only new questions, not people who join one.
+  const tooManyQuestions = makeLimit(30, 60, 'A lot of new questions come from your network. Please try again in an hour.')
+
+  app.post('/api/questions', async (req, res) => {
+    const office = Number.isInteger(req.body?.office) ? req.body.office : 0
+    const onNew = () => tooManyQuestions.count(addressOf(req) ?? '')
+    res.status(201).json(await questions.askOffice(db, messageIn(req), office, phoneOf(req) ?? newPhone(res), onNew))
   })
 
   // ---------- Signing in ----------
@@ -109,6 +131,7 @@ export function makeApp(db: Db) {
     const requestId = String(req.body?.requestId ?? '')
     if (!/^[0-9a-f]{8}(-[0-9a-f]{4}){3}-[0-9a-f]{12}$/i.test(requestId)) throw new Problem(400, 'Please reload the page and try again.')
     const code = await notices.writeNotice(db, person, requestId, checkTexts(req.body?.text))
+    if (Number.isInteger(req.body?.question)) await questions.linkNotice(db, person, req.body.question, code)
     res.status(201).json({ code })
   })
 
@@ -148,6 +171,38 @@ export function makeApp(db: Db) {
   app.get('/api/office/notices/:code/log', async (req, res) => {
     const person = await need(req, 'writer', 'approver', 'admin')
     res.json(await notices.noticeLog(db, person, codeIn(req)))
+  })
+
+  // ---------- Questions from students ----------
+
+  app.get('/api/office/questions', async (req, res) => {
+    const person = await need(req, 'writer', 'approver', 'admin')
+    res.json(await questions.officeQuestions(db, person))
+  })
+
+  app.post('/api/office/questions/:id/deny', async (req, res) => {
+    const person = await need(req, 'writer', 'approver', 'admin')
+    await questions.decide(db, person, idIn(req), 'denied')
+    res.json({ ok: true })
+  })
+
+  app.post('/api/office/questions/:id/dismiss', async (req, res) => {
+    const person = await need(req, 'writer', 'approver', 'admin')
+    await questions.decide(db, person, idIn(req), 'dismissed')
+    res.json({ ok: true })
+  })
+
+  app.post('/api/office/questions/:id/pass', async (req, res) => {
+    const person = await need(req, 'writer', 'approver', 'admin')
+    if (!Number.isInteger(req.body?.office)) throw new Problem(400, 'Pick the office that should answer.', 'office')
+    await questions.passToOffice(db, person, idIn(req), req.body.office)
+    res.json({ ok: true })
+  })
+
+  app.post('/api/office/questions/:id/reopen', async (req, res) => {
+    const person = await need(req, 'writer', 'approver', 'admin')
+    await questions.reopen(db, person, idIn(req))
+    res.json({ ok: true })
   })
 
   // ---------- Attendance: the teacher ----------
@@ -216,12 +271,7 @@ export function makeApp(db: Db) {
     tooManyChirps.count(String(student.id))
     const code = readRoomCode(String(req.body?.code ?? ''))
     if (!code) throw new Problem(400, 'That is not a chirp from a class.')
-    let phone = readCookie(req, PHONE_COOKIE)
-    if (!phone || !/^[0-9a-f]{32}$/.test(phone)) {
-      phone = randomBytes(16).toString('hex')
-      res.cookie(PHONE_COOKIE, phone, { ...cookieOptions, maxAge: 365 * 24 * 3600_000 })
-    }
-    res.json(await attendance.heardChirp(db, student, hashToken(phone), code))
+    res.json(await attendance.heardChirp(db, student, phoneOf(req) ?? newPhone(res), code))
   })
 
   app.use('/api', () => {
@@ -253,6 +303,25 @@ export function makeApp(db: Db) {
     if (!roles.includes(person.role)) throw new Problem(403, 'Your account is not allowed to do this.')
     return person
   }
+}
+
+function messageIn(req: Request): string {
+  const message = String(req.body?.message ?? '').trim()
+  if (message.length < 3) throw new Problem(400, 'Paste the message first.', 'message')
+  if (message.length > MESSAGE_MAX) throw new Problem(400, 'That message is too long. Paste only the part about the notice.', 'message')
+  return message
+}
+
+/** Each phone keeps a random number, so that we can count phones without knowing people. We store it only scrambled. */
+function phoneOf(req: Request): string | undefined {
+  const phone = readCookie(req, PHONE_COOKIE)
+  return phone && /^[0-9a-f]{32}$/.test(phone) ? hashToken(phone) : undefined
+}
+
+function newPhone(res: Response): string {
+  const phone = randomBytes(16).toString('hex')
+  res.cookie(PHONE_COOKIE, phone, { ...cookieOptions, maxAge: 365 * 24 * 3600_000 })
+  return hashToken(phone)
 }
 
 function codeIn(req: Request): string {

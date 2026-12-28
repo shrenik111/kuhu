@@ -38,8 +38,7 @@ Read [the questions judges may ask](QUESTIONS.md) before the video and before th
 3. **Three languages**: English, Hindi and Telugu.
 4. **Changes reach people**: the front page says when a notice you checked has changed. When nobody posted a message, students can ask the office.
 5. **Who was in the room**: attendance by live sound. It works on a computer, and still has to be tried with real phones.
-6. **Shared cab**: when a bus is cancelled, students who go the same way share a cab.
-7. **Airplane-mode quiz**: questions that a chirp unlocks, and that stay open only while the phone is offline.
+6. **Airplane-mode quiz**: questions that a chirp unlocks, and that stay open only while the phone is offline.
 
 ## Who pushes when
 
@@ -54,12 +53,12 @@ Pushes rotate, so it is never the same person. If your piece is not finished, pu
 | 11:30 PM | Person 2 | Prompt 3: what a notice said before |
 | 11:45 PM | Person 4 | Sound tests on two real phones, then attendance with every phone you can find |
 | 12:15 AM | Person 3 | Prompt 5: withdraw, send back and put back. Also show the head all three languages before approving |
-| 12:30 AM | Person 1 | "Ask the office": the server and the office's page |
+| 12:30 AM | Person 1 | "Ask the office" and "Notices you checked": the server, and the pages around them |
 | 12:45 AM | Person 2 | Prompt 4: "Notices you checked" |
 | 1:15 AM | Person 4 | Prompt 7: QR code on the play page |
-| 1:30 AM | Person 1 | Shared cab |
+| 1:30 AM | Person 3 | Prompt 8: "Ask the office", the office's side |
 | 2:00 AM | Person 2 | Prompt 6: "Ask the office", the student's side |
-| 2:15 AM | Person 3 | Try to break the live site. Send Person 1 what went wrong |
+| 2:15 AM | Persons 3 and 4 | Try to break the live site. Send Person 1 what went wrong |
 | 2:30 AM | Person 1 | Airplane-mode quiz |
 | 3:00 AM | Everyone | Everything is merged. Try it once on the live site, then sleep |
 
