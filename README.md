@@ -78,6 +78,25 @@ Anyone can answer a Google Forms quiz with ChatGPT. In Kuhu, the questions are o
 
 This stops the easy way to cheat, not every way. A second phone in a pocket still works, so the teacher keeps an eye on the room, as in every test.
 
+### Architecture
+
+```mermaid
+flowchart LR
+  laptop["Laptop of an office or a teacher"]
+  phone["Phone of a student"]
+  server["Our server: Node.js and Express"]
+  db[("Postgres")]
+  laptop -->|"chirp: sound only"| phone
+  laptop <-->|HTTPS| server
+  phone <-->|HTTPS| server
+  server <-->|SQL| db
+```
+
+- **The chirp carries only a code.** The phone turns the sound into the code by itself and asks our server for the notice. So a copied chirp can only lead back to the real notice.
+- **The server makes the decisions:** who may approve a notice, which phones count, and whether answers came too late. The website shows the result.
+- **The database guards the rules too.** It refuses a notice that its own writer approved, and a second student on the same phone. So two people who press at the same moment can't break a rule.
+- **Every rule is written once.** The codes, the message check and the rules of attendance and quizzes are in `shared/`, and both the website and the server use them.
+
 More detail: [how it works](docs/HOW_IT_WORKS.md), [questions and honest limits](docs/QUESTIONS.md), [the API](docs/CONTRACT.md), [sound test results](docs/SOUND_TEST.md).
 
 ## Run it on your computer
