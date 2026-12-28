@@ -115,6 +115,7 @@ Each person also keeps a list of what they used AI for: [person 1](docs/ai-usage
 - [ggwave](https://github.com/ggerganov/ggwave) by Georgi Gerganov (MIT)
 - [Anek](https://github.com/EkType/Anek) typeface by Ek Type, through Fontsource (SIL Open Font License 1.1)
 - React, React Router, Vite and its plugins, Tailwind CSS, Express, node-postgres and concurrently (MIT)
+- [uqr](https://github.com/unjs/uqr) by Anthony Fu, for the QR codes. It uses the QR code generator of Project Nayuki (MIT)
 - PGlite and TypeScript (Apache 2.0)
 
 Koelwood College, its people and its notices are made up.

@@ -7,6 +7,7 @@ import { useSession } from '../hooks.tsx'
 import { wakeSpeaker } from '../sound/play.ts'
 import { Button, ButtonLink } from '../ui/Button.tsx'
 import { PlayIcon, SaveIcon, StopIcon } from '../ui/Icons.tsx'
+import { QrCode } from '../ui/QrCode.tsx'
 import { RoundDial } from '../ui/RoundDial.tsx'
 import { Screen } from '../ui/Screen.tsx'
 import { when } from '../words.ts'
@@ -96,8 +97,13 @@ export function RoundPage() {
               {chirps.playing ? (
                 <>
                   <h1 className="poster mt-1 text-[clamp(2.7rem,11vw,4.6rem)]">Open Kuhu and tap Listen</h1>
-                  <p className="mt-2 text-[clamp(1.25rem,5vw,1.9rem)] leading-tight font-bold break-words text-ink">{location.host}</p>
-                  <p className="mt-2 text-[1.15rem] leading-snug">Hold your phone up. It has to hear {NEEDED} chirps.</p>
+                  <div className="mt-3 flex items-center gap-4 sm:gap-6">
+                    <QrCode path="/here" className="size-32 lg:size-44" />
+                    <div className="min-w-0">
+                      <p className="text-[clamp(1.05rem,4.2vw,1.9rem)] leading-tight font-bold wrap-anywhere text-ink">{location.host}</p>
+                      <p className="mt-2 text-[1.15rem] leading-snug">Hold your phone up. It has to hear {NEEDED} chirps.</p>
+                    </div>
+                  </div>
                 </>
               ) : (
                 <h1 className="poster mt-1 text-[clamp(2.7rem,11vw,4.6rem)]">

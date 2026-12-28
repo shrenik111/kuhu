@@ -6,6 +6,7 @@ import { useHere, useLoad } from '../hooks.tsx'
 import { play, shareSound, type Playing } from '../sound/play.ts'
 import { Button, ButtonLink } from '../ui/Button.tsx'
 import { PlayIcon, ShareIcon, StopIcon } from '../ui/Icons.tsx'
+import { QrCode } from '../ui/QrCode.tsx'
 import { Screen } from '../ui/Screen.tsx'
 import { SealDial } from '../ui/SealDial.tsx'
 import { Verdict } from './notice/Verdict.tsx'
@@ -58,7 +59,7 @@ export function PlayPage() {
   return (
     <Screen title="Play a chirp">
       <div className="mx-auto grid w-full max-w-[1240px] flex-1 content-start lg:grid-cols-[minmax(0,1fr)_minmax(0,1.15fr)] lg:content-center lg:gap-x-6">
-        <div className="relative -mx-[9vw] sm:mx-auto sm:w-[520px] lg:order-2 lg:w-full">
+        <div className="relative -mx-[9vw] sm:mx-auto sm:w-[520px] lg:order-2 lg:w-full lg:self-center">
           {notice && <SealDial tones={notice.tones} levels={playing?.levels} className="w-full" />}
           <button
             type="button"
@@ -86,6 +87,12 @@ export function PlayPage() {
               {trouble}
             </p>
           )}
+          <div className="mt-7 flex items-center gap-4">
+            <QrCode path="/" className="size-28 lg:size-36" />
+            <p className="max-w-[24ch] leading-snug">
+              <strong className="font-semibold">Kuhu is not open yet?</strong> Scan this with the camera, then tap Listen.
+            </p>
+          </div>
         </div>
       </div>
     </Screen>
