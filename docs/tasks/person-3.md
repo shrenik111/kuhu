@@ -28,15 +28,42 @@ Person 1 sends you the prompt. Paste it into ChatGPT or Claude.
 7. Add a line to `docs/ai-usage/person-3.md`.
 8. Push it. Follow "How to push" in [the plan](../PLAN.md), with the branch name `p3-notice-form`.
 
+## Prompt 5: withdraw, send back, and check every word
+
+The head of an office approves notices. Before that, they should see every word in all three languages, and what is different from the notice that students see now. They can also send a notice back to the clerk, or withdraw one that is already live. Both need a reason, because someone will ask why.
+
+Get the newest code first, and make a new branch:
+
+```bash
+git switch main
+git pull
+git switch -c p3-decisions
+```
+
+**When you have the answer:**
+
+1. Paste the first file into `web/src/pages/office/AskReason.tsx` and the second into `web/src/pages/office/WordsToCheck.tsx`. Replace everything that was there.
+2. Open http://localhost:5173/sign-in and tap Kavya R. Find the exam notice under "Live" and press "Change the words". Change 18 to 25 in the English title, but not in the Hindi and Telugu ones. Send it.
+3. Sign out and tap Suresh N. In the exam notice, 18 is crossed out and 25 is underlined. Hindi and Telugu say "not changed" in red.
+4. Press "Send back", then press the red button without typing. You should see "Say what needs to change." Type a reason and send it.
+5. Sign in as Kavya R again. Your reason is there.
+6. Sign in as Nandini K and withdraw the hot water notice. Open http://localhost:5173/n/H8TK4WA2. The page is red and shows your reason.
+7. Sign in as Leela B, the admin, and press "Put it back".
+8. Answer the AI's three questions.
+9. Add a line to `docs/ai-usage/person-3.md`.
+10. Push it.
+
 ## Files to learn
 
-Know these six well enough to explain them line by line.
+Know these eight well enough to explain them line by line.
 
 | File | What it does |
 |---|---|
 | `web/src/pages/office/NoticeForm.tsx` | Your form for writing a notice |
 | `web/src/pages/WritePage.tsx` | The page around your form. It sends the notice to the server |
-| `web/src/pages/OfficePage.tsx` | The office's list of notices, with Approve |
+| `web/src/pages/office/AskReason.tsx` | Your button that asks for a reason |
+| `web/src/pages/office/WordsToCheck.tsx` | Your view of every word, with the changes marked |
+| `web/src/pages/OfficePage.tsx` | The office's list of notices. It uses both |
 | `web/src/pages/SignInPage.tsx` | Signing in |
 | `server/src/people.ts` | Checks passwords and remembers who is signed in |
 | `server/src/check-text.ts` | Refuses notices that are empty or too long |

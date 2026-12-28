@@ -37,42 +37,44 @@ Read [the questions judges may ask](QUESTIONS.md) before the video and before th
 2. **Message check**: paste a text, see what was changed. It works.
 3. **Three languages**: English, Hindi and Telugu.
 4. **Changes reach people**: the front page says when a notice you checked has changed. When nobody posted a message, students can ask the office.
-5. **Who was in the room**: only the live microphone counts. No files, no typing, no pasting. The code changes every few seconds, so a recording is too old by the time a friend gets it.
-6. **Shared cab**: when a bus is cancelled. This is for the final, because parts 3 to 5 were not ready by 4 PM on Monday.
-7. **Airplane-mode quiz**: for the final. Ask the organisers if we may add features after Round 1.
+5. **Who was in the room**: attendance by live sound. It works on a computer, and still has to be tried with real phones.
+6. **Shared cab**: when a bus is cancelled, students who go the same way share a cab.
+7. **Airplane-mode quiz**: questions that a chirp unlocks, and that stay open only while the phone is offline.
 
 ## Who pushes when
 
 Pushes rotate, so it is never the same person. If your piece is not finished, push the part that works. Person 1 sends the prompts one at a time, in this order.
 
-**Monday 28 December, tonight**
+**Monday 28 December, tonight. Everything is in by 3 AM.**
 
 | Aim for | Who | What |
 |---|---|---|
-| Now | Persons 2, 3 and 4 | Read [the team guide](TEAM_GUIDE.md), then [set up your laptop](tasks/setup.md) |
-| 8:30 PM | Person 1 | Put the site online, and the live link in the README |
-| 9:30 PM | Person 2 | Prompt 1: language buttons |
-| 10:00 PM | Person 4 | Sound tests on two real phones |
-| 10:30 PM | Person 3 | Prompt 2: notice form in three languages |
-| 11:30 PM | Person 2 | Prompt 3: what the notice said before |
-| 12:30 AM | Person 1 | The server part of attendance and of "Ask the office" |
+| 10:45 PM | Persons 2 and 3 | Prompts 1 and 2: language buttons, and the notice form in three languages |
+| 11:00 PM | Person 1 | Attendance, on the server and on the screen |
+| 11:30 PM | Person 2 | Prompt 3: what a notice said before |
+| 11:45 PM | Person 4 | Sound tests on two real phones, then attendance with every phone you can find |
+| 12:15 AM | Person 3 | Prompt 5: withdraw, send back and put back. Also show the head all three languages before approving |
+| 12:30 AM | Person 1 | "Ask the office": the server and the office's page |
+| 12:45 AM | Person 2 | Prompt 4: "Notices you checked" |
+| 1:15 AM | Person 4 | Prompt 7: QR code on the play page |
+| 1:30 AM | Person 1 | Shared cab |
+| 2:00 AM | Person 2 | Prompt 6: "Ask the office", the student's side |
+| 2:15 AM | Person 3 | Try to break the live site. Send Person 1 what went wrong |
+| 2:30 AM | Person 1 | Airplane-mode quiz |
+| 3:00 AM | Everyone | Everything is merged. Try it once on the live site, then sleep |
 
 **Tuesday 29 December**
 
 | Aim for | Who | What |
 |---|---|---|
-| 10:00 AM | Person 4 | Hindi and Telugu checked by people who read them |
-| 11:00 AM | Person 2 | Prompt 4: "Notices you checked" |
-| 12:00 PM | Person 3 | Prompt 5: withdraw, send back and put back. Also show the head all three languages before approving |
-| 1:00 PM | Person 1 | Attendance on the screen |
-| 2:00 PM | Person 2 | Prompt 6: "Ask the office" |
-| 2:30 PM | Person 4 | Prompt 7: QR code on the play page |
-| 3:00 PM | Everyone | No new features. Only fixes, tests and the README |
-| 4:00 PM | Everyone, led by Person 4 | Record the video, 3 to 5 minutes |
+| 11:00 AM | Person 4 | Hindi and Telugu checked by people who read them |
+| 12:00 PM | Everyone | Try to break Kuhu again, on real phones. Fix what we find |
+| 1:00 PM | Everyone | No new features from here on. Only fixes, tests and the README |
+| 2:00 PM | Everyone, led by Person 4 | Record the video, 3 to 5 minutes |
 | 6:00 PM | Person 1 | Make the repository public and submit |
 | 10:00 PM | | Round 1 closes |
 
-If we run late, leave out prompts from the end of the list, never the live link or the video.
+If the night gets too short, the last pieces move to Tuesday before 1 PM. Nothing is dropped, but the live link and the video come first.
 
 ## How to push
 

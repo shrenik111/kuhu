@@ -1,4 +1,5 @@
 import { createContext, useCallback, useContext, useEffect, useRef, useState, type ReactNode } from 'react'
+import { useLocation, useNavigationType } from 'react-router'
 import type { Me } from '../../shared/src/types.ts'
 import { api, ApiProblem } from './api.ts'
 
@@ -23,6 +24,16 @@ export function useLoad<T>(load: () => Promise<T>, key: string) {
   return { data: fresh.data, problem: fresh.problem, reload: useCallback(() => setRound((n) => n + 1), []) }
 }
 
+/** Opens every new page at its top. Going back keeps the place where you were. */
+export function StartAtTop() {
+  const { pathname } = useLocation()
+  const how = useNavigationType()
+  useEffect(() => {
+    if (how !== 'POP') scrollTo(0, 0)
+  }, [pathname])
+  return null
+}
+
 /** True while this page is open. Check it after waiting for something slow, such as the microphone. */
 export function useHere() {
   const here = useRef(true)
@@ -38,7 +49,7 @@ export function useHere() {
 interface Session {
   /** undefined while we are still asking, null when nobody is signed in. */
   me: Me | null | undefined
-  signIn(login: string, password: string): Promise<void>
+  signIn(login: string, password: string): Promise<Me>
   signOut(): Promise<void>
 }
 
@@ -52,7 +63,11 @@ export function SessionProvider({ children }: { children: ReactNode }) {
 
   const session: Session = {
     me,
-    signIn: async (login, password) => setMe(await api.signIn(login, password)),
+    signIn: async (login, password) => {
+      const person = await api.signIn(login, password)
+      setMe(person)
+      return person
+    },
     signOut: async () => {
       await api.signOut()
       setMe(null)
@@ -63,4 +78,11 @@ export function SessionProvider({ children }: { children: ReactNode }) {
 
 export function useSession(): Session {
   return useContext(SessionContext)!
+}
+
+/** The page where somebody's work is, and what we call it at the top of the screen. */
+export function homeOf(me: Me): { to: string; name: string } {
+  if (me.role === 'student') return { to: '/here', name: 'Attendance' }
+  if (me.role === 'teacher') return { to: '/classes', name: 'Your classes' }
+  return { to: '/office', name: me.office ?? 'All offices' }
 }

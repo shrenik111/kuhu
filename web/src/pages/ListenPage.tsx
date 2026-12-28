@@ -1,20 +1,18 @@
 import { useEffect, useRef, useState, type FormEvent } from 'react'
 import { useNavigate } from 'react-router'
+import { isRoomCode } from '../../../shared/src/attendance.ts'
 import { loadLibrary } from '../../../shared/src/chirp.ts'
 import { codesIn, readCode, showCode } from '../../../shared/src/code.ts'
 import { api, ApiProblem } from '../api.ts'
 import { useHere, useLoad } from '../hooks.tsx'
 import type { Levels } from '../sound/levels.ts'
-import { hearFile, listen, NoMicrophone, type Listening } from '../sound/listen.ts'
+import { hearFile, listen, NoMicrophone, passOn, type Listening } from '../sound/listen.ts'
 import { Button } from '../ui/Button.tsx'
 import { Field } from '../ui/Field.tsx'
 import { EarIcon, FileIcon, StopIcon } from '../ui/Icons.tsx'
 import { NoticeList } from '../ui/NoticeList.tsx'
 import { Screen, Sheet } from '../ui/Screen.tsx'
-import { SealDial } from '../ui/SealDial.tsx'
-
-/** The tones of the word "kuhukuhu". This is the resting seal on the front page. */
-const OWN_TONES = '808101b6578657b657865721923b88'
+import { OWN_TONES, SealDial } from '../ui/SealDial.tsx'
 
 type Status =
   | { step: 'ready' }
@@ -73,6 +71,12 @@ export function ListenPage() {
     try {
       const started = await listen((code) => {
         if (!listening.current) return
+        if (isRoomCode(code)) {
+          // Not a notice: a teacher is taking attendance. That page goes on with our microphone.
+          passOn(listening.current)
+          listening.current = null
+          return navigate('/here', { state: { code } })
+        }
         stop()
         navigator.vibrate?.(40)
         void check(code)
@@ -109,8 +113,9 @@ export function ListenPage() {
     setStatus({ step: 'reading' })
     try {
       const code = await hearFile(file)
-      if (code) await check(code)
-      else setStatus({ step: 'problem', message: 'There is no chirp in that file. Check that you picked the right voice note.' })
+      if (!code) setStatus({ step: 'problem', message: 'There is no chirp in that file. Check that you picked the right voice note.' })
+      else if (isRoomCode(code)) setStatus({ step: 'problem', message: 'That chirp is from a class. Attendance never counts from a file, only live in the room.' })
+      else await check(code)
     } catch {
       setStatus({ step: 'problem', message: 'We could not open that file. Play it out loud from another phone instead.' })
     }

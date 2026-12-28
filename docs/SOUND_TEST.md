@@ -24,3 +24,16 @@ Can someone pass a chirp on to a friend who is not there? We played the ten chir
 | 27 Dec, 1 to 2 AM | Google Meet | normal | 0/10 |
 
 Calls block nearly every normal chirp, but not all of them. So for attendance, hearing one chirp is not enough proof. The high chirp still needs the same test.
+
+## Attendance, with real phones
+
+Sign in on a laptop as Meera V and press "Take attendance". On every phone, open Kuhu, tap Listen and pick a different student. Write down how long it took until the last phone was counted. To see which chirp was playing, open "Some phones hear nothing?" on the laptop.
+
+| Date and time | Laptop or speaker | Phones | Room, and how far away | Chirp | Counted | Seconds until the last one |
+|---|---|---|---|---|---|---|
+| | | | quiet, 1 m | high | of | |
+| | | | quiet, 1 m | normal | of | |
+| | | | people talking, 3 m | automatic | of | |
+| | | | a friend on a WhatsApp call | automatic | of | |
+
+The friend on the call should not be counted. If they are, tell Person 1 at once.

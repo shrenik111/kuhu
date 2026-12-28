@@ -74,9 +74,10 @@ const SKIP = -1
 /**
  * Lines up two lists of words (the Smith-Waterman method). Every matching word
  * scores 2 and every skipped word costs 1, so the best score marks the copied part.
+ * When skipping is free, it lines up as many words as possible, from start to end.
  * Returns the pairs of matching places, in order.
  */
-function lineUp(message: Word[], notice: Word[]): [message: number, notice: number][] {
+function lineUp(message: Word[], notice: Word[], skip = SKIP): [message: number, notice: number][] {
   const width = notice.length + 1
   const score = new Int32Array((message.length + 1) * width)
   let best = 0
@@ -85,7 +86,7 @@ function lineUp(message: Word[], notice: Word[]): [message: number, notice: numb
     for (let n = 1; n <= notice.length; n++) {
       const at = m * width + n
       const same = message[m - 1].key === notice[n - 1].key ? score[at - width - 1] + MATCH : 0
-      score[at] = Math.max(0, same, score[at - width] + SKIP, score[at - 1] + SKIP)
+      score[at] = Math.max(0, same, score[at - width] + skip, score[at - 1] + skip)
       if (score[at] > 0 && score[at] >= best) {
         best = score[at]
         bestAt = at
@@ -100,7 +101,7 @@ function lineUp(message: Word[], notice: Word[]): [message: number, notice: numb
     if (message[m - 1].key === notice[n - 1].key && score[at] === score[at - width - 1] + MATCH) {
       pairs.push([m - 1, n - 1])
       at -= width + 1
-    } else if (score[at] === score[at - width] + SKIP) at -= width
+    } else if (score[at] === score[at - width] + skip) at -= width
     else at -= 1
   }
   return pairs.reverse()
@@ -149,14 +150,8 @@ export function compare(message: string, notice: string): Comparison {
 
   const pieces: Piece[] = []
   const added: string[] = []
-  const add = (kind: Piece['kind'], text: string) => {
-    const last = pieces.at(-1)
-    if (last?.kind === kind) last.text += text
-    else if (text) pieces.push({ kind, text })
-  }
-  /** Words of the notice, with the spaces and commas that follow them. */
-  const realText = (from: number, to: number) =>
-    notice.slice(from === 0 ? 0 : (real[from]?.start ?? notice.length), real[to]?.start ?? notice.length)
+  const add = (kind: Piece['kind'], text: string) => addTo(pieces, kind, text)
+  const realText = (from: number, to: number) => cut(notice, real, from, to)
   const startsSentence = (n: number) => n >= real.length || /(^|[\n.!?।])\s*$/.test(notice.slice(0, real[n].start))
 
   // Before the copied part. Leaving out whole sentences is fine, but leaving out half
@@ -199,7 +194,45 @@ export function compare(message: string, notice: string): Comparison {
   return { pieces, changed: pieces.some((piece) => piece.kind !== 'same'), added, partial, brief: false, shared }
 }
 
+/** Joins a piece to the one before it when both are of the same kind. */
+function addTo(pieces: Piece[], kind: Piece['kind'], text: string) {
+  const last = pieces.at(-1)
+  if (last?.kind === kind) last.text += text
+  else if (text) pieces.push({ kind, text })
+}
+
+/** Some words of a text, with the spaces and commas that follow them. */
+function cut(text: string, words: Word[], from: number, to: number): string {
+  return text.slice(from === 0 ? 0 : (words[from]?.start ?? text.length), words[to]?.start ?? text.length)
+}
+
 export const asOneText = ({ title, body }: NoticeText) => `${title}\n${body}`
+
+/**
+ * What an office changed: the words it took out are "wrong", the words it put in are "right".
+ * Both texts come from the office, so unlike compare, this never leaves anything out.
+ */
+export function whatChanged(before: NoticeText, after: NoticeText): Piece[] {
+  const [old, now] = [asOneText(before), asOneText(after)]
+  const [oldWords, nowWords] = [wordsOf(old), wordsOf(now)]
+  const pieces: Piece[] = []
+  let o = 0
+  let n = 0
+  // The last "pair" is the end of both texts, so that changes after the last shared word are not lost.
+  for (const [nextOld, nextNow] of [...lineUp(oldWords, nowWords, 0), [oldWords.length, nowWords.length]]) {
+    if (nextOld > o) {
+      const start = oldWords[o].start
+      // The old words had a space in front of them, even where the new text has none.
+      const gap = /\S$/.test(pieces.at(-1)?.text ?? '') && /\s/.test(old[start - 1]) ? ' ' : ''
+      addTo(pieces, 'wrong', `${gap}${old.slice(start, oldWords[nextOld - 1].end)} `)
+    }
+    if (nextNow > n) addTo(pieces, 'right', cut(now, nowWords, n, nextNow))
+    addTo(pieces, 'same', cut(now, nowWords, nextNow, nextNow + 1))
+    o = nextOld + 1
+    n = nextNow + 1
+  }
+  return pieces
+}
 
 /**
  * same:    the message says what the office wrote

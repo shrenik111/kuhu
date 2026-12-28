@@ -12,7 +12,7 @@ So Kuhu answers one question: **is this notice real, and is it still the latest 
 
 "Kuhu" is the call of the koel. You know the bird by its call, and a real notice by its chirp.
 
-It is **a website, not an app**. One link works on iPhones, Android phones and the judges' laptops. Students install nothing and need no account.
+It is **a website, not an app**. One link works on iPhones, Android phones and the judges' laptops. Students install nothing, and need no account to check a notice.
 
 ## 2. The problem
 
@@ -98,24 +98,34 @@ Noise can hide a chirp, but it can't turn it into another notice. Holding the ph
 **Why sound, and not a QR code?**
 One chirp reaches a whole room at once, and a voice note has nothing to scan. A QR code can also open any website. A chirp can only look up a code on our own server.
 
-## 7. Next: who was in the room (not built yet)
+## 7. The second use: who was in the room
 
-The second use of the same sound is attendance. Anyone can fill in a forwarded Google Form from home. In Kuhu, the teacher's laptop plays a new high chirp every few seconds, and only phones that hear it are counted.
+Anyone can fill in a forwarded Google Form from home. Sound can't be forwarded that easily, so Kuhu also takes attendance.
+
+1. **Start.** Meera, the teacher, presses "Take attendance". Her laptop plays a new chirp every 3 seconds, and the projector shows the class as a circle with one white slot for each student.
+2. **Listen.** Students open Kuhu and tap Listen. A phone that hears three different chirps is counted. If it misses none, that takes about 8 seconds. The phone turns violet and the student's slot fills with ink.
+3. **Compare.** The chirps stop after two minutes, or when everybody is counted. Meera counts the heads and types the number. Kuhu says if it matches the marks, and lists the students to look at first.
+4. **Correct.** She can mark anyone by hand, for example when a phone has no power. Kuhu keeps who changed what. Students see their own attendance on their phone, so a mistake is noticed on the same day.
 
 | Our rule | Why |
 |---|---|
-| Only the live microphone counts. There is no file button, no text box and no code to type | A recording or a forwarded code must never count |
-| The code changes every few seconds, and our server refuses old ones | A recording arrives too late |
-| A phone has to hear three different chirps | In our test, 1 of 30 chirps got through a WhatsApp video call. One lucky chirp must not be enough |
-| One phone can mark only one student | Otherwise one person could mark all their friends |
-| The teacher compares our count with the people in the room | We can't stop someone from carrying a friend's phone to class |
+| Only the live microphone counts. Files are refused, and there is no code to type | A recording or a forwarded code must never count |
+| Every chirp has a new code, and our server refuses it after 6 seconds | A recording arrives too late |
+| A phone has to hear three different chirps, out of six in a row | In our test, 1 of 30 chirps got through a WhatsApp video call. One lucky chirp must not be enough |
+| One phone counts for only one student | Otherwise one person could mark all their friends |
+| High chirps come first. If phones listen but hear none, Kuhu goes over to normal ones | Few people notice the high ones, and talking does not disturb them. But not every speaker and phone can manage them |
+| The teacher compares the marks with the heads in the room | We can't stop someone from carrying a friend's phone to class |
 
-## 8. Later, for the final
+**"Look at these first"** lists students who came with a different phone than before, whose phone heard only one or two chirps, or whose phone listened but heard nothing. That last one could be a broken microphone, or a friend trying it from home.
+
+## 8. Next: a shared cab and a quiz
+
+We build these after the notices.
 
 - **Shared cab.** When a notice cancels a bus, students who are going the same way can share a cab. The cost of each kilometre is split between the people who are in the car at that point.
 - **Airplane-mode quiz.** Anyone can answer a Google Forms test with ChatGPT. In Kuhu, students download a locked quiz and go offline. The teacher's chirp unlocks it, because sound still reaches an offline phone. The questions stay open only while the phone is offline. If someone goes online, the page tells the teacher. It can't stop someone who has a second phone.
 
-First we have to ask the organisers whether we may add features after Round 1.
+What is not ready when we submit can only come later if the organisers allow new features after Round 1. Person 1 asks them.
 
 ## 9. What works, and what we still build
 
@@ -123,15 +133,18 @@ First we have to ask the organisers whether we may add features after Round 1.
 |---|---|---|
 | Write, approve, change and play a notice | Works | Person 1 |
 | Check by listening, voice note, code or pasted text | Works | Person 1 |
+| Attendance: who was in the room | Works on a computer, with simulated sound. Not tried with real phones yet | Person 1 |
 | Live link | Works: [kuhu-notices.onrender.com](https://kuhu-notices.onrender.com) | Person 1 |
-| Read a notice in three languages | The words are ready, the buttons are missing | Person 2, prompt 1 |
-| Write a notice in three languages | The server is ready, the form has only English | Person 3, prompt 2 |
+| Read a notice in three languages | Works | Person 2 |
+| Write a notice in three languages | Works | Person 3 |
 | See what a notice said before | The server is ready, the page is missing | Person 2, prompt 3 |
 | "Notices you checked": says when one has changed | Not built | Person 2, prompt 4 |
-| Withdraw a notice, send it back or put it back | The server is ready, the buttons are missing | Person 3, prompt 5 |
+| Put a withdrawn notice back (the admin) | Works | Person 1 |
+| Withdraw a notice or send it back, and check every word before approving | The server and the page are ready, two small parts are missing | Person 3, prompt 5 |
 | "Ask the office" about a message nobody can confirm | Not built | Person 1 on the server, then Person 2, prompt 6 |
 | QR code on the play page | Not built | Person 4, prompt 7 |
-| Who was in the room | Not built | Person 1 |
+| Shared cab | Not built | Person 1 |
+| Airplane-mode quiz | Not built | Person 1 |
 | Demo video | Not recorded. Without it we are not judged | Everyone |
 
 The times are in [the plan](PLAN.md).
@@ -141,7 +154,7 @@ The times are in [the plan](PLAN.md).
 ```
 web/      what people see: pages, buttons and colours
 server/   what decides and remembers: sign-in, approvals and the database
-shared/   what both sides need: codes, chirps, seals and the message check
+shared/   what both sides need: codes, chirps, seals, the message check and the rules of attendance
 docs/     this guide, the plan and our task sheets
 ```
 
@@ -153,7 +166,7 @@ This is what happens when a phone hears a chirp:
 4. `notices.ts` reads the notice from the database. The tables are in `server/src/schema.sql`.
 5. `web/src/pages/NoticePage.tsx` shows the answer.
 
-Everything else in Kuhu works the same way: a page asks, the server decides, and the page shows the answer.
+Everything else in Kuhu works the same way: a page asks, the server decides, and the page shows the answer. For attendance, the teacher's page is `web/src/pages/RoundPage.tsx`, the student's page is `HerePage.tsx`, and `server/src/attendance.ts` decides who counts.
 
 | We use | For |
 |---|---|
@@ -220,9 +233,13 @@ Round 1 is scored on the technical side (30 points), the problem and workflow (2
 | Google Meet, normal chirp | Heard 0 of 10 |
 | Noise as strong as the chirp, played three times, simulated on a computer | All phones heard it |
 | Noise twice as strong, played three times, simulated | 80% heard it. At half the distance, all did, even with one play |
-| Automatic tests of our code | 44 of 44 pass |
+| High chirps while people talk, up to three times as loud as the chirp, simulated | Heard 100% |
+| Normal chirps while people talk twice as loud as the chirp, simulated | Between 36% and 100% heard, depending on how we imitate the voices. Only a real class can tell |
+| Attendance in a browser, 12 students, simulated sound | All 12 counted. Not counted: a second student on the same phone, a recording, and a phone that heard nothing |
+| 600 phones in 10 classes at the same moment, on a laptop | All counted. The slowest answer took 21 milliseconds |
+| Automatic tests of our code | 76 of 76 pass |
 
-**Not tested yet:** phone to phone, two metres apart, a real noisy room, a real WhatsApp voice note, the high chirp on a real phone, and iPhones. If a judge asks, say so. We only claim what we have tried.
+**Not tested yet:** attendance with real phones, phone to phone, two metres apart, a real noisy room, a real WhatsApp voice note, the high chirp on a real phone, and iPhones. If a judge asks, say so. We only claim what we have tried.
 
 ## 14. What Kuhu can't do
 
@@ -231,6 +248,8 @@ Round 1 is scored on the technical side (30 points), the problem and workflow (2
 - In a very loud crowd, the phones have to be close together.
 - Chirps don't get through video calls. For an online class, send the code or the sound file.
 - Two people in one office who work together can post something false. Both names stay in the log.
+- In attendance, a friend's phone in someone's pocket still counts. That is why the teacher counts heads. A programmer in class could also pass the codes on within seconds.
+- Classes and their students are sample data. There is no page to add a class yet.
 
 Tell the judges about these before they ask. The problem statement says that honest teams who plan around their limits will be rewarded.
 
@@ -244,6 +263,7 @@ Tell the judges about these before they ask. The problem statement says that hon
 | Version | One set of words for a notice. A change makes a new version, and we keep the old ones |
 | Live | Approved, so students can see it |
 | Withdraw | Take a live notice back |
+| Round | One time that a teacher takes attendance |
 | Component | A function in React that returns one piece of the screen |
 | Props | The values that a page hands to a component |
 | API | The list of questions our website can ask our server |

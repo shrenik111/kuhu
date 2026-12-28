@@ -1,19 +1,24 @@
 // The addresses the website can call. Each one checks who is asking, then hands
-// over to notices.ts or people.ts. docs/CONTRACT.md describes them all.
+// over to notices.ts, attendance.ts or people.ts. docs/CONTRACT.md describes them all.
 
+import { randomBytes } from 'node:crypto'
 import { existsSync } from 'node:fs'
 import { fileURLToPath } from 'node:url'
 import express, { type ErrorRequestHandler, type Request, type Response } from 'express'
+import { readRoomCode } from '../../shared/src/attendance.ts'
 import { readCode } from '../../shared/src/code.ts'
 import type { Me, Role } from '../../shared/src/types.ts'
+import * as attendance from './attendance.ts'
 import { checkLine, checkTexts } from './check-text.ts'
 import type { Db } from './db.ts'
 import { makeLimit } from './limit.ts'
 import * as notices from './notices.ts'
-import { signIn, signOut, whoIs, type Person } from './people.ts'
+import { hashToken, signIn, signOut, whoIs, type Person } from './people.ts'
 import { Problem } from './problem.ts'
 
 const COOKIE = 'kuhu_session'
+/** Tells phones apart in attendance. It holds a random number and nothing about the person. */
+const PHONE_COOKIE = 'kuhu_phone'
 const live = process.env.NODE_ENV === 'production'
 /** Longer than any notice, and short enough to compare quickly. */
 const MESSAGE_MAX = 6000
@@ -69,12 +74,12 @@ export function makeApp(db: Db) {
   app.post('/api/session', async (req, res) => {
     const login = String(req.body?.login ?? '')
     // A whole campus can share one internet address, so we count per address and login together.
-    const key = `${req.ip} ${login.trim().toLowerCase()}`
+    const key = `${addressOf(req)} ${login.trim().toLowerCase()}`
     wrongPasswords.count(key)
     const session = await signIn(db, login, String(req.body?.password ?? ''))
     if (!session) throw new Problem(401, 'That login and password do not match.')
     wrongPasswords.forget(key)
-    res.cookie(COOKIE, session.token, { ...cookieOptions, maxAge: 12 * 3600_000 })
+    res.cookie(COOKIE, session.token, { ...cookieOptions, maxAge: session.hours * 3600_000 })
     res.json(toMe(session.person))
   })
 
@@ -84,7 +89,7 @@ export function makeApp(db: Db) {
   })
 
   app.delete('/api/session', async (req, res) => {
-    const token = readCookie(req)
+    const token = readCookie(req, COOKIE)
     if (token) await signOut(db, token)
     res.clearCookie(COOKIE, cookieOptions).json({ ok: true })
   })
@@ -116,14 +121,14 @@ export function makeApp(db: Db) {
 
   app.post('/api/office/notices/:code/approve', async (req, res) => {
     const person = await need(req, 'approver', 'admin')
-    await notices.decide(db, person, codeIn(req), Number(req.body?.number), true, null)
+    await notices.decide(db, person, codeIn(req), versionIn(req), true, null)
     res.json({ ok: true })
   })
 
   app.post('/api/office/notices/:code/send-back', async (req, res) => {
     const person = await need(req, 'approver', 'admin')
     const note = checkLine(req.body?.note, 'Say what needs to change.', 'note')
-    await notices.decide(db, person, codeIn(req), Number(req.body?.number), false, note)
+    await notices.decide(db, person, codeIn(req), versionIn(req), false, note)
     res.json({ ok: true })
   })
 
@@ -145,6 +150,80 @@ export function makeApp(db: Db) {
     res.json(await notices.noticeLog(db, person, codeIn(req)))
   })
 
+  // ---------- Attendance: the teacher ----------
+
+  app.get('/api/classes', async (req, res) => {
+    const person = await need(req, 'teacher', 'admin')
+    res.json(await attendance.classesOf(db, person))
+  })
+
+  app.post('/api/classes/:id/rounds', async (req, res) => {
+    const person = await need(req, 'teacher', 'admin')
+    res.status(201).json({ id: await attendance.startRound(db, person, idIn(req)) })
+  })
+
+  app.get('/api/rounds/:id', async (req, res) => {
+    const person = await need(req, 'teacher', 'admin')
+    res.json(await attendance.roundOf(db, person, idIn(req)))
+  })
+
+  app.post('/api/rounds/:id/chirp', async (req, res) => {
+    const person = await need(req, 'teacher', 'admin')
+    res.json(await attendance.nextChirp(db, person, idIn(req)))
+  })
+
+  app.post('/api/rounds/:id/stop', async (req, res) => {
+    const person = await need(req, 'teacher', 'admin')
+    await attendance.stopRound(db, person, idIn(req))
+    res.json(await attendance.roundOf(db, person, idIn(req)))
+  })
+
+  app.post('/api/rounds/:id/more', async (req, res) => {
+    const person = await need(req, 'teacher', 'admin')
+    await attendance.playMore(db, person, idIn(req))
+    res.json(await attendance.roundOf(db, person, idIn(req)))
+  })
+
+  app.post('/api/rounds/:id/heads', async (req, res) => {
+    const person = await need(req, 'teacher', 'admin')
+    await attendance.saveHeads(db, person, idIn(req), Number(req.body?.heads ?? NaN))
+    res.json(await attendance.roundOf(db, person, idIn(req)))
+  })
+
+  app.post('/api/rounds/:id/students/:student', async (req, res) => {
+    const person = await need(req, 'teacher', 'admin')
+    if (typeof req.body?.present !== 'boolean') throw new Problem(400, 'Say if the student is here or not.')
+    await attendance.fixStudent(db, person, idIn(req), idIn(req, 'student'), req.body.present)
+    res.json(await attendance.roundOf(db, person, idIn(req)))
+  })
+
+  // ---------- Attendance: the student ----------
+
+  app.get('/api/here', async (req, res) => {
+    const student = await need(req, 'student')
+    res.json(await attendance.roundsOfStudent(db, student))
+  })
+
+  app.post('/api/here/listening', async (req, res) => {
+    const student = await need(req, 'student')
+    res.json(await attendance.listening(db, student))
+  })
+
+  const tooManyChirps = makeLimit(60, 1, 'That is a lot of chirps. Please wait a minute.')
+
+  app.post('/api/here', async (req, res) => {
+    const student = await need(req, 'student')
+    tooManyChirps.count(String(student.id))
+    const code = readRoomCode(String(req.body?.code ?? ''))
+    if (!code) throw new Problem(400, 'That is not a chirp from a class.')
+    let phone = readCookie(req, PHONE_COOKIE)
+    if (!phone || !/^[0-9a-f]{32}$/.test(phone)) {
+      phone = randomBytes(16).toString('hex')
+      res.cookie(PHONE_COOKIE, phone, { ...cookieOptions, maxAge: 365 * 24 * 3600_000 })
+    }
+    res.json(await attendance.heardChirp(db, student, hashToken(phone), code))
+  })
+
   app.use('/api', () => {
     throw new Problem(404, 'There is nothing at this address.')
   })
@@ -164,7 +243,7 @@ export function makeApp(db: Db) {
   // ---------- Who is asking ----------
 
   async function currentPerson(req: Request): Promise<Person | null> {
-    const token = readCookie(req)
+    const token = readCookie(req, COOKIE)
     return token ? whoIs(db, token) : null
   }
 
@@ -182,9 +261,26 @@ function codeIn(req: Request): string {
   return code
 }
 
-function readCookie(req: Request): string | undefined {
-  const pair = req.headers.cookie?.split('; ').find((part) => part.startsWith(`${COOKIE}=`))
-  return pair?.slice(COOKIE.length + 1)
+/** Where a request comes from. Our live site sits behind Cloudflare, which passes the visitor's address on in this header. */
+const addressOf = (req: Request) => req.get('cf-connecting-ip') ?? req.ip
+
+/** Which version of a notice somebody decides about. The office page always sends it along. */
+function versionIn(req: Request): number {
+  const number = req.body?.number
+  if (!Number.isInteger(number) || number < 1 || number > 9999) throw new Problem(400, 'Please reload the page and try again.')
+  return number
+}
+
+/** The number at the end of an address, such as /api/rounds/12. */
+function idIn(req: Request, name = 'id'): number {
+  const id = String(req.params[name])
+  if (!/^[1-9]\d{0,8}$/.test(id)) throw new Problem(404, 'There is nothing at this address.')
+  return Number(id)
+}
+
+function readCookie(req: Request, name: string): string | undefined {
+  const pair = req.headers.cookie?.split('; ').find((part) => part.startsWith(`${name}=`))
+  return pair?.slice(name.length + 1)
 }
 
 const toMe = ({ id, name, role, office }: Person): Me => ({ id, name, role, office })

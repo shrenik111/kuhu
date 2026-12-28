@@ -6,7 +6,8 @@
 
 1. On a laptop, open [this notice](https://kuhu-notices.onrender.com/play/K7QX2MD5) and press Play.
 2. On a phone, open the site, tap Listen and hold the phone near the laptop.
-3. To post a notice yourself, press "Office sign in" and tap one of the sample people.
+3. To post a notice yourself, press "Sign in" and tap one of the sample people.
+4. For attendance, sign in on the laptop as Meera V and press "Take attendance". On the phone, tap Listen. When it hears the class, pick a student.
 
 Only one device? Paste this changed copy of the notice on the front page, and Kuhu shows what somebody changed:
 
@@ -23,7 +24,7 @@ College notices travel as WhatsApp forwards. Anyone can edit one, and nobody can
 Built for Dev Duel, Elan & nVision 2027, IIT Hyderabad.
 Theme: replacing the campus workflows that run on WhatsApp groups and Google Forms.
 
-**The workflow we chose:** official notices, from the clerk who writes one to the student who wants to know if it is true.
+**The workflow we chose:** official notices, from the clerk who writes one to the student who wants to know if it is true. The same sound also takes attendance, because a chirp proves that a phone is in the room.
 
 ## How it works
 
@@ -32,7 +33,19 @@ Theme: replacing the campus workflows that run on WhatsApp groups and Google For
 3. The office plays the chirp on a speaker, or puts it at the start of a voice note.
 4. A student opens Kuhu and taps Listen. The phone hears the code and shows the original notice, its seal, and any later change.
 
-There is no login for students. When nobody can play the sound, students can open the voice note as a file, type the 8-character code, or paste the text they received. Kuhu then finds the notice it was copied from and marks every word that was changed.
+Checking a notice needs no login. When nobody can play the sound, students can open the voice note as a file, type the 8-character code, or paste the text they received. Kuhu then finds the notice it was copied from and marks every word that was changed.
+
+### Attendance
+
+A Google Form for attendance can be filled in from home. In Kuhu, the phone has to be in the room.
+
+1. The teacher presses "Take attendance". The laptop plays a new chirp every 3 seconds.
+2. Students tap Listen. A phone that hears three different chirps is counted. If it misses none, that takes about 8 seconds.
+3. The teacher sees the class fill up, counts the heads, and changes marks by hand where a phone was empty or came without its owner.
+
+Only live sound counts. A code works for 6 seconds, so a recording comes too late, and nobody can open a file or type a code. One phone counts for one student. A friend's phone in someone's pocket still counts, so the teacher compares the marks with the heads and gets a list of what looks odd.
+
+The classes and their students are sample data. There is no page to add a class yet.
 
 More detail: [how it works](docs/HOW_IT_WORKS.md), [questions and honest limits](docs/QUESTIONS.md), [the API](docs/CONTRACT.md), [sound test results](docs/SOUND_TEST.md).
 
@@ -45,7 +58,7 @@ npm install
 npm run dev
 ```
 
-Open http://localhost:5173 and type the code `K7QX-2MD5`. To post notices, press "Office sign in" and tap one of the sample people.
+Open http://localhost:5173 and type the code `K7QX-2MD5`. To post notices or take attendance, press "Sign in" and tap one of the sample people.
 
 | Command | What it does |
 |---|---|
@@ -63,10 +76,10 @@ To use a Postgres server instead of the built-in database, set `DATABASE_URL`.
 - **Website:** React, TypeScript and Tailwind CSS, built with Vite
 - **Server:** our own Node.js and Express API
 - **Database:** Postgres. On our laptops it runs inside Node (PGlite)
-- **Sound:** ggwave turns a short text into tones and back. The koel call, the check letters, the seals, the listening code and the message check are ours
+- **Sound:** ggwave turns a short text into tones and back. The koel call, the check letters, the seals, the listening code, the message check and the attendance rules are ours
 
 ```
-shared/   codes, chirps, seals and the message check, used by both sides
+shared/   codes, chirps, seals, the message check and the rules of attendance, used by both sides
 server/   the API, the database tables and the sample college
 web/      the website
 docs/     how it works, the API and our plan
@@ -76,7 +89,8 @@ docs/     how it works, the API and our plan
 
 | Tool | Used by | For |
 |---|---|---|
-| Claude Code (Claude Opus 5.6) | Person 1 | Wrote the first version of the sound code, message check, server, database, design, screens, tests and documents, from our idea and our decisions. Also wrote the prompts that persons 2 and 3 start from |
+| Claude Code (Claude Opus 5.6) | Person 1 | Wrote the first version of the sound code, message check, attendance, server, database, design, screens, tests and documents, from our idea and our decisions. Also wrote the prompts that persons 2 and 3 start from |
+| ChatGPT | Persons 2 and 3 | Wrote the language buttons and the notice form in three languages from these prompts, and explained the code to them |
 
 Each person also keeps a list of what they used AI for: [person 1](docs/ai-usage/person-1.md), [person 2](docs/ai-usage/person-2.md), [person 3](docs/ai-usage/person-3.md), [person 4](docs/ai-usage/person-4.md).
 

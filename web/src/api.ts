@@ -1,6 +1,18 @@
 // Every question the website asks the server goes through here.
 
-import type { FindAnswer, LogLine, Me, NoticeCard, NoticeTexts, OfficeNotice, PublicNotice } from '../../shared/src/types.ts'
+import type {
+  ClassCard,
+  FindAnswer,
+  HereAnswer,
+  LogLine,
+  Me,
+  NoticeCard,
+  NoticeTexts,
+  OfficeNotice,
+  OwnRound,
+  PublicNotice,
+  Round,
+} from '../../shared/src/types.ts'
 
 /** The server said no, or could not be reached. The message can be shown as it is. */
 export class ApiProblem extends Error {
@@ -54,4 +66,20 @@ export const api = {
   withdraw: (code: string, reason: string) => ask<object>('POST', office(code, 'withdraw'), { reason }),
   restore: (code: string) => ask<object>('POST', office(code, 'restore'), {}),
   log: (code: string) => ask<LogLine[]>('GET', office(code, 'log')),
+
+  classes: () => ask<ClassCard[]>('GET', '/classes'),
+  /** Starts a round of attendance, or finds the one that is already running. */
+  startRound: (classId: number) => ask<{ id: number }>('POST', `/classes/${classId}/rounds`, {}),
+  round: (id: number) => ask<Round>('GET', `/rounds/${id}`),
+  /** The code for the next chirp. It works for a few seconds, and it is never shown on a screen. */
+  nextChirp: (id: number) => ask<{ code: string; number: number }>('POST', `/rounds/${id}/chirp`, {}),
+  stopRound: (id: number) => ask<Round>('POST', `/rounds/${id}/stop`, {}),
+  playMore: (id: number) => ask<Round>('POST', `/rounds/${id}/more`, {}),
+  saveHeads: (id: number, heads: number) => ask<Round>('POST', `/rounds/${id}/heads`, { heads }),
+  mark: (id: number, student: number, present: boolean) => ask<Round>('POST', `/rounds/${id}/students/${student}`, { present }),
+  /** A student's phone heard this chirp in class. */
+  here: (code: string) => ask<HereAnswer>('POST', '/here', { code }),
+  ownRounds: () => ask<OwnRound[]>('GET', '/here'),
+  /** Says that this phone is listening now. The answer is the same as from ownRounds. */
+  listening: () => ask<OwnRound[]>('POST', '/here/listening', {}),
 }

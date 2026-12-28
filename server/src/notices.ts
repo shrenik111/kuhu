@@ -263,6 +263,7 @@ interface OfficeRow {
   tones: string
   office: string
   live_version: number | null
+  live_text: NoticeTexts | null
   withdrawn_at: Date | null
   withdraw_reason: string | null
   changed: boolean
@@ -278,7 +279,7 @@ interface OfficeRow {
 /** All notices of the person's office, newest first. The admin sees every office. */
 export async function officeNotices(db: Db, person: Person): Promise<OfficeNotice[]> {
   const rows = await db.query<OfficeRow>(
-    `select n.code, n.tones, o.name as office, n.live_version, n.withdrawn_at, n.withdraw_reason,
+    `select n.code, n.tones, o.name as office, n.live_version, shown.text as live_text, n.withdrawn_at, n.withdraw_reason,
             exists (select 1 from versions e
                     where e.notice_id = n.id and e.state = 'approved' and e.number < n.live_version) as changed,
             v.number, v.text, v.state, v.written_by, w.name as writer, v.note, v.created_at
@@ -287,6 +288,7 @@ export async function officeNotices(db: Db, person: Person): Promise<OfficeNotic
      join versions v on v.notice_id = n.id
       and v.number = (select max(number) from versions where notice_id = n.id)
      join people w on w.id = v.written_by
+     left join versions shown on shown.notice_id = n.id and shown.number = n.live_version
      where $1::int is null or n.office_id = $1::int
      order by v.created_at desc, n.id desc`,
     [person.officeId],
@@ -297,6 +299,7 @@ export async function officeNotices(db: Db, person: Person): Promise<OfficeNotic
     office: row.office,
     state: row.live_version === null ? null : stateOf(row.withdrawn_at, row.changed),
     withdrawReason: row.withdraw_reason,
+    live: row.live_text,
     latest: {
       number: row.number,
       text: row.text,

@@ -1,26 +1,30 @@
-// Fills an empty database with the made-up college.
+// Fills the database with our made-up college.
 
 import { withCheck } from '../../shared/src/code.ts'
-import { DEMO_PASSWORD, DEMO_PEOPLE } from '../../shared/src/demo.ts'
+import { DEMO_CLASS, DEMO_PASSWORD, DEMO_PEOPLE, rollNumber } from '../../shared/src/demo.ts'
 import { tonesOf } from '../../shared/src/tones.ts'
 import type { Db } from './db.ts'
 import { hashPassword } from './people.ts'
 import { SAMPLE_NOTICES } from './sample/notices.ts'
 
-export async function seedIfEmpty(db: Db): Promise<boolean> {
-  const [{ count }] = await db.query<{ count: number }>('select count(*)::int as count from people')
-  if (count > 0) return false
+/** Adds the sample people that are missing, and in an empty database also the notices. Returns true if it added anything. */
+export async function addSamples(db: Db): Promise<boolean> {
+  const known = new Set((await db.query<{ login: string }>('select login from people')).map((person) => person.login))
+  const missing = DEMO_PEOPLE.filter((person) => !known.has(person.login))
+  if (missing.length === 0) return false
 
   await db.together(async (step) => {
     const password = await hashPassword(DEMO_PASSWORD)
-    for (const person of DEMO_PEOPLE) {
+    for (const person of missing) {
       if (person.office) await step.query('insert into offices (name) values ($1) on conflict do nothing', [person.office])
       await step.query(
         `insert into people (login, name, role, office_id, password)
-         values ($1, $2, $3, (select id from offices where name = $4), $5)`,
+         values ($1, $2, $3, (select id from offices where name = $4), $5) on conflict do nothing`,
         [person.login, person.name, person.role, person.office, password],
       )
     }
+    await addClass(step)
+    if (known.size > 0) return
     // Spread the notices over the last few hours, so the list looks lived in.
     let hoursAgo = SAMPLE_NOTICES.length * 5
     for (const sample of SAMPLE_NOTICES) {
@@ -28,6 +32,21 @@ export async function seedIfEmpty(db: Db): Promise<boolean> {
     }
   })
   return true
+}
+
+async function addClass(db: Db) {
+  await db.query('insert into classes (name, teacher_id) select $1, id from people where login = $2 on conflict do nothing', [
+    DEMO_CLASS.name,
+    DEMO_CLASS.teacher,
+  ])
+  const students = DEMO_PEOPLE.filter((person) => person.role === 'student')
+  for (const [place, student] of students.entries()) {
+    await db.query(
+      `insert into class_students (class_id, person_id, roll)
+       select k.id, p.id, $3 from classes k, people p where k.name = $1 and p.login = $2 on conflict do nothing`,
+      [DEMO_CLASS.name, student.login, rollNumber(place)],
+    )
+  }
 }
 
 async function addNotice(db: Db, sample: (typeof SAMPLE_NOTICES)[number], hoursAgo: number) {

@@ -5,8 +5,9 @@ import { Link } from 'react-router'
  * main:  the one thing to do on this screen. Use it once.
  * plain: anything else on paper or mango.
  * quiet: small extra actions.
+ * stop:  takes something away from other people, such as a notice.
  */
-type Look = 'main' | 'plain' | 'quiet'
+type Look = 'main' | 'plain' | 'quiet' | 'stop'
 
 const BASE =
   'inline-flex min-h-12 items-center justify-center gap-2.5 rounded-key px-5 text-[1.05rem] leading-tight font-semibold ' +
@@ -16,6 +17,7 @@ const LOOKS: Record<Look, string> = {
   main: 'bg-koel text-paper hover:bg-ink',
   plain: 'bg-koel/8 text-koel hover:bg-koel/15',
   quiet: 'px-3 underline decoration-2 underline-offset-4 hover:decoration-ink',
+  stop: 'bg-eye text-paper hover:bg-koel',
 }
 
 interface ButtonProps extends ButtonHTMLAttributes<HTMLButtonElement> {

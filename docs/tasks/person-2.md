@@ -28,6 +28,28 @@ Person 1 sends you the prompt. Paste it into ChatGPT or Claude.
 5. Add a line to `docs/ai-usage/person-2.md`.
 6. Push it. Follow "How to push" in [the plan](../PLAN.md), with the branch name `p2-language-switch`.
 
+## Prompt 3: what a notice said before
+
+An office can change a notice, for example when an exam moves. A student with an old copy should see that it was right once, and what is different now.
+
+Get the newest code first, and make a new branch:
+
+```bash
+git switch main
+git pull
+git switch -c p2-earlier-versions
+```
+
+**When you have the answer:**
+
+1. Open `web/src/pages/notice/EarlierVersions.tsx`, select everything, paste the new code over it and save.
+2. Open http://localhost:5173/n/K7QX2MD5 and scroll down. Under "What it said before", 11 is crossed out and 18 is underlined.
+3. Tap हिन्दी and then తెలుగు. The old words change their language too.
+4. Open http://localhost:5173/n/H8TK4WA2. This notice never changed, so there should be nothing.
+5. Answer the AI's three questions.
+6. Add a line to `docs/ai-usage/person-2.md`.
+7. Push it.
+
 ## Files to learn
 
 Know these six well enough to explain them line by line.

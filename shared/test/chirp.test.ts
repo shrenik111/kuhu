@@ -29,9 +29,10 @@ for (const band of ['voice', 'room'] as const) {
       let heard = 0
       for (let i = 0; i < 10; i++) {
         const code = makeCode()
-        const text = await hearBack(player.encode(code, band), rate)
-        if (text === null) continue
-        assert.equal(readCode(text), code, 'a chirp is never heard as another code')
+        const read = readCode((await hearBack(player.encode(code, band), rate)) ?? '')
+        // Not heard, or heard with a mistake that the check letters caught.
+        if (read === null) continue
+        assert.equal(read, code, 'a chirp is never heard as another code')
         heard++
       }
       player.close()
