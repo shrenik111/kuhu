@@ -39,7 +39,20 @@ Some students only have a forwarded text. They paste it, and Kuhu does two thing
 
 `5.30 PM`, `5:30 pm` and `५:३०` count as the same time. We look at a pasted message once and never save it.
 
+## Attendance
+
+A teacher's laptop plays a new chirp every 3 seconds. Phones that hear it report its code. Three different chirps out of six in a row count as "here".
+
+- **The code** starts with U, a letter that notice codes never use. So a notice can't be taken for attendance, or the other way round.
+- **It lives for 6 seconds,** by our database's clock. A phone in the room reports a chirp about 2 seconds after it starts. That leaves time for slow internet, but not for recording a chirp and sending it on.
+- **Three of six in a row.** In our test, 1 of 30 chirps got through a video call. At that rate, a friend on a call has a 1% chance in two minutes. If any three chirps counted, it would be 15%.
+- **One phone, one student.** Each phone gets a random number in a cookie. The database allows it for one student in a round. We keep only a scrambled copy.
+- **We never save "here" for a phone.** We save which chirps it heard, and work out the rest. So two reports at the same moment can't disturb each other, and we could change the rule later without losing anything.
+- **High chirps first.** They are above 15,000 Hz, where talking does not reach. If phones listen and miss four of them in a row, the page goes over to normal chirps by itself.
+
 ## Hard cases
+
+**Notices**
 
 | What can go wrong | What Kuhu does |
 |---|---|
@@ -58,15 +71,37 @@ Some students only have a forwarded text. They paste it, and Kuhu does two thing
 | No microphone, or it was refused | Type the 8-character code |
 | Someone guesses passwords | Ten wrong tries, then a 15-minute wait for that login |
 
+**Attendance**
+
+| What can go wrong | What Kuhu does |
+|---|---|
+| Someone records a chirp for a friend at home | The code is dead before the recording arrives. The page opens no files, and there is no code to type |
+| A chirp slips through a video call | One is not enough. It takes three, close together |
+| One phone is used for two students | The second one is refused and sent to the teacher. We don't say whose phone it was |
+| A friend signs in as someone else, on another phone | The teacher sees "not with their usual phone" |
+| Someone carries a friend's phone to class | We can't see that. The teacher counts heads, and Kuhu says how many marks are too many |
+| A phone has no power, no microphone or no internet | The teacher marks the student by hand. The change is kept with a name and a time |
+| The internet drops for a moment | The phone sends the chirp again for as long as it counts |
+| Phones or speakers can't manage high chirps | The page goes over to normal ones |
+| The page is open in two windows | They never play over each other. One of them stops and says why |
+| "Take attendance" is pressed twice | Both presses lead to the same round |
+| The teacher's page is reloaded | The round goes on, and one press plays the chirps again |
+| Students come late | "Play more chirps" works for three hours |
+| A student of another class listens | The phone says that they are not on this list |
+| The teacher made a mistake | Students see their own attendance, and the teacher or the admin can change it |
+
 ## The database
 
 - **offices**, **people**, **sessions**: who can do what.
 - **notices**: one row per notice, with its code, its office, which version is live and whether it was withdrawn.
 - **versions**: every set of words, who wrote it and who decided. The table itself refuses a version approved by its writer, and allows only one waiting version per notice.
 - **log**: every step, with the person and the time.
+- **classes**, **class_students**: who teaches what, and who is on the list.
+- **rounds**, **round_chirps**, **round_heard**: each time attendance was taken, every chirp, and who heard it.
+- **round_phones**, **round_listeners**, **round_fixes**: which phone counts for whom, who was listening, and what the teacher changed by hand.
 
 We never check first and change later. Each change is one database step that only works if the notice is still in the state we expect. That is why two people cannot both win.
 
 ## What would break first with 10 times the students
 
-Looking up a code is one small read, so the server copes. The first thing to slow down would be the message check, because it compares with the newest 500 notices every time. We would let Postgres pick the likely ones first. The count of wrong passwords would also have to move into the database: it lives in one server's memory, so with two servers each would count alone.
+Looking up a code is one small read, so the server copes. Attendance copes too: with 600 phones in 10 classes at the same moment, every phone was counted, and the slowest answer took 21 milliseconds on a laptop. The first thing to slow down would be the message check, because it compares with the newest 500 notices every time. We would let Postgres pick the likely ones first. The count of wrong passwords would also have to move into the database: it lives in one server's memory, so with two servers each would count alone.

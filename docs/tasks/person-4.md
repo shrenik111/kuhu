@@ -12,6 +12,8 @@ You need two phones and no code. Open https://kuhu-notices.onrender.com/sound-te
 
 Write every result into [SOUND_TEST.md](../SOUND_TEST.md), also the bad ones. **Tell Person 1 at once if the normal chirp gets less than 8 out of 10 in a quiet room.** Also test one real WhatsApp voice note: record a chirp, send it, save it on the other phone and open it in Kuhu.
 
+Then try **attendance** with a laptop and every phone you can find. The steps are at the end of [SOUND_TEST.md](../SOUND_TEST.md). It has never been tried with real phones, so this is the most useful test of all.
+
 Push it with the branch name `p4-sound-test`. You can also edit the file on the GitHub website: press the pencil, then "Commit changes", then "Create a new branch".
 
 ### 2. Find two readers
@@ -28,7 +30,7 @@ Use the live site like a careless or dishonest person: wrong codes, very long te
 
 ### 5. Lead the video
 
-Plan 3 to 5 minutes that show one notice from start to end: write, approve, play, listen, change, and an old copy that gets caught. Persons 2 and 3 show their own parts. Use only our made-up names.
+Plan 3 to 5 minutes that show one notice from start to end: write, approve, play, listen, change, and an old copy that gets caught. Then show attendance: the class fills up on the laptop, and a second student on the same phone is refused. Persons 2 and 3 show their own parts. Use only our made-up names.
 
 ## Files to learn
 
