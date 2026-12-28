@@ -2,9 +2,9 @@ import assert from 'node:assert/strict'
 import { test } from 'node:test'
 import { SAMPLE_NOTICES } from '../../server/src/sample/notices.ts'
 import { withCheck } from '../src/code.ts'
-import { asOneText, checkMessage, compare } from '../src/compare.ts'
+import { asOneText, checkMessage, compare, whatChanged, type Piece } from '../src/compare.ts'
 import { findNotice } from '../src/find.ts'
-import type { PublicNotice } from '../src/types.ts'
+import { LANGS, type PublicNotice } from '../src/types.ts'
 
 function sample(id: string): PublicNotice {
   const { versions } = SAMPLE_NOTICES.find((notice) => notice.id === id)!
@@ -126,4 +126,29 @@ test('ordinary messages and made-up notices match nothing', () => {
     'పరీక్షలు రద్దు అయ్యాయి, అందరికీ చెప్పండి',
   ]
   for (const message of messages) assert.equal(findNotice(message, texts).copy, null, message)
+})
+
+test('what the office changed is shown completely, also at the start and the end', () => {
+  const without = (kind: Piece['kind'], pieces: Piece[]) => pieces.map((piece) => (piece.kind === kind ? '' : piece.text)).join('')
+  const letters = (text: string) => text.toLowerCase().replace(/[^\p{L}\p{M}\p{N}]+/gu, '')
+  const show = (pieces: Piece[]) => pieces.map(({ kind, text }) => (kind === 'wrong' ? `${/^\s/.test(text) ? ' ' : ''}[-${text.trim()}-] ` : kind === 'right' ? `[+${text.trim()}+] ` : text)).join('')
+
+  const before = { title: 'Exams start on 4 January', body: 'Bring a pen. Room lists follow.' }
+  assert.equal(show(whatChanged(before, { ...before, title: 'Exams start on 11 January' })), 'Exams start on [-4-] [+11+] January\nBring a pen. Room lists follow.')
+  assert.equal(show(whatChanged({ ...before, title: 'Urgent: exams start on 4 January' }, before)), '[-Urgent-] Exams start on 4 January\nBring a pen. Room lists follow.')
+  assert.equal(show(whatChanged({ ...before, body: `${before.body} No phones.` }, before)), 'Exams start on 4 January\nBring a pen. Room lists follow. [-No phones-] ')
+  assert.equal(show(whatChanged({ ...before, title: 'Exams (4 papers) start' }, { ...before, title: 'Exams (5 papers) start' })), 'Exams ([-4-] [+5+] papers) start\nBring a pen. Room lists follow.')
+  assert.deepEqual(whatChanged(before, before), [{ kind: 'same', text: asOneText(before) }])
+
+  // Whatever changed: without the crossed-out words we read the new notice, and without the new words the old one.
+  for (const lang of LANGS) {
+    const texts = SAMPLE_NOTICES.flatMap(({ versions }) => versions.flatMap((version) => version[lang] ?? []))
+    for (const old of texts) {
+      for (const now of texts) {
+        const pieces = whatChanged(old, now)
+        assert.equal(without('wrong', pieces), asOneText(now))
+        assert.equal(letters(without('right', pieces)), letters(asOneText(old)))
+      }
+    }
+  }
 })

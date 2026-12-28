@@ -93,7 +93,7 @@ function CheckedNotice({ code }: { code: string }) {
           </div>
         </Sheet>
 
-        <EarlierVersions versions={notice.earlier} lang={lang} />
+        <EarlierVersions notice={notice} lang={lang} />
 
         <p className="mt-7 max-w-[56ch] text-[1.1rem]">
           <strong className="font-semibold">Does your message say something else?</strong> Trust this page. Anyone can edit a message, but these

@@ -1,30 +1,45 @@
 import type { Piece } from '../../../../shared/src/compare.ts'
 import type { Lang } from '../../../../shared/src/types.ts'
 
-/** The notice's words, with the differences marked. Crossed out: the message. Highlighted: the office. */
-export function MarkedText({ pieces, lang }: { pieces: Piece[]; lang: Lang }) {
+interface MarkedTextProps {
+  pieces: Piece[]
+  lang: Lang
+  /** Screen readers can't show a crossed-out line. They say these words before a mark instead. */
+  wrong?: string
+  right?: string
+  /** For a notice inside a list, under a heading of its own. */
+  small?: boolean
+}
+
+/** The words of a notice, with the differences marked. Wrong or old words are crossed out, the right ones underlined. */
+export function MarkedText({ pieces, lang, wrong = 'Your message says', right = 'The office wrote', small = false }: MarkedTextProps) {
   const [title, body] = splitTitle(pieces)
+  const Title = small ? 'h3' : 'h2'
+  const mark = (piece: Piece, i: number) => <Mark key={i} piece={piece} before={piece.kind === 'wrong' ? wrong : right} />
   return (
     <div lang={lang}>
-      <h2 className={`mt-4 text-[1.5rem] font-bold sm:text-[1.8rem] ${lang === 'en' ? 'leading-[1.3]' : 'leading-[1.5]'}`}>{title.map(mark)}</h2>
-      <p className="mt-3 text-[1.1rem] leading-[1.7] whitespace-pre-line">{body.map(mark)}</p>
+      <Title className={`font-bold ${small ? 'mt-2 text-[1.2rem]' : 'mt-4 text-[1.5rem] sm:text-[1.8rem]'} ${lang === 'en' ? 'leading-[1.3]' : 'leading-[1.5]'}`}>
+        {title.map(mark)}
+      </Title>
+      <p className={`leading-[1.7] whitespace-pre-line ${small ? 'mt-1.5' : 'mt-3 text-[1.1rem]'}`}>{body.map(mark)}</p>
     </div>
   )
 }
 
-function mark({ kind, text }: Piece, i: number) {
+function Mark({ piece: { kind, text }, before }: { piece: Piece; before: string }) {
   const words = text.trim()
-  if (kind === 'same' || !words) return <span key={i}>{text}</span>
+  if (kind === 'same' || !words) return <span>{text}</span>
   // Line breaks inside a changed part would tear the mark apart.
   const flat = words.replace(/\s*\n\s*/g, ' / ')
   return kind === 'wrong' ? (
-    <span key={i}>
-      <span className="sr-only">Your message says: </span>
+    <span>
+      {/^\s/.test(text) && ' '}
+      <span className="sr-only">{before}: </span>
       <del className="rounded-[4px] bg-eye-wash box-decoration-clone px-1 text-eye decoration-2">{flat}</del>{' '}
     </span>
   ) : (
-    <span key={i}>
-      <span className="sr-only">The office wrote: </span>
+    <span>
+      <span className="sr-only">{before}: </span>
       <ins className="rounded-[4px] bg-ink-wash box-decoration-clone px-1 font-semibold text-ink decoration-2 underline-offset-4">{flat}</ins>
       {/\s$/.test(text) && ' '}
     </span>
