@@ -14,7 +14,7 @@ interface EarlierVersionsProps {
 export function EarlierVersions({ notice, lang }: EarlierVersionsProps) {
   if (notice.earlier.length === 0) return null
 
-  const versions = [notice, ...notice.earlier]
+  
 
   return (
     <section className="mt-9">
@@ -24,14 +24,10 @@ export function EarlierVersions({ notice, lang }: EarlierVersionsProps) {
 
       <ul className="mt-3 grid gap-3">
         {notice.earlier.map((version, index) => {
-          const after = versions[index]
-
-          if (after === undefined) return null
-
+          
+          
           const nextVersion =
             index === 0 ? notice : notice.earlier[index - 1]
-
-          if (!nextVersion) return null
 
           const oldText = version.text[lang]
           const newText = nextVersion.text[lang]
