@@ -37,3 +37,14 @@ Sign in on a laptop as Meera V and press "Take attendance". On every phone, open
 | | | | a friend on a WhatsApp call | automatic | of | |
 
 The friend on the call should not be counted. If they are, tell Person 1 at once.
+
+## The quiz in airplane mode, with real phones
+
+On the laptop, open "Stacks and queues" as Meera V. On every phone, scan the QR code, pick a different student and tap "Get ready". Turn on airplane mode and switch Wi-Fi off. Then start the quiz.
+
+| Date and time | Phone | Heard the chirp in airplane mode | Page still there after a reload | Went online: how many seconds until the questions were gone, and until the laptop showed red | Answers arrived |
+|---|---|---|---|---|---|
+| | an Android phone | | | | |
+| | an iPhone | | | | |
+
+If a phone can't open the quiz in airplane mode, tell Person 1 at once, and write down the phone and the browser.

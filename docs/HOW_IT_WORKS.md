@@ -64,6 +64,23 @@ A teacher's laptop plays a new chirp every 3 seconds. Phones that hear it report
 - **We never save "here" for a phone.** We save which chirps it heard, and work out the rest. So two reports at the same moment can't disturb each other, and we could change the rule later without losing anything.
 - **High chirps first.** They are above 15,000 Hz, where talking does not reach. If phones listen and miss four of them in a row, the page goes over to normal chirps by itself.
 
+## A quiz in airplane mode
+
+Anyone can answer a Google Forms quiz with ChatGPT. So Kuhu shows the questions only while a phone is offline. A phone without internet can still hear, and that is how the teacher opens the quiz for everybody at the same moment.
+
+| Step | What happens |
+|---|---|
+| Get ready | The phone gets the questions, but locked. It also saves our website, so that the page opens without internet |
+| Go offline | A phone calls our server every 2 seconds. When the calls stop, the teacher sees it as offline |
+| Start | The laptop plays a chirp with the code of the quiz. The code is the key, so the questions open |
+| Answer | Every phone shows its own order of questions and answers, and saves each tap |
+| Hand in | The student goes online again, and the answers are sent by themselves |
+
+- **Nobody can read the questions early.** They are locked with AES-GCM, and the key is made from the code. Our server gives the code out only after the start, also to the teacher. There are a billion codes, and every guess takes a million rounds of scrambling.
+- **The right answers are not in there.** A phone gets them after the quiz, and only if it handed in.
+- **Going online gives itself away.** The page keeps calling our server while the questions are open. When a call gets through, the questions disappear and the student's slot on the teacher's page turns red. The phone also counts the seconds it was online or away from the page, and sends them with the answers.
+- **We say what happened, not that somebody cheated.** A phone can find a known Wi-Fi by itself. The teacher decides.
+
 ## Hard cases
 
 **Notices**
@@ -120,6 +137,24 @@ A teacher's laptop plays a new chirp every 3 seconds. Phones that hear it report
 | A student of another class listens | The phone says that they are not on this list |
 | The teacher made a mistake | Students see their own attendance, and the teacher or the admin can change it |
 
+**A quiz in airplane mode**
+
+| What can go wrong | What Kuhu does |
+|---|---|
+| A student goes online to ask ChatGPT | The questions disappear, and the teacher sees it within seconds |
+| A phone says that it is offline, but it is not | We don't believe it. If a call reaches our server, the questions stay closed |
+| A student opens another app | The page notices that somebody left it. The teacher reads for how long |
+| Someone looks into the page with developer tools | The questions are scrambled until the chirp, and the right answers are not there at all |
+| Someone passes the code on to a friend at home | The friend can answer, but the teacher sees "attendance did not count them" |
+| One phone for two students, or two phones for one | The second one is refused. The database allows one sheet for each phone and each student |
+| The page is reloaded, or the battery is empty | The phone has saved the page and every answer. Both come back without internet |
+| A phone doesn't hear the chirp | The teacher plays it again, or gives out the code to type. Kuhu notes who typed it |
+| A phone breaks in the middle of the quiz | "Start again" lets the student go on with another phone. The first answers no longer count, but we keep them |
+| The internet is slow when everybody hands in | The phone tries again until it works. Three minutes are free, and after that the teacher sees how late it was |
+| The same answers arrive twice | Only the first ones count |
+| The teacher forgets to close the quiz | It closes by itself an hour after its end |
+| The teacher's page is on the projector | It shows no question before the end, and scores with names only after a tap |
+
 ## The database
 
 - **offices**, **people**, **sessions**: who can do what.
@@ -130,9 +165,10 @@ A teacher's laptop plays a new chirp every 3 seconds. Phones that hear it report
 - **classes**, **class_students**: who teaches what, and who is on the list.
 - **rounds**, **round_chirps**, **round_heard**: each time attendance was taken, every chirp, and who heard it.
 - **round_phones**, **round_listeners**, **round_fixes**: which phone counts for whom, who was listening, and what the teacher changed by hand.
+- **quizzes**, **quiz_sheets**: each quiz with its locked questions, and one sheet for every student who got it.
 
 We never check first and change later. Each change is one database step that only works if the notice is still in the state we expect. That is why two people cannot both win.
 
 ## What would break first with 10 times the students
 
-Looking up a code is one small read, so the server copes. Attendance copes too: with 600 phones in 10 classes at the same moment, every phone was counted, and the slowest answer took 21 milliseconds on a laptop. The first thing to slow down would be the message check, because it compares with the newest 500 notices and the newest 500 questions every time. With that many, one check takes about 25 milliseconds on a laptop, so one server manages about 40 a second. We would let Postgres pick the likely ones first. The count of wrong passwords would also have to move into the database: it lives in one server's memory, so with two servers each would count alone.
+Looking up a code is one small read, so the server copes. Attendance copes too: with 600 phones in 10 classes at the same moment, every phone was counted, and the slowest answer took 21 milliseconds on a laptop. When 600 phones handed in a quiz at the same moment, each of them twice, every quiz was counted once, and the slowest answer took a tenth of a second. The first thing to slow down would be the message check, because it compares with the newest 500 notices and the newest 500 questions every time. With that many, one check takes about 25 milliseconds on a laptop, so one server manages about 40 a second. We would let Postgres pick the likely ones first. The count of wrong passwords would also have to move into the database: it lives in one server's memory, so with two servers each would count alone.

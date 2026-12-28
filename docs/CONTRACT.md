@@ -70,7 +70,7 @@ Teachers see only their own classes. The admin sees all of them. Everything belo
 
 | Address | Send | Gives |
 |---|---|---|
-| `GET /api/classes` | | The classes, each with its latest five rounds |
+| `GET /api/classes` | | The classes, each with its latest rounds and quizzes |
 | `POST /api/classes/:id/rounds` | | The `id` of a new round, or of the one that is running |
 | `GET /api/rounds/:id` | | The round, with every student |
 | `POST /api/rounds/:id/chirp` | | The `code` and `number` of the next chirp. 409 when another window is playing, 410 when the round is closed |
@@ -86,3 +86,31 @@ Teachers see only their own classes. The admin sees all of them. Everything belo
 | `GET /api/here` | | The student's own latest rounds |
 | `POST /api/here/listening` | | The same. Also tells the teacher that this phone is listening |
 | `POST /api/here` | `code` | How many of the three chirps this phone has `heard`, and if the student is `present`. 410 when the chirp is too old, 409 when the phone belongs to someone else |
+
+## A quiz in airplane mode: the teacher
+
+Teachers see only the quizzes of their own classes. The admin sees all of them. Opening, closing and "again" answer with the whole quiz.
+
+| Address | Send | Gives |
+|---|---|---|
+| `POST /api/classes/:id/quizzes` | `requestId` (made once per form), `title`, `minutes`, `questions` | The `id` of the new quiz. 400 when something is missing. The `field` is `question 0` for the first question |
+| `GET /api/quizzes/:id` | | The quiz with every student. `code` is `null` until it is open |
+| `POST /api/quizzes/:id/open` | | Starts the time, and gives out the `code` that the chirp plays |
+| `POST /api/quizzes/:id/close` | | From now on, students see the results |
+| `POST /api/quizzes/:id/students/:student/again` | | Gives one student a new start, also on another phone |
+| `DELETE /api/quizzes/:id` | | Only before the start. 409 after it |
+
+## A quiz in airplane mode: the student
+
+| Address | Send | Gives |
+|---|---|---|
+| `GET /api/quiz` | | The student's own quizzes, with a `score` once they are closed |
+| `POST /api/quiz/:id/ready` | | A `ticket`, and the questions, `locked`. 409 when the phone or the student already has one |
+| `GET /api/quiz/:id/result` | | The right answers, only after the end and only for students who handed in |
+
+These two need no sign-in, because the ticket says whose quiz it is.
+
+| Address | Send | Gives |
+|---|---|---|
+| `POST /api/quiz/call` | `ticket`, `writing` | The `state` of the quiz. A phone sends this every 2 seconds when it has internet. `writing` means that its questions are open, and that is what the teacher sees in red |
+| `POST /api/quiz/hand-in` | `ticket`, `answers`, `typed`, `online`, `away` | Nothing. Only the first answers count, so a phone can send them again |

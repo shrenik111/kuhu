@@ -105,7 +105,7 @@ Know these eight well enough to explain them line by line.
 |---|---|
 | `web/src/pages/notice/LanguageSwitch.tsx` | Your language buttons |
 | `web/src/pages/notice/EarlierVersions.tsx` | Your list of what the notice said before |
-| `web/src/remember.ts` | What a phone remembers: checked notices and the language |
+| `web/src/remember.ts` | What a phone remembers: checked notices and the language. The quiz saves its answers with the same `read` and `write` |
 | `web/src/pages/listen/CheckedNotices.tsx` | Your list of notices that were checked on this phone |
 | `web/src/pages/check/AskOffice.tsx` | Your part for asking an office |
 | `web/src/pages/NoticePage.tsx` | The page a student sees after a chirp. It uses your first two files |
