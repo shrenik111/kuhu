@@ -62,7 +62,7 @@ docs/     how it works, the API and our plan
 
 | Tool | Used by | For |
 |---|---|---|
-| Claude Code (Claude Opus 5.6) | Person 1 | Wrote the first version of the sound code, message check, server, database, design, screens, tests and documents, from our idea and our decisions |
+| Claude Code (Claude Opus 5.6) | Person 1 | Wrote the first version of the sound code, message check, server, database, design, screens, tests and documents, from our idea and our decisions. Also wrote the prompts that persons 2 and 3 start from |
 
 Each person also keeps a list of what they used AI for: [person 1](docs/ai-usage/person-1.md), [person 2](docs/ai-usage/person-2.md), [person 3](docs/ai-usage/person-3.md).
 

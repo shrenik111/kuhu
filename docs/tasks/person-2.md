@@ -2,25 +2,35 @@
 
 You build what a student uses after hearing a chirp. Your files already exist and are nearly empty, so you cannot break the rest of the site.
 
-Tonight: [set up your laptop](setup.md). If you finish early, start step 1. Everything else is for Monday.
+First read [the team guide](../TEAM_GUIDE.md). Then [set up your laptop](setup.md).
 
-## Step 1. Language switch (push by 10:00 AM)
+## Your jobs, in order
 
-**File:** `web/src/pages/notice/LanguageSwitch.tsx`
-**What it does:** shows English, हिन्दी and తెలుగు above the notice. Tapping one changes the language.
+| Prompt | Job |
+|---|---|
+| 1 | Language buttons |
+| 3 | What a notice said before |
+| 4 | "Notices you checked": the front page remembers, on that phone only, which notices a student has checked. When one of them changes, it says so |
+| 6 | "Ask the office": when nobody has posted a message, the student can send it to the office. The office answers once, and everyone who pastes the same message sees the answer |
 
-Paste this into ChatGPT or Claude:
+Person 1 sends you each prompt when it is your turn. The times are in [the plan](../PLAN.md). At the end, you help with the video: you show how a student checks a notice.
+
+## Prompt 1: language buttons
+
+Copy everything in this box into ChatGPT or Claude.
 
 ```text
-I am a beginner. Help me write one React component in TypeScript with Tailwind CSS.
-Give me the whole file first. Then explain it line by line in simple words.
+Help me write one small file for my team's hackathon website. I know Java and C++, but TypeScript and React are new to me.
 
-File: web/src/pages/notice/LanguageSwitch.tsx
+THE PROJECT
+Kuhu is a website where college students check whether a notice is real. An office writes each notice in English, and sometimes in Hindi and Telugu too. We use React 19, TypeScript and Tailwind CSS 4.
 
-Keep this start exactly as it is:
+MY JOB
+Write LanguageSwitch: a row of buttons above the notice. Tapping one shows the notice in that language.
+
+THE FILE TODAY: web/src/pages/notice/LanguageSwitch.tsx
 
 import type { Lang } from '../../../../shared/src/types.ts'
-// Lang is 'en' | 'hi' | 'te'
 
 interface LanguageSwitchProps {
   /** The languages this notice was written in. English is always there. */
@@ -29,88 +39,65 @@ interface LanguageSwitchProps {
   onChange: (lang: Lang) => void
 }
 
-export function LanguageSwitch({ available, value, onChange }: LanguageSwitchProps) {
-
-What it must do:
-- If there is only one language in "available", return null.
-- Otherwise show one button for each language in "available", in a row.
-- The names on the buttons are: en = English, hi = हिन्दी, te = తెలుగు.
-- Tapping a button calls onChange with that language.
-- Every button has type="button", aria-pressed, and lang set to its language.
-
-How it must look:
-- The row: flex flex-wrap gap-2 mb-5
-- Every button: min-h-11 rounded-full px-4 font-semibold transition-colors
-- The chosen button: bg-ink text-paper
-- The other buttons: bg-ink-wash text-ink
-
-Rules: use only these class names for colours. Normal Tailwind colours such as
-bg-blue-500 are switched off in our project. Do not use any other library.
-```
-
-**Check it:** open http://localhost:5173/n/K7QX2MD5 and tap all three. Then open http://localhost:5173/n/H8TK4WA2. If that notice has only English, there should be no buttons.
-
-**Push it:** follow "How to push" in [the plan](../PLAN.md), with the branch name `p2-language-switch`.
-
-## Step 2. What it said before (push by 11:30 AM)
-
-**File:** `web/src/pages/notice/EarlierVersions.tsx`
-**What it does:** when an office changed a notice, students can open the older words.
-
-```text
-I am a beginner. Help me write one React component in TypeScript with Tailwind CSS.
-Give me the whole file first. Then explain it line by line in simple words.
-
-File: web/src/pages/notice/EarlierVersions.tsx
-
-Keep this start exactly as it is:
-
-import type { Lang, PublicVersion } from '../../../../shared/src/types.ts'
-import { Sheet } from '../../ui/Screen.tsx'
-import { when } from '../../words.ts'
-
-interface EarlierVersionsProps {
-  /** Older versions of the notice, newest first. Empty when it never changed. */
-  versions: PublicVersion[]
-  lang: Lang
+/** Lets a student read the notice in English, Hindi or Telugu. */
+export function LanguageSwitch(_props: LanguageSwitchProps) {
+  return null
 }
 
-export function EarlierVersions({ versions, lang }: EarlierVersionsProps) {
+Lang is the type 'en' | 'hi' | 'te'. The page already uses my component like this:
 
-What you need to know:
-- PublicVersion is { number: number, text: { en: { title, body }, hi?: { title, body }, te?: { title, body } }, approvedAt: string }
-- when(version.approvedAt) gives words such as "today, 3:30 pm".
-- <Sheet className="..."> is a white sheet of paper that you can put things in.
+<LanguageSwitch available={available} value={lang} onChange={setLang} />
 
-What it must do:
-- If "versions" is empty, return null.
-- Otherwise show a <section> with the heading "What it said before" (h2).
-- Under it, one <Sheet> for each version, with a <details> inside.
-- The <summary> says: Posted {when(version.approvedAt)}
-- Inside are the old title and the old body, in the chosen language. If that
-  language is missing, use English. Set lang on the element around the words.
+The page remembers which language was chosen, so this file needs no useState.
 
-How it must look:
-- section: mt-8
-- h2: text-[1.35rem] font-bold
-- Sheet: mt-3 p-5
-- summary: min-h-11 content-center font-semibold
-- old title: mt-2 font-bold text-ash
-- old body: mt-1 whitespace-pre-line text-ash
+WHAT IT MUST DO
+1. If "available" has only one language, return null, because there is nothing to choose.
+2. Otherwise, show one button for each language in "available", in that order.
+3. The names on the buttons are English for en, हिन्दी for hi and తెలుగు for te. Copy them exactly.
+4. Tapping a button calls onChange with its language.
+5. For blind students who use a screen reader: put the buttons inside <div role="group" aria-label="Language">. Give every button type="button" and lang set to its language. Set aria-pressed to true on the chosen button and false on the others.
 
-Rules: use only these class names for colours. Do not use any other library.
+HOW IT MUST LOOK
+Use exactly these class names. Other colours are switched off in our project.
+- The row: mb-5 flex flex-wrap gap-2
+- Every button: min-h-11 rounded-key px-4 font-semibold transition-colors
+- The chosen button also has: bg-ink text-paper
+- The other buttons also have: bg-ink-wash text-ink hover:bg-ink/15
+
+RULES
+- Keep the import, the interface and the name LanguageSwitch as they are.
+- Do not import React, and do not add any library.
+- Keep the code short, with simple names.
+
+YOUR ANSWER
+1. First, give me the whole file in one code block, ready to paste.
+2. Then explain it line by line in simple words. Compare every new idea to Java.
+3. Then ask me three questions that a hackathon judge could ask about this file. Ask them one at a time, wait for my answer, and tell me what I got wrong.
 ```
 
-**Check it:** open http://localhost:5173/n/K7QX2MD5. The older words said 11 January. Try it in Telugu too.
+**When you have the answer:**
 
-## After that
+1. Open `web/src/pages/notice/LanguageSwitch.tsx`, select everything, paste the new code over it and save.
+2. Open http://localhost:5173/n/K7QX2MD5. You should see three buttons. Tap each one: the notice changes its language.
+3. Open http://localhost:5173/n/H8TK4WA2. This notice has only English, so there should be no buttons.
+4. Answer the AI's three questions.
+5. Add a line to `docs/ai-usage/person-2.md`.
+6. Push it. Follow "How to push" in [the plan](../PLAN.md), with the branch name `p2-language-switch`.
 
-Person 1 sends you a prompt for each of these.
+## Files to learn
 
-1. **"Notices you checked" (1:30 PM).** The front page remembers, on that phone only, which notices a student has checked. When one of them changes, it says so. Many students never look twice, so this matters.
-2. **"Ask the office" (4:30 PM).** When nobody has posted a message, the student can send it to the office. The office answers once, and everyone who pastes the same message sees the answer.
-3. **Cab form (6:30 PM)**, if we get that far.
-4. **Your part of the README and the video:** showing how a student checks a notice.
+Know these six well enough to explain them line by line.
+
+| File | What it does |
+|---|---|
+| `web/src/pages/notice/LanguageSwitch.tsx` | Your language buttons |
+| `web/src/pages/notice/EarlierVersions.tsx` | Your list of what the notice said before |
+| `web/src/pages/NoticePage.tsx` | The page a student sees after a chirp. It uses both of your files |
+| `web/src/pages/notice/Verdict.tsx` | The big coloured answer at the top |
+| `web/src/pages/CheckPage.tsx` | Answers "is this message real?" |
+| `web/src/pages/check/MarkedText.tsx` | Crosses out wrong words and underlines the right ones |
+
+Know in one sentence: `ListenPage.tsx` (the front page), `hooks.tsx` (loads things from the server), `api.ts` (every question the site asks the server).
 
 ## Be ready to explain
 

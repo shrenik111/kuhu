@@ -1,0 +1,252 @@
+# Kuhu, explained from start to end
+
+For everyone in the team. Read it once before you start. It takes about 15 minutes, and after that you should be able to explain Kuhu to someone who has never heard of it.
+
+## 1. The idea in one minute
+
+College notices travel as WhatsApp forwards. Anyone can edit a forward before sending it on, so nobody can tell which copy is real, or whether it is still the latest one.
+
+Kuhu gives every notice its own short sound, called a **chirp**. Play the chirp near a phone that has Kuhu open, and the phone shows the original notice from the office that wrote it.
+
+So Kuhu answers one question: **is this notice real, and is it still the latest version?**
+
+"Kuhu" is the call of the koel. You know the bird by its call, and a real notice by its chirp.
+
+It is **a website, not an app**. One link works on iPhones, Android phones and the judges' laptops. Students install nothing and need no account.
+
+## 2. The problem
+
+- **Fakes happen.** In April 2022, Osmania University had to [warn students about a fake exam circular](https://telanganatoday.com/hyderabad-osmania-university-issues-alert-on-fake-exam-circular).
+- **Old copies stay around.** When an exam date changes, the first message is still in every group.
+- **Checking takes work.** A student has to call the office, or find the right page on the college website and compare.
+
+The hackathon asks for one campus workflow that runs on WhatsApp groups or Google Forms today. Ours is **official notices**, from the clerk who writes one to the student who wants to know if it is true.
+
+Three kinds of people use Kuhu: clerks who write notices, heads of offices who approve them, and students who check them.
+
+## 3. One notice, from start to end
+
+Everyone here is made up. They are the sample people in our demo.
+
+1. **Write.** Kavya, a clerk in the Exam Branch, writes that the exams start on 11 January. Students can't see it yet.
+2. **Approve.** Suresh, the head of the Exam Branch, reads it and approves it. Nobody can approve their own notice, so one stolen account is not enough to post a fake.
+3. **Play.** Kuhu has given the notice a code, `K7QX-2MD5`, and turned the code into a chirp. The office plays it in class, in the hostel or on the bus, or sends it as a voice note.
+4. **Check.** Arjun, a student, opens Kuhu and taps Listen. The phone hears the chirp and shows the original notice.
+5. **Change.** The exams move to 18 January. Kavya writes the new words and Suresh approves them. The chirp stays the same, so even an old voice note now leads to the new date.
+6. **Withdraw.** If a notice was a mistake, the head takes it back and gives a reason. Everyone who checks the notice can read that reason.
+
+The top of the page answers the student by its colour:
+
+| Colour | The page says | What it means |
+|---|---|---|
+| Violet | This notice is real | An office posted it and it still stands. If the words were changed, the page says so |
+| Red | This notice was withdrawn | The office took it back |
+| Black | We can't confirm this notice | No office posted it in Kuhu. We never call it fake, because that office may simply not use Kuhu |
+
+## 4. How the sound works
+
+**A chirp carries only the code, never the notice.** The words always come from our own server. If you remember one thing from this page, remember this. It is why copying a chirp does no harm.
+
+- **The code** has 8 characters. The first 6 are random, which gives about a billion possible codes. The last 2 are worked out from the first 6. If noise changes one or two characters, they no longer match, and the phone keeps listening instead of showing the wrong notice.
+- **The chirp** starts with a short koel call. Then the code plays as tones. Together they take about two and a half seconds.
+- **It plays three times,** because in a noisy place one play is easy to miss.
+- **There are two kinds.** The normal chirp is easy to hear, and it survives being squeezed like a WhatsApp voice note. The high chirp is lost in voice notes. Many older people can't hear it, but students may notice a faint, high whistle. We keep it for attendance (part 7).
+- **The seal** is the round stamp on every notice. It has 30 lines, one for each tone of the chirp. It is a picture of the sound, not the proof. The proof is the answer from our server.
+
+**What we made ourselves:** the koel call, the code with its check characters, the seal, the part that listens, the approval steps and the message check.
+
+**What we did not make:** turning text into tones and back. A free library called [ggwave](https://github.com/ggerganov/ggwave) does that, and our README names it. Never tell a judge that we invented this part.
+
+## 5. How a student can check a notice
+
+| What they have | What they do |
+|---|---|
+| Someone is playing the chirp | Tap **Listen** |
+| A voice note on the same phone | Open the file in Kuhu, because a phone can't listen to itself |
+| A code on paper | Type the code |
+| Only the forwarded text | Paste it |
+
+**Sound comes first.** Pasting is the backup for a student at home, when nobody is there to play the chirp. That is why it sits below the Listen button.
+
+When someone pastes a text, Kuhu finds the notice it was copied from. Then it marks every word that was changed, added or left out, and ignores greetings around the notice. If no office posted anything like it, Kuhu says that it can't confirm the message, and shows the closest notices if there are any.
+
+## 6. Questions we asked ourselves
+
+Judges will ask these too. The longer answers are in [QUESTIONS.md](QUESTIONS.md).
+
+**Why can't the professor just say it in class?**
+That reaches only the students in that room, at that moment. Hostel and bus notices never go through a class, a fake can arrive at night, and dates change after they are announced.
+
+**What stops someone from copying a chirp?**
+Nothing, and it does no harm. The copy still leads to the original notice.
+
+**What if someone puts a real chirp on a fake message?**
+The phone shows what the office really wrote, so the student sees that the message says something else.
+
+**Can someone make a chirp for a fake notice?**
+They can make the sound, but there is no notice behind it. Kuhu says "We can't confirm this notice".
+
+**What if an office account is stolen?**
+The thief can write a notice, but a second person in that office has to approve it. Even if our code had a mistake, the database would refuse it.
+
+**What if two people press a button at the same moment?**
+Only one of them counts. The other person is told what happened.
+
+**What if the place is loud?**
+Noise can hide a chirp, but it can't turn it into another notice. Holding the phone closer helps a lot, and the code can always be typed.
+
+**Why sound, and not a QR code?**
+One chirp reaches a whole room at once, and a voice note has nothing to scan. A QR code can also open any website. A chirp can only look up a code on our own server.
+
+## 7. Next: who was in the room (not built yet)
+
+The second use of the same sound is attendance. Anyone can fill in a forwarded Google Form from home. In Kuhu, the teacher's laptop plays a new high chirp every few seconds, and only phones that hear it are counted.
+
+| Our rule | Why |
+|---|---|
+| Only the live microphone counts. There is no file button, no text box and no code to type | A recording or a forwarded code must never count |
+| The code changes every few seconds, and our server refuses old ones | A recording arrives too late |
+| A phone has to hear three different chirps | In our test, 1 of 30 chirps got through a WhatsApp video call. One lucky chirp must not be enough |
+| One phone can mark only one student | Otherwise one person could mark all their friends |
+| The teacher compares our count with the people in the room | We can't stop someone from carrying a friend's phone to class |
+
+## 8. Later, for the final
+
+- **Shared cab.** When a notice cancels a bus, students who are going the same way can share a cab. The cost of each kilometre is split between the people who are in the car at that point.
+- **Airplane-mode quiz.** Anyone can answer a Google Forms test with ChatGPT. In Kuhu, students download a locked quiz and go offline. The teacher's chirp unlocks it, because sound still reaches an offline phone. The questions stay open only while the phone is offline. If someone goes online, the page tells the teacher. It can't stop someone who has a second phone.
+
+First we have to ask the organisers whether we may add features after Round 1.
+
+## 9. What works, and what we still build
+
+| Part | State today | Who |
+|---|---|---|
+| Write, approve, change and play a notice | Works | Person 1 |
+| Check by listening, voice note, code or pasted text | Works | Person 1 |
+| Live link | Missing. Without it we are not judged | Person 1 |
+| Read a notice in three languages | The words are ready, the buttons are missing | Person 2, prompt 1 |
+| Write a notice in three languages | The server is ready, the form has only English | Person 3, prompt 2 |
+| See what a notice said before | The server is ready, the page is missing | Person 2, prompt 3 |
+| "Notices you checked": says when one has changed | Not built | Person 2, prompt 4 |
+| Withdraw a notice, send it back or put it back | The server is ready, the buttons are missing | Person 3, prompt 5 |
+| "Ask the office" about a message nobody can confirm | Not built | Person 1 on the server, then Person 2, prompt 6 |
+| QR code on the play page | Not built | Person 3, prompt 7 |
+| Who was in the room | Not built | Person 1 |
+| Demo video | Not recorded. Without it we are not judged | Everyone |
+
+The times are in [the plan](PLAN.md).
+
+## 10. How the code is laid out
+
+```
+web/      what people see: pages, buttons and colours
+server/   what decides and remembers: sign-in, approvals and the database
+shared/   what both sides need: codes, chirps, seals and the message check
+docs/     this guide, the plan and our task sheets
+```
+
+This is what happens when a phone hears a chirp:
+
+1. `web/src/sound/listen.ts` takes sound from the microphone and finds the code in it.
+2. `web/src/api.ts` asks our server for the notice with that code.
+3. `server/src/app.ts` receives the question and hands it to `server/src/notices.ts`.
+4. `notices.ts` reads the notice from the database. The tables are in `server/src/schema.sql`.
+5. `web/src/pages/NoticePage.tsx` shows the answer.
+
+Everything else in Kuhu works the same way: a page asks, the server decides, and the page shows the answer.
+
+| We use | For |
+|---|---|
+| React | The pages. Each piece of the screen is a function that returns what to show |
+| Tailwind CSS | How things look, written as class names such as `bg-ink` |
+| Node.js and Express | Our own server. The rules ask for one, and discourage ready-made ones such as Firebase |
+| Postgres | The database |
+| TypeScript | The language of all our code. It is JavaScript with types |
+
+### If you know Java, you can already read most of it
+
+| Java | TypeScript |
+|---|---|
+| `int count = 5;` | `const count: number = 5` |
+| `String name` | `name: string` |
+| `int add(int a, int b) { ... }` | `function add(a: number, b: number): number { ... }` |
+| `List<String>` | `string[]` |
+| `x -> x * 2` | `(x) => x * 2` |
+
+`if`, `for`, `while`, `return` and `try/catch` work almost the same way. Three things are new, so learn these first:
+
+1. **React components:** a function that returns a piece of the screen. These are the `.tsx` files.
+2. **`useState`:** how a page remembers something, such as the chosen language.
+3. **`async` and `await`:** wait for something slow, such as an answer from the server, without freezing the page.
+
+### Which files you have to know
+
+Nobody has to know all of them. Each person learns six files well enough to explain them. Your list, with questions a judge may ask, is on your task sheet: [person 1](tasks/person-1.md), [person 2](tasks/person-2.md), [person 3](tasks/person-3.md). When you build something new, its file joins your list.
+
+Before the final, each of us explains our files to the others, because the judges may ask any of us.
+
+## 11. How we work
+
+1. **Set up your laptop** once, with [these steps](tasks/setup.md).
+2. **Get your prompt from Person 1.** They come one at a time. Copy the whole prompt into ChatGPT or Claude. It already contains everything the AI needs to know.
+3. **Paste the answer** into the file that the prompt names, and save.
+4. **Check it** with the steps on your task sheet. If something is broken, give the AI the full error message.
+5. **Understand it.** Every prompt ends with the AI asking you questions about the code. Answer them, and ask again until it is clear.
+6. **Add one line** to your file in `docs/ai-usage/`: which AI you used, and for what.
+7. **Push it** from your own GitHub account, on your own branch. The commands are in [the plan](PLAN.md). Person 1 checks it and merges it.
+
+Free ChatGPT and free Claude both stop after a number of messages. Use one for code and the other for questions, so that you don't run out in the middle of a job.
+
+Stuck for 20 minutes? Ask in the group, and send a screenshot.
+
+## 12. Rules we must not break
+
+- **Name every AI tool** in the README. Using AI is allowed. Hiding it can get us disqualified.
+- **Be able to explain your own code.** A team that can't may be disqualified.
+- **Use nothing from older projects,** not even our own.
+- **Use no real student data,** and put no passwords or phone numbers in the repository.
+- **Credit every library** in the README. Ask Person 1 before you add one.
+- **Push small pieces from your own account,** when you make them. The judges read our history.
+- **Submit a working live link and a video.** If one is missing, we are not judged at all.
+
+Round 1 is scored on the technical side (30 points), the problem and workflow (20), messy cases (20) and how easy Kuhu is to use (15). The last 15 points are for the presentation and questions in the final. One workflow that works completely scores better than many half-built ones.
+
+## 13. What we have tested
+
+| Test | Result |
+|---|---|
+| Real phone, about 30 cm from a Mac, normal chirp | Heard 10 of 10 |
+| WhatsApp video call, normal chirp, three tries of ten | Heard 0, 0 and 1 |
+| Google Meet, normal chirp | Heard 0 of 10 |
+| Noise as strong as the chirp, played three times, simulated on a computer | All phones heard it |
+| Noise twice as strong, played three times, simulated | 80% heard it. At half the distance, all did, even with one play |
+| Automatic tests of our code | 44 of 44 pass |
+
+**Not tested yet:** phone to phone, two metres apart, a real noisy room, a real WhatsApp voice note, the high chirp on a real phone, and iPhones. If a judge asks, say so. We only claim what we have tried.
+
+## 14. What Kuhu can't do
+
+- It helps only people who check. Someone who trusts a fake without opening Kuhu can still be fooled.
+- It needs internet to look up a notice.
+- In a very loud crowd, the phones have to be close together.
+- Chirps don't get through video calls. For an online class, send the code or the sound file.
+- Two people in one office who work together can post something false. Both names stay in the log.
+
+Tell the judges about these before they ask. The problem statement says that honest teams who plan around their limits will be rewarded.
+
+## 15. Words we use
+
+| Word | Meaning |
+|---|---|
+| Chirp | The short sound that carries a notice's code |
+| Code | The 8 characters that belong to one notice, such as `K7QX-2MD5` |
+| Seal | The round stamp, drawn from the tones of the chirp |
+| Version | One set of words for a notice. A change makes a new version, and we keep the old ones |
+| Live | Approved, so students can see it |
+| Withdraw | Take a live notice back |
+| Component | A function in React that returns one piece of the screen |
+| Props | The values that a page hands to a component |
+| API | The list of questions our website can ask our server |
+| Branch | Your own copy of the code, where you can't break anything for the others |
+| Pull request | Asking Person 1 to add your branch to the main code |
+| Merge | Adding it |

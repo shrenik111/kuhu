@@ -5,7 +5,7 @@ import type { GGWave } from 'ggwave'
 
 /**
  * voice: tones you can hear. They survive a WhatsApp voice note.
- * room:  tones too high for most people to hear. Voice notes throw them away,
+ * room:  very high tones, which only young ears may notice. Voice notes throw them away,
  *        so only phones that are really in the room can catch them.
  */
 export type Band = 'voice' | 'room'

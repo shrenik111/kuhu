@@ -1,6 +1,8 @@
 # Our plan
 
-**Submit by Monday night, 28 December.** Round 1 closes on Tuesday, 29 December, 10:00 PM. Tuesday is only a spare day.
+New here? Read [the team guide](TEAM_GUIDE.md) first.
+
+**Submit by 6 PM on Tuesday, 29 December.** Round 1 closes at 10:00 PM that day, so this leaves four hours for surprises.
 The final is on 9 January 2027, 11 AM to 1 PM, at IIT Hyderabad.
 
 ## Rules that can get us disqualified
@@ -36,40 +38,40 @@ Read [the questions judges may ask](QUESTIONS.md) before the video and before th
 3. **Three languages**: English, Hindi and Telugu.
 4. **Changes reach people**: the front page says when a notice you checked has changed. When nobody posted a message, students can ask the office.
 5. **Who was in the room**: only the live microphone counts. No files, no typing, no pasting. The code changes every few seconds, so a recording is too old by the time a friend gets it.
-6. **Shared cab**: when a bus is cancelled. We start this only if 1 to 5 work by 4 PM on Monday. If not, it moves to the final.
+6. **Shared cab**: when a bus is cancelled. This is for the final, because parts 3 to 5 were not ready by 4 PM on Monday.
 7. **Airplane-mode quiz**: for the final. Ask the organisers if we may add features after Round 1.
 
 ## Who pushes when
 
-Pushes rotate, so it is never the same person. If your piece is not finished, push the part that works.
+Pushes rotate, so it is never the same person. If your piece is not finished, push the part that works. Person 1 sends the prompts one at a time, in this order.
 
-**Tonight, until 1:30 AM on Sunday 27 December**
+**Monday 28 December, tonight**
 
-| Who | What |
-|---|---|
-| Person 1 | Push the starting code and invite persons 2 and 3 |
-| Persons 2 and 3 | [Set up your laptop](tasks/setup.md). If you finish early, start step 1 on your task sheet |
-
-**Monday 28 December**
-
-| Time | Who | What |
+| Aim for | Who | What |
 |---|---|---|
-| 9:30 AM | Person 1 | The live link in the README |
-| 10:00 AM | Person 2 | Language switch |
-| 10:30 AM | Person 3 | Hindi and Telugu for the hostel notice, and the sound test results |
-| 11:30 AM | Person 2 | What the notice said before |
-| 12:00 PM | Person 3 | Notice form in three languages |
-| 12:30 PM | Person 1 | High chirp and attendance, and questions to the office, on the server |
-| 1:30 PM | Person 2 | "Notices you checked": says when one has changed |
-| 2:30 PM | Person 3 | Withdraw and send-back forms |
-| 4:00 PM | Person 1 | Attendance on the screen. We decide about the cab |
-| 4:30 PM | Person 2 | "Ask the office": a button for messages that nobody can confirm |
-| 5:30 PM | Person 3 | QR code on the play page, second round of sound tests |
-| 6:30 PM | Person 2 | Cab form, or polish |
-| 7:00 PM | Person 1 | Cab split, or fixes |
-| 8:00 PM | | No new features. Only fixes, documents and the video |
-| 9:00 PM | Everyone | Record the video, 3 to 5 minutes |
-| 10:30 PM | Person 1 | Make the repository public and submit |
+| Now | Persons 2 and 3 | Read [the team guide](TEAM_GUIDE.md), then [set up your laptop](tasks/setup.md) |
+| 8:30 PM | Person 1 | Put the site online, and the live link in the README |
+| 9:30 PM | Person 2 | Prompt 1: language buttons |
+| 10:30 PM | Person 3 | Prompt 2: notice form in three languages |
+| 11:30 PM | Person 2 | Prompt 3: what the notice said before |
+| 12:30 AM | Person 1 | The server part of attendance and of "Ask the office" |
+
+**Tuesday 29 December**
+
+| Aim for | Who | What |
+|---|---|---|
+| 10:00 AM | Person 3 | Sound tests on two real phones, with the live link |
+| 11:00 AM | Person 2 | Prompt 4: "Notices you checked" |
+| 12:00 PM | Person 3 | Prompt 5: withdraw, send back and put back |
+| 1:00 PM | Person 1 | Attendance on the screen |
+| 2:00 PM | Person 2 | Prompt 6: "Ask the office" |
+| 2:30 PM | Person 3 | Prompt 7: QR code on the play page |
+| 3:00 PM | Everyone | No new features. Only fixes, tests and the README |
+| 4:00 PM | Everyone | Record the video, 3 to 5 minutes |
+| 6:00 PM | Person 1 | Make the repository public and submit |
+| 10:00 PM | | Round 1 closes |
+
+If we run late, leave out prompts from the end of the list, never the live link or the video.
 
 ## How to push
 
