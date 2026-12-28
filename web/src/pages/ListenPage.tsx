@@ -1,18 +1,22 @@
 import { useEffect, useRef, useState, type FormEvent } from 'react'
-import { useNavigate } from 'react-router'
+import { Link, useNavigate } from 'react-router'
 import { isRoomCode } from '../../../shared/src/attendance.ts'
 import { loadLibrary } from '../../../shared/src/chirp.ts'
 import { codesIn, readCode, showCode } from '../../../shared/src/code.ts'
 import { api, ApiProblem } from '../api.ts'
 import { useHere, useLoad } from '../hooks.tsx'
+import { newsAbout, type CheckedNotice, type News } from '../news.ts'
+import { seenNotices } from '../remember.ts'
 import type { Levels } from '../sound/levels.ts'
 import { hearFile, listen, NoMicrophone, passOn, type Listening } from '../sound/listen.ts'
 import { Button } from '../ui/Button.tsx'
 import { Field } from '../ui/Field.tsx'
-import { EarIcon, FileIcon, StopIcon } from '../ui/Icons.tsx'
+import { EarIcon, FileIcon, NextIcon, StopIcon } from '../ui/Icons.tsx'
 import { NoticeList } from '../ui/NoticeList.tsx'
 import { Screen, Sheet } from '../ui/Screen.tsx'
 import { OWN_TONES, SealDial } from '../ui/SealDial.tsx'
+import { CheckedNotices } from './listen/CheckedNotices.tsx'
+import { OwnQuestions } from './listen/OwnQuestions.tsx'
 
 type Status =
   | { step: 'ready' }
@@ -145,11 +149,13 @@ export function ListenPage() {
     return () => removeEventListener('online', again)
   }, [waitingFor])
 
+  const checked = useCheckedNotices()
   const [title, more] = headline(status)
   const busy = status.step === 'asking' || status.step === 'checking' || status.step === 'reading'
 
   return (
     <Screen title="Kuhu">
+      <NewsStrip news={checked.filter((each) => each.news)} />
       <div className="mx-auto grid w-full max-w-[1240px] flex-1 lg:grid-cols-[minmax(0,1fr)_minmax(0,1.1fr)] lg:content-center lg:gap-x-6 lg:pb-8">
         <div className="gutter min-h-[11.5rem] pt-1 lg:row-start-1 lg:min-h-0 lg:self-end" role="status">
           <h1 className="poster max-w-[9ch] text-[clamp(3.1rem,14.5vw,6.5rem)]">{title}</h1>
@@ -175,8 +181,44 @@ export function ListenPage() {
 
         <OtherWays onFile={openFile} busy={busy} />
       </div>
-      <Latest />
+      <Latest checked={checked} />
     </Screen>
+  )
+}
+
+/** The notices that were checked on this phone, the way they are now. */
+function useCheckedNotices(): CheckedNotice[] {
+  const [seen] = useState(seenNotices)
+  const { data: now } = useLoad(async () => (seen.length > 0 ? api.cards(seen.map((each) => each.code)) : []), 'checked')
+  return seen.flatMap((each) => {
+    const notice = now?.find((card) => card.code === each.code)
+    return notice ? [{ notice, news: newsAbout(notice, each) }] : []
+  })
+}
+
+const HAPPENED: Record<News, string> = { changed: 'has changed', withdrawn: 'was withdrawn', restored: 'counts again' }
+
+/** Right at the top, because somebody may still go by the old words. */
+function NewsStrip({ news: all }: { news: CheckedNotice[] }) {
+  if (all.length === 0) return null
+  const [{ notice, news }] = all
+  const look = 'mb-4 bg-ink font-semibold text-paper hover:underline'
+  const line = (
+    <span className="gutter mx-auto flex min-h-12 max-w-[1240px] items-center gap-3 py-2.5 leading-snug">
+      <span className="flex-1">
+        {all.length === 1 ? `A notice you checked ${HAPPENED[news!]}: ${notice.title}` : `There is news about ${all.length} notices you checked`}
+      </span>
+      <NextIcon className="size-5" />
+    </span>
+  )
+  return all.length === 1 ? (
+    <Link to={`/n/${notice.code}`} className={look}>
+      {line}
+    </Link>
+  ) : (
+    <a href="#checked" className={look}>
+      {line}
+    </a>
   )
 }
 
@@ -241,11 +283,14 @@ function OtherWays({ onFile, busy }: { onFile: (file: File | undefined) => void;
   )
 }
 
-function Latest() {
+function Latest({ checked }: { checked: CheckedNotice[] }) {
   const { data: notices, problem } = useLoad(api.latest, 'latest')
+  const { data: questions } = useLoad(api.ownQuestions, 'own questions')
   return (
     <section className="gutter bg-paper py-10">
       <div className="mx-auto max-w-[1200px]">
+        {questions && questions.length > 0 && <OwnQuestions questions={questions} />}
+        <div id="checked">{checked.length > 0 && <CheckedNotices notices={checked} />}</div>
         <h2 className="poster text-[2.3rem]">Latest notices</h2>
         {problem && <p className="mt-3">{problem.message}</p>}
         {notices && <NoticeList notices={notices} />}

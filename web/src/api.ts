@@ -1,6 +1,7 @@
 // Every question the website asks the server goes through here.
 
 import type {
+  AskedMessage,
   ClassCard,
   FindAnswer,
   HereAnswer,
@@ -8,7 +9,9 @@ import type {
   Me,
   NoticeCard,
   NoticeTexts,
+  Office,
   OfficeNotice,
+  OfficeQuestion,
   OwnRound,
   PublicNotice,
   Round,
@@ -49,9 +52,17 @@ const office = (code: string, action: string) => `/office/notices/${code}/${acti
 
 export const api = {
   latest: () => ask<NoticeCard[]>('GET', '/notices'),
+  /** How some notices are now. */
+  cards: (codes: string[]) => ask<NoticeCard[]>('GET', `/notices?codes=${codes.join()}`),
   /** Which notice was this message copied from? The message is compared and then forgotten. */
   find: (message: string) => ask<FindAnswer>('POST', '/notices/find', { message }),
   notice: (code: string) => ask<PublicNotice>('GET', `/notices/${code}`),
+
+  offices: () => ask<Office[]>('GET', '/offices'),
+  /** Sends a message to an office. If somebody already did, this phone joins them. */
+  askOffice: (message: string, office?: number) => ask<AskedMessage>('POST', '/questions', { message, office }),
+  /** What this phone asked about lately, and what the offices said. */
+  ownQuestions: () => ask<AskedMessage[]>('GET', '/questions'),
 
   me: () => ask<Me | null>('GET', '/session'),
   signIn: (login: string, password: string) => ask<Me>('POST', '/session', { login, password }),
@@ -59,13 +70,20 @@ export const api = {
 
   officeNotices: () => ask<OfficeNotice[]>('GET', '/office/notices'),
   /** requestId is made once per form, so sending the same form twice makes one notice. */
-  write: (requestId: string, text: NoticeTexts) => ask<{ code: string }>('POST', '/office/notices', { requestId, text }),
+  write: (requestId: string, text: NoticeTexts, question?: number) =>
+    ask<{ code: string }>('POST', '/office/notices', { requestId, text, question }),
   change: (code: string, text: NoticeTexts) => ask<object>('POST', office(code, 'change'), { text }),
   approve: (code: string, number: number) => ask<object>('POST', office(code, 'approve'), { number }),
   sendBack: (code: string, number: number, note: string) => ask<object>('POST', office(code, 'send-back'), { number, note }),
   withdraw: (code: string, reason: string) => ask<object>('POST', office(code, 'withdraw'), { reason }),
   restore: (code: string) => ask<object>('POST', office(code, 'restore'), {}),
   log: (code: string) => ask<LogLine[]>('GET', office(code, 'log')),
+
+  officeQuestions: () => ask<OfficeQuestion[]>('GET', '/office/questions'),
+  deny: (question: number) => ask<object>('POST', `/office/questions/${question}/deny`, {}),
+  dismiss: (question: number) => ask<object>('POST', `/office/questions/${question}/dismiss`, {}),
+  passToOffice: (question: number, office: number) => ask<object>('POST', `/office/questions/${question}/pass`, { office }),
+  reopen: (question: number) => ask<object>('POST', `/office/questions/${question}/reopen`, {}),
 
   classes: () => ask<ClassCard[]>('GET', '/classes'),
   /** Starts a round of attendance, or finds the one that is already running. */
