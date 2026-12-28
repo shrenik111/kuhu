@@ -55,8 +55,7 @@ Pushes rotate, so it is never the same person. If your piece is not finished, pu
 | 12:15 AM | Person 3 | Prompt 5: withdraw, send back and put back. Also show the head all three languages before approving |
 | 12:30 AM | Person 1 | "Ask the office" and "Notices you checked": the server, and the pages around them |
 | 12:45 AM | Person 2 | Prompt 4: "Notices you checked" |
-| 1:15 AM | Person 4 | Prompt 7: QR code on the play page |
-| 1:30 AM | Person 3 | Prompt 8: "Ask the office", the office's side |
+| 12:45 AM | Person 1 | QR code on the play page, and "Ask the office", the office's side |
 | 2:00 AM | Person 2 | Prompt 6: "Ask the office", the student's side |
 | 2:15 AM | Persons 3 and 4 | Try to break the live site. Send Person 1 what went wrong |
 | 2:30 AM | Person 1 | Airplane-mode quiz |
