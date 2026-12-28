@@ -77,5 +77,8 @@ One office is enough to start. For everything else we say "We can't confirm this
 **What breaks first with 10 times the students?**
 Looking up a code is one small read. For attendance, we tried 600 phones in 10 classes at the same moment, and the slowest answer took 21 milliseconds on a laptop. When 600 phones handed in a quiz at the same moment, it was a tenth of a second. Comparing pasted text is the heavy part, because it reads the newest 500 notices and 500 questions every time. That takes about 25 milliseconds, so one server manages about 40 checks a second. Next we would let Postgres pick the likely ones first. The count of wrong passwords is also kept in one server's memory, so it would have to move into the database.
 
+**Can the admin really delete everything?**
+Only in this demo. Everybody can sign in to it, so it needs a way back to the samples. A real college would not get this button, because the log of who did what has to stay.
+
 **Did AI write this?**
 AI tools helped a lot, and the README says which ones and for what. Each of us can explain the files on our own task sheet.

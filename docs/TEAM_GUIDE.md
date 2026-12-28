@@ -165,6 +165,7 @@ It can't stop someone who has a second phone, or an AI that runs on the phone it
 | See what a notice said before | Works | Person 2 |
 | "Notices you checked": says when one has changed | Works | Person 2 |
 | Put a withdrawn notice back (the admin) | Works | Person 1 |
+| Put the whole demo back to its samples (the admin) | Works | Person 1 |
 | Withdraw a notice or send it back, and check every word before approving | Works | Person 3 |
 | "Ask the office" about a message nobody can confirm | Offices can answer. The student's part is missing | Person 1, then Person 2, prompt 6 |
 | QR code on the play page and for attendance | Works | Person 1 |
@@ -265,7 +266,7 @@ Round 1 is scored on the technical side (30 points), the problem and workflow (2
 | Quiz in Chrome, really offline, with a sound file in place of the microphone | The chirp opened it. After a reload with our server switched off, every answer was still there. It was handed in when the server came back |
 | 600 phones hand in a quiz at the same moment, each of them twice | Every quiz counted once. The slowest answer took a tenth of a second |
 | A chirp squeezed the way YouTube squeezes sound, simulated | Still heard, also at a quarter of the usual quality |
-| Automatic tests of our code | 109 of 109 pass |
+| Automatic tests of our code | 113 of 113 pass |
 
 **Not tested yet:** attendance and quizzes with real phones, phone to phone, two metres apart, a real noisy room, a real WhatsApp voice note, the high chirp on a real phone, and iPhones. If a judge asks, say so. We only claim what we have tried.
 

@@ -24,6 +24,8 @@ URGENT!! Hall tickets will be given only after paying a fine of ₹200 to your c
 
 The quiz works on one laptop too. Sign in as the student in a private window, and take that window offline in the browser's developer tools (Network, then Offline). The code to type is on the teacher's page, under "A phone hears nothing?".
 
+Everybody can sign in to this demo, so somebody may have changed it before you. To get the samples back, sign in as the admin (Leela B), scroll to the end of the page and press "Start the demo fresh".
+
 ## Why
 
 College notices travel as WhatsApp forwards. Anyone can edit one, and nobody can tell which copy is real or still up to date. Kuhu gives every notice its own short sound, a chirp. Play the chirp near a phone, and the phone shows the original notice from the office that wrote it.

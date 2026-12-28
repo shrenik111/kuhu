@@ -68,9 +68,9 @@ Pushes rotate, so it is never the same person. If your piece is not finished, pu
 | 11:00 AM | Person 4 | Hindi and Telugu checked by people who read them |
 | 12:00 PM | Everyone | Try to break Kuhu again, on real phones, and film it: these are shots for the video. Fix what we find |
 | 1:00 PM | Everyone | No new features from here on. Only fixes, tests and the README |
-| 2:00 PM | Everyone, led by Person 4 | Make the video, 3 to 5 minutes, with [the guide](VIDEO.md) |
+| 2:00 PM | Everyone, led by Person 4 | Person 1 starts the demo fresh. Then make the video, 3 to 5 minutes, with [the guide](VIDEO.md) |
 | 5:00 PM | Person 4 | Upload it. YouTube needs time until the sharp version is ready |
-| 6:00 PM | Person 1 | Make the repository public and submit |
+| 6:00 PM | Person 1 | Start the demo fresh, make the repository public and submit |
 | 10:00 PM | | Round 1 closes |
 
 If the night gets too short, the last pieces move to Tuesday before 1 PM. Nothing is dropped, but the live link and the video come first.
