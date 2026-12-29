@@ -32,6 +32,8 @@ Sign in on a laptop as Meera V and press "Take attendance". On every phone, open
 | Date and time | Laptop or speaker | Phones | Room, and how far away | Chirp | Counted | Seconds until the last one |
 |---|---|---|---|---|---|---|
 | 29 Dec, before 2:45 AM | Person 1's Mac | 1, Person 1's own (model not noted) | not noted | not noted | 1 of 1 | not noted |
+| 29 Dec, 3:27 AM | Person 2's laptop | 1 iPhone | not noted | not noted | 1 of 1 | about 10, counted from the tap on "I'm here" |
+| 29 Dec, 3:30 AM | Person 2's laptop | The same iPhone, then a second student on it | not noted | not noted | 1 of 1. The second student was refused | about 10 |
 | | | | quiet, 1 m | high | of | |
 | | | | quiet, 1 m | normal | of | |
 | | | | people talking, 3 m | automatic | of | |
@@ -47,6 +49,7 @@ On the laptop, open "Stacks and queues" as Meera V. On every phone, scan the QR 
 |---|---|---|---|---|---|
 | 29 Dec, before 2:45 AM | Person 1's phone (model not noted) | yes | not noted | not noted | not noted |
 | | an Android phone | | | | |
-| | an iPhone | | | | |
+| 29 Dec, 4:27 AM | Person 1's iPhone | It heard the chirp while it was still online. The questions opened once it was offline | not tried | about 2, and on the laptop 1 or 2 later | not tried |
+| 29 Dec, 4:57 AM | Person 1's phone | yes | not tried | not noted, but the laptop showed red | not tried |
 
 If a phone can't open the quiz in airplane mode, tell Person 1 at once, and write down the phone and the browser.
