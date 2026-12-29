@@ -170,7 +170,7 @@ It can't stop someone who has a second phone, or an AI that runs on the phone it
 | "Ask the office" about a message nobody can confirm | Works | Persons 1 and 2 |
 | QR code on the play page and for attendance | Works | Person 1 |
 | Quiz in airplane mode | Works, also with a real phone. Not tried with several real phones at once | Person 1 |
-| Demo video | Not recorded. Without it we are not judged. [The guide](VIDEO.md) is ready | Everyone |
+| Demo video | Done: [watch it](https://youtu.be/o-3tndx3nV0). How we made it: [the guide](VIDEO.md) | Everyone |
 
 The times are in [the plan](PLAN.md).
 
