@@ -2,7 +2,7 @@
 
 Everything is on this page. For each scene: how to set up the **frame**, what to **press**, and what to **say**.
 
-Without a video we are not judged. It has to be 3 to 5 minutes long, and ours takes a little under four.
+Without a video we are not judged. It has to be 3 to 5 minutes long, and ours takes about three and a half.
 
 **The idea.** Every team shows a screen. Our product is a sound, and a video has sound. So we play a real chirp and say: "Hold your phone near this video." The judge's phone turns violet and shows the real notice. Nobody has to believe us.
 
@@ -12,27 +12,11 @@ Without a video we are not judged. It has to be 3 to 5 minutes long, and ours ta
 
 **Alone, with one Mac and one phone?** Record in this order: scenes 2, 3, 6, 5, 4, 7, 8, 9, then the voice. Scene 1 needs three people. The must-haves are 2, 3, 4, 5 and the voice.
 
-## The first version is ready
+## The video is ready
 
-`Kuhu-sample.mp4` in our video folder is the whole video in 4K: every scene in order, with zooms, titles and the chirp. Only two things are missing:
+`Kuhu.mp4` in our video folder is the finished video in 4K: 3 minutes 34, with our own voice, all ten scenes and the chirp.
 
-1. **The voice.** Record the 15 blocks below (see [The voice](#the-voice)), and put each one where it starts.
-2. **Two short clips of scene 7.** The picture is black from 2:22 to 2:28. Put "a friend on a video call" and "a late recording" there.
-
-| Voice | Starts at | Voice | Starts at |
-|---|---|---|---|
-| `01` | 0:00 | `07b` | 2:15 |
-| `02` | 0:10 | `07c` | 2:22 |
-| `03` | 0:29 | `07d` | 2:26 |
-| `04a` | 0:49 | `08a` | 2:29 |
-| `04b` | 1:05 | `08b` | 2:56 |
-| `05` | 1:17 | `09` | 3:10 |
-| `06` | 1:43 | `10` | 3:32 |
-| `07a` | 1:58 |  |  |
-
-Block `04a` has to end before the first chirp. If it is too long, start it a little earlier.
-
-**Easier, on Person 1's Mac:** put the voice files into `video/voice`, named `01.m4a`, `02.m4a`, `03.m4a`, `04a.m4a` and so on, and run `./make.sh` in the folder `video/builder`. It builds the whole video again in about six minutes, and the pictures follow the voice.
+**To change something, on Person 1's Mac:** put a new voice file into `video/voice` under the same name (`01.m4a`, `04a.m4a` …), or a new clip into `video/clips`, and run `./make.sh` in the folder `video/builder`. It builds the whole video again in a few minutes, and the pictures follow the voice.
 
 The rest of this page explains how each scene was made.
 
@@ -109,7 +93,7 @@ Press "Sign in" and tap the name. There is no password to type. Always sign in *
 
 **iMovie:** cut hard to `01-title.png` for two seconds, with the koel's call.
 
-### 2. What Kuhu does (0:09 to 0:28)
+### 2. What Kuhu does (0:09 to 0:27)
 
 **Frame:** B.
 
@@ -122,7 +106,7 @@ Press "Sign in" and tap the name. There is no password to type. Always sign in *
 
 **iMovie:** the words "Hear it. See it." on the right. `qr-corner.png` goes on top as Picture in Picture and stays in the corner until scene 4.
 
-### 3. One writes, another approves (0:28 to 0:49)
+### 3. One writes, another approves (0:27 to 0:45)
 
 **Frame:** A. Two clips. When you edit, zoom in on Kavya's six fields and on "Send for approval", then on the button "Approve" in Suresh's clip.
 
@@ -139,7 +123,7 @@ Press "Sign in" and tap the name. There is no password to type. Always sign in *
 
 **iMovie:** cut away all pasting and loading.
 
-### 4. The chirp (0:49 to 1:16)
+### 4. The chirp (0:45 to 1:10)
 
 **Frame:** D. Alone: C, with the phone on the left.
 
@@ -159,7 +143,7 @@ Nothing for ten seconds. Only the chirp, three times.
 
 **iMovie:** use `04-table-clean`. The clean chirp is already in it, so don't add it again: two at once sound like an echo, and no phone understands them. No cuts after second 8.
 
-### 5. Somebody changed it (1:16 to 1:43)
+### 5. Somebody changed it (1:10 to 1:36)
 
 **Frame:** A. For the last step, two windows next to each other: the student on the left, the office on the right.
 
@@ -177,7 +161,7 @@ To repeat step 3, Suresh first presses "Take it back".
 
 **iMovie:** zoom in on the crossed-out date, later on the page that turns red.
 
-### 6. A date really moves (1:43 to 1:57)
+### 6. A date really moves (1:36 to 1:49)
 
 **Frame:** B.
 
@@ -191,7 +175,7 @@ To repeat step 3, Suresh first presses "Take it back".
 **Say:**
 > And when a date really moves? The sound stays the same, and now it leads to the new date. Phones that checked the old notice say so by themselves.
 
-### 7. Who is in the room (1:57 to 2:28)
+### 7. Who is in the room (1:49 to 2:24)
 
 **Frame:** D. Alone: C, with the phone on the right.
 
@@ -215,7 +199,7 @@ To repeat step 3, Suresh first presses "Take it back".
 
 **iMovie:** one word as a title on each of the three short shots.
 
-### 8. A quiz in airplane mode (2:28 to 3:10)
+### 8. A quiz in airplane mode (2:24 to 3:01)
 
 **Frame:** D. Alone: C, with the phone on the right. The small airplane at the top of the phone has to be visible.
 
@@ -236,7 +220,7 @@ Nothing for three seconds, while the questions disappear.
 
 **iMovie:** no cuts while the chirp plays. The name of your Wi-Fi may be visible for a moment, so cut or crop that part.
 
-### 9. Behind it (3:10 to 3:31)
+### 9. Behind it (3:01 to 3:20)
 
 **Frame:** A, with a Terminal window and big letters (Cmd and +).
 
@@ -249,7 +233,7 @@ Nothing for three seconds, while the questions disappear.
 
 **iMovie:** first show `09-drawing.png`, then the tests. Big words: "600 simulated phones at once: all counted".
 
-### 10. The end (3:31 to 3:48)
+### 10. The end (3:20 to 3:34)
 
 **Frame:** nothing to film. It is one finished picture, `10-end.png`, with the link, a big QR code and the line "Koelwood College, its people and its notices are made up".
 
@@ -297,15 +281,13 @@ All of them are in the folder `clips`.
 | `06-3-phone-after` | "A notice you checked has changed" | Nothing |
 | `07-laptop` | A slot fills with ink: Arjun P is here | Seconds 0 to 8, and everything after 35 |
 | `07-phone` | "You're counted" (seconds 14 to 31), then a second student on this phone is refused (seconds 47 to 57) | The rest |
+| `07-friend-on-call` | The phone next to the laptop shows a friend's screen over WhatsApp: "No chirp yet" | Seconds 0 to 18. A profile picture is visible at the start |
+| `07-late-recording` | A recording of the chirps is refused: "That chirp was too old" | Seconds 0 to 10, and 15 to 42 |
 | `08-laptop` | The teacher's page during the quiz | The last 6 seconds |
 | `08-phone` | The same quiz on an iPhone | Seconds 12 to 16, if it gets too long |
 | `09-tests` | 125 of 125 tests pass | The last 4 seconds |
 
 In the last seconds you can see the screen recorder. `02-front-spare`, `04-table` and `08-laptop-second-try` are only a reserve.
-
-There is no clip yet for two sentences of scene 7: "A friend on a video call: not counted" and "A recording: too late". Without a clip, leave the sentence out and cut the black part.
-
-`06-1` and `06-3` went through WhatsApp and got small. The originals from the phone would be sharper.
 
 ## Put it together in iMovie
 
@@ -329,16 +311,16 @@ On Windows, [DaVinci Resolve](https://www.blackmagicdesign.com/products/davincir
 1. Upload the exported file itself, never one that went through WhatsApp. YouTube shows a blurry version first, and [the sharp one takes longer](https://support.google.com/youtube/answer/71674?hl=en). The link stays the same.
 2. Visibility: "Unlisted" or "Public", never "Private". Not made for kids.
 3. Title: "Kuhu: hear a chirp, see the real notice".
-4. Description: the live link, the GitHub link, "AI tools helped us, see the README", and these chapters. Correct the times first:
+4. Description: the live link, the GitHub link, "AI tools helped us, see the README", and these chapters. The times are right for `Kuhu.mp4`:
 
 ```text
 0:00 Which one is real?
-0:28 One writes, another approves
-0:49 The chirp: try it on your phone
-1:16 Somebody changed it
-1:57 Who is in the room
-2:28 A quiz in airplane mode
-3:10 Behind it
+0:27 One writes, another approves
+0:45 The chirp: try it on your phone
+1:10 Somebody changed it
+1:49 Who is in the room
+2:24 A quiz in airplane mode
+3:01 Behind it
 ```
 
 5. Paste the spoken words as subtitles. [YouTube finds the right times itself](https://support.google.com/youtube/answer/2734796?hl=en).
@@ -385,12 +367,11 @@ The first exam is cancelled because the question paper leaked. A new date comes 
 
 | Aim for | Who | What |
 |---|---|---|
-| 12:00 PM | Person 2 | Film the two missing parts of scene 7, and send the originals of `06-1` and `06-3` |
-| 1:00 PM | Person 1 | Record the voice |
-| 2:00 PM | Person 1, or Person 4 and one helper | Put the voice and the two clips into the first version |
-| 4:30 PM | Everyone | Watch it once on a phone, without a break. Fix only mistakes |
-| 5:00 PM | Person 4 | Upload |
-| 6:00 PM | Person 1 | Submit |
+| Done | Person 2 | All clips are here |
+| Done | Person 1 | The voice is recorded, and the video is built |
+| 7:30 PM | Everyone | Watch it once on a phone, without a break. Fix only mistakes |
+| 8:00 PM | Person 4 | Upload |
+| 8:45 PM | Person 1 | Press "Start the demo fresh" once, then submit. It closes at 10 PM |
 
 Send clips over Google Drive, not WhatsApp.
 
