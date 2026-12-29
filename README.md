@@ -18,7 +18,7 @@ Only one device? Paste this changed copy of the notice on the front page, and Ku
 The mid-semester exams for all second-year students will start on Monday, 25 January 2027. Room lists will be on the Exam Branch board by 15 January. Every exam runs from 2 PM to 4 PM.
 ```
 
-Or paste this rumour. No office posted it, but students have already asked about it:
+Or paste this rumour. Students asked about it, and the Exam Branch answered that it did not send it:
 
 ```text
 URGENT!! Hall tickets will be given only after paying a fine of ₹200 to your class representative. Today is the last day. Share in all groups.
