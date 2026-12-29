@@ -2,6 +2,8 @@
 
 **Hear a chirp, see the real notice.**
 
+**[Watch the demo video](https://youtu.be/o-3tndx3nV0)** (3 and a half minutes)
+
 ## Try it: [kuhu-notices.onrender.com](https://kuhu-notices.onrender.com)
 
 1. On a laptop, open [this notice](https://kuhu-notices.onrender.com/play/K7QX2MD5) and press Play.

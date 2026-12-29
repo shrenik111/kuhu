@@ -22,6 +22,7 @@ Can someone pass a chirp on to a friend who is not there? We played the ten chir
 |---|---|---|---|
 | 27 Dec, 1 to 2 AM | WhatsApp video call, 3 tries | normal | 0/10, 0/10 and 1/10 |
 | 27 Dec, 1 to 2 AM | Google Meet | normal | 0/10 |
+| 29 Dec, afternoon | WhatsApp video call, a friend taps "I'm here" (on video) | normal | nothing, "No chirp yet" |
 
 Calls block nearly every normal chirp, but not all of them. So for attendance, hearing one chirp is not enough proof. The high chirp still needs the same test.
 
